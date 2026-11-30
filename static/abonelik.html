@@ -7,6 +7,21 @@
        koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
     try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <script>
+    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
+       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
+       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
+       CSS yalnızca bu sınıf varken gösteriyor. */
+    (function () {
+      try {
+        if (location.hash) return;
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
+        sessionStorage.setItem("degerix.acilis-goruldu", "1");
+        document.documentElement.classList.add("acilis-acik");
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14543a">
   <title>Değerix · Abonelik ve sorgu hakları</title>
@@ -20,6 +35,17 @@
   <link rel="stylesheet" href="abonelik.css">
 </head>
 <body class="landing plan-page">
+  <div class="acilis" aria-hidden="true">
+    <div class="acilis-ic">
+      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
+        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
+        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
+        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
+        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
+      </svg>
+      <span class="acilis-ad">Değerix</span>
+    </div>
+  </div>
   <a class="atla" href="#icerik">İçeriğe atla</a>
   <header class="site-header">
     <a class="site-brand" href="./">
@@ -192,6 +218,7 @@
     renderPlans();
     renderAccount();
   </script>
+  <script src="acilis.js"></script>
   <script src="tema.js"></script>
 </body>
 </html>
