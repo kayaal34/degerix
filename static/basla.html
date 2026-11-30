@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b17">
+  <title>Değerix · Başlangıç</title>
+  <meta name="description" content="Parsel arayın, haritayı keşfedin veya Değerix hesabınıza giriş yapın.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="basla.css">
+  <script src="basla.js" defer></script>
+</head>
+<body class="welcome">
+  <a class="atla" href="#icerik">İçeriğe atla</a>
+  <header class="welcome-shell welcome-header">
+    <a class="welcome-brand" href="index.html" aria-label="Değerix ana sayfa">
+      <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M8 8h4.2v16H8z" fill="#122b21" opacity=".68"/>
+        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#122b21"/>
+        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#122b21" opacity=".68"/>
+      </svg>
+      <span>Değerix</span>
+    </a>
+    <a class="welcome-login" href="giris.html">Giriş yap <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="welcome-shell welcome-main" id="icerik" tabindex="-1">
+    <div class="welcome-copy">
+      <h1>Parseli bulun.<br><em>Değerini anlayın.</em></h1>
+      <p>Türkiye’de arsa ve tarlaları haritada bulun. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını görün.</p>
+      <div class="welcome-actions">
+        <a class="welcome-primary" href="index.html#arama">Parsel ara <span aria-hidden="true">→</span></a>
+        <a class="welcome-secondary" href="ornek-rapor.html">Örnek rapor</a>
+      </div>
+    </div>
+    <section class="welcome-parcel" aria-labelledby="ornek-parsel">
+      <div class="welcome-parcel-head">
+        <h2 id="ornek-parsel">Mudanya · Ömerbey</h2>
+        <span>TKGM kaydı</span>
+      </div>
+      <div class="welcome-drawing" aria-hidden="true">
+        <canvas id="parcelDrawing" width="680" height="350"></canvas>
+      </div>
+      <dl>
+        <div><dt>Ada / parsel</dt><dd>1503 / 17</dd></div>
+        <div><dt>Tapu alanı</dt><dd>4.683,02 m²</dd></div>
+      </dl>
+      <a href="harita.html?mahalle=39428&amp;ada=1503&amp;parsel=17#harita">Parseli haritada aç <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="welcome-shell welcome-footer">
+    <a href="sss.html">Yardım</a>
+    <a href="tasarimlar.html">Tasarım önizlemeleri</a>
+  </footer>
+</body>
+</html>

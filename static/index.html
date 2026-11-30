@@ -17,9 +17,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,500&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="degerix-ui.css">
+  <link rel="stylesheet" href="degerix-ui.css?v=1">
   <link rel="stylesheet" href="landing.css?v=glass-2">
+  <link rel="stylesheet" href="arama-temalari.css">
   <script>
+    var design = new URLSearchParams(location.search).get("tasarim");
+    if (["inci", "gece"].includes(design)) document.documentElement.dataset.searchDesign = design;
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
   <script src="anasayfa-parsel.js" defer></script>
@@ -61,7 +64,7 @@
           <h1 id="home-title">Arsa ve parsel değerleme</h1>
           <p class="home-lead">Türkiye’de bir parsel bulun, tapu bilgilerini inceleyin ve tahmini değer aralığını hesaplayın.</p>
         </div>
-        <div class="home-search">
+        <div class="home-search" id="arama">
           <div class="home-search-nav">
             <div class="home-search-tabs" id="homeSearchModes" role="group" aria-label="Arama yöntemi" hidden>
               <button type="button" id="homeParcelMode" aria-pressed="true" aria-controls="homeParcelPanel">Ada / parsel</button>
@@ -187,6 +190,7 @@
 
   <footer class="site-footer">
     <nav class="footer-baglantilar" aria-label="Hukuki metinler ve yardım">
+      <a href="basla.html">Açılış ekranı</a>
       <a href="sss.html">Sıkça sorulan sorular</a>
       <a href="abonelik.html">Abonelik</a>
       <a href="kvkk.html">KVKK aydınlatma metni</a>
