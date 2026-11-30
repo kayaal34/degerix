@@ -165,7 +165,8 @@
       return;
     }
 
-    const source = prices.donem ? "Merkez Bankası · " + prices.donem : "Kaynak Merkez Bankası";
+    const period = prices.donem?.replace(/^(\d{4})-Q([1-4])$/, "$1 $2. çeyrek");
+    const source = period ? "Merkez Bankası · " + period : "Kaynak Merkez Bankası";
     caption.textContent = source;
     mapButton.disabled = true;
     mapButton.parentElement.hidden = false;
