@@ -20,6 +20,7 @@ const kutular = {
 
 function göster(hangi) {
   $("#gBekleniyor").hidden = true;
+  $("#gMisafir").hidden = hangi !== "giris";
   for (const [ad, kutu] of Object.entries(kutular)) {
     if (kutu) kutu.hidden = ad !== hangi;
   }
@@ -32,8 +33,21 @@ function hata(mesaj) {
 }
 
 function meşgul(düğme, çalışıyor, etiket) {
+  const etiketAlanı = düğme.querySelector(".giris-button-label");
+  if (!etiketAlanı.dataset.label) etiketAlanı.dataset.label = etiketAlanı.textContent;
   düğme.disabled = çalışıyor;
-  düğme.textContent = çalışıyor ? "Gönderiliyor…" : etiket;
+  düğme.dataset.loading = String(çalışıyor);
+  etiketAlanı.textContent = çalışıyor ? etiket : etiketAlanı.dataset.label;
+}
+
+function doğrulamaAdımı(doğrulama) {
+  $("#adim1").hidden = doğrulama;
+  $("#adim2").hidden = !doğrulama;
+  $("#gUstNot").hidden = doğrulama;
+  const aktif = doğrulama ? "#gAdimKod" : "#gAdimBilgi";
+  const pasif = doğrulama ? "#gAdimBilgi" : "#gAdimKod";
+  $(aktif).setAttribute("aria-current", "step");
+  $(pasif).removeAttribute("aria-current");
 }
 
 /* Giriş sonrası nereye? Sayfaya ?devam=... ile gelinmişse oraya, yoksa
@@ -65,7 +79,7 @@ async function kur() {
     göster("kapali");
     return;
   }
-  if (await Hesap.jeton()) {
+  if (Hesap.hak()?.oturum && await Hesap.jeton()) {
     girişliÇiz();
     return;
   }
@@ -82,18 +96,17 @@ $("#gFormKod").addEventListener("submit", async (olay) => {
     return;
   }
   const düğme = $("#btnKodGonder");
-  meşgul(düğme, true, "Kod gönder");
+  meşgul(düğme, true, "Kod gönderiliyor…");
   try {
     await Hesap.kodGonder({ telefon, eposta });
     $("#kodBilgi").textContent = `${eposta} adresine altı haneli bir kod gönderdik. ` +
       "Gelmezse istenmeyen klasörüne bakın.";
-    $("#adim1").hidden = true;
-    $("#adim2").hidden = false;
+    doğrulamaAdımı(true);
     $("#gKod").focus();
   } catch (sorun) {
     hata(sorun?.message || "Kod gönderilemedi. Birazdan tekrar deneyin.");
   } finally {
-    meşgul(düğme, false, "Kod gönder");
+    meşgul(düğme, false);
   }
 });
 
@@ -106,7 +119,7 @@ $("#gFormDogrula").addEventListener("submit", async (olay) => {
     return;
   }
   const düğme = $("#btnDogrula");
-  meşgul(düğme, true, "Doğrula ve gir");
+  meşgul(düğme, true, "Kod doğrulanıyor…");
   try {
     await Hesap.kodDogrula({
       telefon: $("#gTelefon").value.trim(),
@@ -116,21 +129,21 @@ $("#gFormDogrula").addEventListener("submit", async (olay) => {
     window.location.href = devamAdresi();
   } catch (sorun) {
     hata(sorun?.message || "Kod doğrulanamadı. Kodu kontrol edip tekrar deneyin.");
-    meşgul(düğme, false, "Doğrula ve gir");
+    meşgul(düğme, false);
   }
 });
 
 $("#btnGeri").addEventListener("click", () => {
   hata("");
-  $("#adim2").hidden = true;
-  $("#adim1").hidden = false;
+  $("#gKod").value = "";
+  doğrulamaAdımı(false);
   $("#gEposta").focus();
 });
 
 $("#btnCikisYap").addEventListener("click", () => {
   Hesap.cikis();
   göster("giris");
-  $("#gTelefon").focus();
+  $("#gEposta").focus();
 });
 
 kur().catch((sorun) => {
