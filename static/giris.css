@@ -2,6 +2,7 @@
 
 /* Arka plan style.css'te; burada kısayol kullanmak gradyanları siler. */
 .giris-govde {
+  --tap: calc(var(--sp-10) + var(--sp-1)); /* 44px dokunma hedefi */
   color: var(--ink);
   min-height: 100dvh;
   display: flex;
@@ -12,17 +13,33 @@
   flex: 1;
   width: min(var(--kolon-genis), 100%);
   margin: 0 auto;
-  padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 40px);
+  padding: clamp(var(--sp-6), 5vw, var(--sp-16)) clamp(var(--sp-4), 4vw, var(--sp-10));
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 5vw, 64px);
-  align-items: center;
+  gap: clamp(var(--sp-8), 5vw, var(--sp-16));
+  /* İki sütunun üst kenarı aynı çizgide başlar */
+  align-items: start;
 }
+
+/* ---------- Giriş koreografisi: öğeler 90 ms arayla gelir ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .giris-anlat > * { animation: giris-sayfa-gel 420ms var(--ease-out) backwards; }
+  .giris-anlat > :nth-child(1) { animation-delay: 60ms; }
+  .giris-anlat > :nth-child(2) { animation-delay: 150ms; }
+  .giris-anlat > :nth-child(3) { animation-delay: 240ms; }
+  .giris-kutu { animation: giris-sayfa-gel 520ms var(--ease-out) 200ms backwards; }
+
+  /* Adım geçişi: ileri sağdan, geri soldan kayar */
+  #adim2:not([hidden]) { animation: giris-adim-ileri 360ms var(--ease-out) backwards; }
+  #adim1:not([hidden]) { animation: giris-adim-geri 360ms var(--ease-out) backwards; }
+}
+@keyframes giris-sayfa-gel { from { opacity: 0; transform: translateY(var(--sp-4)); } }
+@keyframes giris-adim-ileri { from { opacity: 0; transform: translateX(var(--sp-8)); } }
+@keyframes giris-adim-geri { from { opacity: 0; transform: translateX(calc(var(--sp-8) * -1)); } }
 
 /* ---------- Sol: neden hesap açıyorum ---------- */
 
-.giris-anlat { display: grid; gap: 20px; align-content: center; }
-.giris-anlat .site-brand { justify-self: start; }
+.giris-anlat { display: grid; gap: var(--sp-5); align-content: start; }
 .giris-anlat h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -33,22 +50,32 @@
   max-width: 18ch;
 }
 
-.giris-liste { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.giris-liste li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.giris-liste b { font-size: 14.5px; font-weight: 600; }
-.giris-liste span { font-size: 13.5px; color: var(--muted); }
+.giris-liste { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.giris-liste li {
+  position: relative;
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.giris-liste li:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.giris-liste b { font-size: var(--fs-md); font-weight: 600; }
+.giris-liste span { font-size: var(--fs-sm); color: var(--muted); }
 
-.giris-alt { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.giris-alt { margin: 0; font-size: var(--fs-xs); line-height: 1.55; color: var(--muted); }
 .giris-alt a { color: var(--brand); }
 
 /* ---------- Sağ: işin kendisi ---------- */
 
 .giris-kutu {
   position: relative;
-  padding: clamp(22px, 3vw, 32px);
+  padding: clamp(var(--sp-5), 3vw, var(--sp-8));
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -57,35 +84,55 @@
   content: "";
   position: absolute; inset: 0 0 auto; height: 2px;
   background: linear-gradient(90deg, transparent, var(--accent) 24%, var(--accent) 76%, transparent);
-  opacity: .55;
+  opacity: .7;
 }
 .giris-kutu h2 {
-  margin: 0 0 6px;
+  margin: 0 0 var(--sp-2);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   letter-spacing: -0.012em;
 }
-.giris-not { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.giris-not { margin: 0 0 var(--sp-4); font-size: var(--fs-sm); line-height: 1.55; color: var(--muted); }
 
-.giris-kutu .field { margin-bottom: 14px; }
-.giris-kutu .btn-primary { width: 100%; }
-.giris-kutu .link-button { margin-top: 12px; }
+.giris-kutu .field { margin-bottom: var(--sp-4); }
+.giris-kutu .field input {
+  min-height: var(--sp-12);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+/* Odak: belirgin halka */
+.giris-kutu .field input:focus,
+.giris-kutu .field input:focus-visible {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft), 0 0 0 1px var(--brand);
+}
+.giris-kutu .btn-primary { width: 100%; min-height: var(--sp-12); }
+.giris-kutu .link-button { margin-top: var(--sp-3); min-height: var(--tap); }
 
 .giris-hata {
-  margin: 14px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
   background: var(--error-bg);
   color: var(--error-ink);
-  font-size: 13.5px;
+  font-size: var(--fs-sm);
 }
 
-.giris-eylemler { display: flex; flex-wrap: wrap; gap: 10px; }
+.giris-eylemler { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.giris-eylemler .btn { min-height: var(--tap); }
+
+.giris-govde .site-nav .btn { min-height: var(--sp-10); }
 
 @media (max-width: 860px) {
-  .giris { grid-template-columns: 1fr; align-items: start; }
-  /* Dar ekranda form önce gelsin: kullanıcı buraya giriş yapmaya geldi,
-     anlatıyı okumaya değil. */
-  .giris-kutu { order: -1; }
+  .giris { grid-template-columns: 1fr; }
+  /* Sıra: üst çubuk (marka) → başlık → kart. */
+  .giris-govde .site-nav a:not(.btn) { display: none; }
+}
+
+@media (max-width: 520px) {
+  .giris-govde .site-nav .btn,
+  .giris-govde .tema-dugmesi { min-height: var(--tap); }
+  .giris-govde .tema-dugmesi { width: var(--tap); height: var(--tap); }
 }

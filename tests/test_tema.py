@@ -88,3 +88,31 @@ def test_bilesenler_rampa_rengini_dogrudan_kullanmaz(css):
     govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)
     kacaklar = re.findall(r"var\((--(?:kagit|yesil|pirinc)-\d+)", govde)
     assert not kacaklar, f"bileşenler rampadan doğrudan renk alıyor: {sorted(set(kacaklar))}"
+
+
+def test_tanimsiz_belirtec_kullanilmiyor():
+    """var(--x) yazılan her belirteç bir yerde tanımlı olmalı.
+
+    Tanımsız bir belirteç hata vermez: tarayıcı o bildirimi sessizce atar ve
+    öğe kenarlıksız, renksiz ya da boşluksuz kalır. Gözle ancak o öğeye
+    bakarsanız fark edilir; bir temayı elden geçirirken silinen tek bir
+    belirteç, hiç uğramadığınız bir sayfada bozukluk bırakır.
+
+    Yedekli kullanım (var(--x, 12px)) kurallı: o zaman tanımsızlık bilinçli.
+    """
+
+    kok = Path(__file__).resolve().parent.parent / "static"
+    tanimli: set[str] = set()
+    for yol in kok.glob("*.css"):
+        govde = re.sub(r"/\*.*?\*/", "", yol.read_text(encoding="utf-8"), flags=re.S)
+        tanimli |= set(re.findall(r"(--[\w-]+)\s*:", govde))
+
+    eksik: dict[str, set[str]] = {}
+    for yol in list(kok.glob("*.css")) + list(kok.glob("*.js")):
+        govde = re.sub(r"/\*.*?\*/", "", yol.read_text(encoding="utf-8"), flags=re.S)
+        for ad, sonraki in re.findall(r"var\(\s*(--[\w-]+)\s*([,)])", govde):
+            if sonraki == ")" and ad not in tanimli:
+                eksik.setdefault(ad, set()).add(yol.name)
+
+    assert not eksik, "tanımsız belirteçler: " + "; ".join(
+        f"{ad} ({', '.join(sorted(d))})" for ad, d in sorted(eksik.items()))

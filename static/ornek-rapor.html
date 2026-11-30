@@ -1,13 +1,8 @@
 <!doctype html>
-<!-- Üretim: python -m tools.build_example_report --date 2026-11-26 --revision a6d1f127a71f848bc0f2eebe8c5d334d7b6d6b25 -->
+<!-- Üretim: python -m tools.build_example_report --date 2026-11-26 --revision 44122ae1c201298d7f14e32b7c540fd5bea88464 -->
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <script>
-    /* Tema, ilk boyamadan ÖNCE. Bu iki satır gövdenin sonuna taşınırsa
-       koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
-    try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Değerix örnek arsa raporu. Tapu kaydı, hesap varsayımları, veri dönemi ve fiyat aralığı.">
   <title>Örnek arsa raporu · Değerix</title>
@@ -30,8 +25,6 @@
       </svg>
       Değerix</a>
     <a class="btn btn-ghost" href="harita.html?lat=40.369137&amp;lng=28.89647&amp;mahalle=39428&amp;ada=1503&amp;parsel=17">Parseli haritada aç</a>
-      <button class="tema-dugmesi" id="temaDugmesi" type="button"
-              aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
   </header>
   <main class="report-sample" id="icerik" tabindex="-1">
     <header class="sample-title">
@@ -60,7 +53,7 @@
           <dt>Konut fiyatı</dt><dd>Bursa · 41.264 TL/m² · 2026 2. çeyrek</dd>
           <dt>Fiyat kaynağı</dt><dd>TCMB EVDS kopyası (2026-09-12)</dd>
           <dt>Rapor tarihi</dt><dd><time datetime="2026-11-26">26.11.2026</time></dd>
-          <dt>Model kodu</dt><dd><a href="https://github.com/kayaal34/degerix/tree/a6d1f127a71f848bc0f2eebe8c5d334d7b6d6b25">a6d1f12</a></dd>
+          <dt>Model kodu</dt><dd><a href="https://github.com/kayaal34/degerix/tree/44122ae1c201298d7f14e32b7c540fd5bea88464">44122ae</a></dd>
         </dl>
       </section>
     </div>
@@ -98,7 +91,6 @@
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
-  <script src="tema.js"></script>
   <script src="cerez.js"></script>
 </body>
 </html>

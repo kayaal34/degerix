@@ -40,44 +40,48 @@
   </header>
 
   <main class="plan-shell" id="icerik" tabindex="-1">
-    <header class="plan-intro">
+    <header class="plan-intro plan-gir" style="--sira:0">
+      <p class="eyebrow">Planlar</p>
       <h1>Abonelik ve sorgu hakları</h1>
       <p>Değerix’te parsel değerlemesi için sunulacak planları inceleyin.</p>
     </header>
 
-    <section class="plan-account" id="plan-account" aria-label="Hesap ve sorgu hakları" hidden>
+    <section class="plan-account plan-gir" style="--sira:1" id="plan-account" aria-label="Hesap ve sorgu hakları" hidden>
       <div id="plan-account-text"></div>
       <a class="btn btn-primary" id="plan-sign-in" href="harita.html#harita" hidden>Haritada giriş yap</a>
     </section>
 
-    <section class="plan-free" aria-labelledby="plan-free-heading">
-      <div>
+    <section class="plan-free plan-gir" style="--sira:2" aria-labelledby="plan-free-heading">
+      <span class="plan-free-sayi" aria-hidden="true">3</span>
+      <div class="plan-free-metin">
+        <p class="eyebrow">Hemen başlayın</p>
         <h2 id="plan-free-heading">Ücretsiz başlangıç</h2>
         <p>Kayıtlı hesaplara ilk 3 değerleme sorgusu ücretsiz.</p>
       </div>
       <a class="btn btn-primary" href="harita.html#ada-parsel">Parsel sorgula</a>
     </section>
 
-    <section class="plan-section" aria-labelledby="paid-plans">
+    <section class="plan-section plan-gir" style="--sira:3" aria-labelledby="paid-plans">
+      <p class="eyebrow">Çok yakında</p>
       <h2 id="paid-plans">Ücretli planlar</h2>
       <p>Satış açıldığında fiyatlar ve sorgu hakları burada yayımlanacak.</p>
       <div class="plan-grid" id="plan-grid">
-        <article class="plan-card" data-plan-card="aylik">
+        <article class="plan-card plan-gir" style="--sira:4" data-plan-card="aylik">
           <h3>Aylık plan</h3>
           <p>Her ay düzenli parsel sorgulayanlar için.</p>
         </article>
-        <article class="plan-card" data-plan-card="yillik">
+        <article class="plan-card plan-gir" style="--sira:5" data-plan-card="yillik">
           <h3>Yıllık plan</h3>
           <p>Yıl boyunca arsa ve tarla inceleyenler için.</p>
         </article>
-        <article class="plan-card" data-plan-card="paket">
+        <article class="plan-card plan-gir" style="--sira:6" data-plan-card="paket">
           <h3>Sorgu paketi</h3>
           <p>İhtiyaç duydukça birden fazla parsel inceleyenler için.</p>
         </article>
       </div>
     </section>
 
-    <footer class="plan-disclosure">
+    <footer class="plan-disclosure plan-gir" style="--sira:7">
       <h2>Değerleme hakkında</h2>
       <p>Değerix bilgilendirme amaçlı bir ön tahmin sunar. Lisanslı değerleme raporu yerine geçmez. Kredi, ipotek, vergi ve diğer resmî işlemlerde delil veya dayanak olarak kullanılamaz.</p>
     </footer>
@@ -115,24 +119,38 @@
       for (const card of document.querySelectorAll("[data-plan-card]")) {
         const key = card.dataset.planCard;
         const plan = plans[key];
+        const soon = !plan.price;
+        card.classList.toggle("plan-yakinda", soon);
+        const badge = document.createElement("span");
+        badge.className = "plan-rozet";
+        badge.textContent = "Yakında";
+        badge.hidden = !soon;
         const price = document.createElement("strong");
         price.className = "plan-price";
         price.textContent = plan.price == null ? "Fiyat açıklanacak" : currency.format(plan.price);
         const allowance = document.createElement("p");
+        allowance.className = "plan-hak";
         allowance.textContent = plan.allowance == null ? "Sorgu hakkı açıklanacak" : count.format(plan.allowance) + " sorgu";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "btn btn-ghost";
         button.dataset.plan = key;
-        button.textContent = "Satın alma bilgisi";
-        button.setAttribute("aria-label", plan.name + " satın alma bilgisi");
+        button.textContent = soon ? "Satışa açılınca" : "Satın alma bilgisi";
+        button.disabled = soon;
+        const note = document.createElement("p");
+        note.className = "plan-neden";
+        note.id = "plan-neden-" + key;
+        note.textContent = soon ? "Satış henüz açılmadı. Açıldığında bu düğme etkinleşecek." : "";
+        if (soon) button.setAttribute("aria-describedby", note.id);
+        button.setAttribute("aria-label", plan.name + (soon ? ": satışa açılınca etkinleşecek" : " satın alma bilgisi"));
         const status = document.createElement("p");
         status.className = "plan-feedback";
         status.setAttribute("role", "status");
         button.addEventListener("click", () => {
           status.textContent = "Ödeme altyapısı hazırlanıyor. Satış henüz açılmadı.";
         });
-        card.append(price, allowance, button, status);
+        card.prepend(badge);
+        card.append(price, allowance, button, note, status);
       }
     }
 

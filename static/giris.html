@@ -22,21 +22,27 @@
 <body class="giris-govde">
   <a class="atla" href="#icerik">İçeriğe atla</a>
 
-  <div class="giris-ust"><button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button></div>
+  <header class="site-header">
+    <a class="site-brand" href="./">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
+        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
+        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
+      </svg>
+      Değerix
+    </a>
+    <nav class="site-nav" aria-label="Sayfa bölümleri">
+      <button class="tema-dugmesi" id="temaDugmesi" type="button"
+              aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+      <a class="btn btn-ghost" href="./">Ana sayfa</a>
+    </nav>
+  </header>
   <main class="giris" id="icerik" tabindex="-1">
     <!-- Sol sütun: neden hesap açıyorum sorusunun cevabı. Boş bir giriş
          ekranı kullanıcıya "bedelini bilmediğim bir şeye kaydoluyorum"
          hissi veriyor. -->
     <section class="giris-anlat">
-      <a class="site-brand" href="./">
-        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-          <rect width="32" height="32" rx="8" fill="currentColor"/>
-          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-        </svg>
-        Değerix
-      </a>
       <h1>Arsanızın değerini görmek için hesap yeterli</h1>
       <ul class="giris-liste">
         <li><b>İlk üç değerleme ücretsiz</b><span>Kart istemiyoruz, otomatik ücretlendirme yok.</span></li>

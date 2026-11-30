@@ -1,26 +1,120 @@
-.site-header { gap: 12px; }
-.report-sample { max-width: var(--kolon-rapor); margin: 0 auto; padding: 30px 16px 56px; display: grid; gap: 16px; }
-.report-sample h1 { margin: 0; font-size: var(--fs-h1); }
-.report-sample h2 { margin: 0 0 10px; font-size: clamp(20px, 3vw, 26px); }
-.report-sample p { margin: 7px 0 0; }
+.site-header { gap: var(--sp-3); }
+.report-sample { max-width: var(--kolon-rapor); margin: 0 auto; padding: var(--sp-8) var(--sp-4) var(--sp-16); display: grid; gap: var(--sp-4); }
+.report-sample h1 { margin: 0; font-size: var(--fs-h1); letter-spacing: -.03em; }
+.report-sample h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-2xl); }
+.report-sample p { margin: var(--sp-2) 0 0; }
 .sample-title p, .sample-card p, .sample-note { color: var(--muted); }
-.sample-summary, .sample-card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(16px, 4vw, 30px); }
-.sample-summary { background: var(--brand-soft); }
+
+/* Bölümler sırayla geliyor (ana sayfanın beliren-acik düzeninden bağımsız). */
+.report-sample > * { animation: rapor-gel 480ms var(--ease-out) calc(var(--sira, 0) * 90ms) backwards; }
+.report-sample > :nth-child(1) { --sira: 0; }
+.report-sample > :nth-child(2) { --sira: 1; }
+.report-sample > :nth-child(3) { --sira: 2; }
+.report-sample > :nth-child(4) { --sira: 3; }
+.report-sample > :nth-child(5) { --sira: 4; }
+.report-sample > :nth-child(6) { --sira: 5; }
+@keyframes rapor-gel { from { opacity: 0; transform: translateY(var(--sp-4)); } }
+
+.sample-title { margin-bottom: var(--sp-2); }
+.sample-title::before {
+  content: "Örnek rapor";
+  display: block;
+  margin-bottom: var(--sp-3);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.sample-summary, .sample-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(var(--sp-5), 4vw, var(--sp-8));
+}
+/* Kartların üst kenarında ince pirinç ışık: ana sayfa ve plan kartlarıyla aynı dil. */
+.sample-summary::before, .sample-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 22%, var(--accent) 78%, transparent);
+  opacity: .6;
+  pointer-events: none;
+}
+
+/* Değer kutusu: sayfanın en önemli öğesi. */
+.sample-summary {
+  padding: clamp(var(--sp-6), 6vw, var(--sp-12));
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 70%),
+    color-mix(in srgb, var(--brand) 7%, var(--surface));
+  box-shadow: var(--shadow-lg), 0 0 0 4px var(--brand-ring);
+}
+.sample-summary::before { opacity: .9; }
+.sample-summary h2 {
+  margin: 0 0 var(--sp-2);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
 /* --brand-deep gradyanın koyu ucu; koyu temada zemin de koyu olduğu için
    sayfanın en önemli rakamı 1,42:1 kontrastla neredeyse görünmez oluyordu.
    --brand iki temada da zemine göre ayarlanıyor. */
-.sample-total { display: block; color: var(--brand); font: 650 clamp(31px, 6vw, 50px)/1.1 var(--font-display); }
-.sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sample-card { min-width: 0; background: var(--surface); }
-.sample-card dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 12px; margin: 0; }
+.sample-total {
+  display: block;
+  color: var(--brand);
+  font: 650 clamp(var(--fs-4xl), 8vw, 72px)/1.05 var(--font-display);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sample-summary p { color: var(--ink); }
+.sample-summary p:first-of-type { margin-top: var(--sp-4); font-size: var(--fs-lg); }
+.sample-summary p + p { color: var(--muted); font-size: var(--fs-md); }
+
+.sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.sample-card { min-width: 0; background: var(--surface); box-shadow: var(--shadow-sm); }
+.sample-card dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sp-2) var(--sp-3); margin: 0; }
 .sample-card dd { margin: 0; overflow-wrap: anywhere; }
 .sample-card dt { color: var(--muted); }
+.sample-card dd a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .sample-scenarios, .sample-factors { list-style: none; padding: 0; margin: 0; }
-.sample-card li { display: grid; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.sample-scenarios li { grid-template-columns: 1fr auto; }
+.sample-card li { display: grid; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+.sample-card li:last-child { border-bottom: 0; }
+.sample-scenarios li {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding-inline: var(--sp-3);
+  margin-inline: calc(var(--sp-3) * -1);
+  border-radius: var(--radius-sm);
+}
+.sample-scenarios li:nth-child(odd) { background: color-mix(in srgb, var(--brand) 5%, transparent); }
+.sample-scenarios li span {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .sample-factors li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-.sample-note { padding: 0 4px; }
-.sample-note a { display: inline-block; margin-top: 8px; }
+.sample-note { padding: 0 var(--sp-1); }
+.sample-note a { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-2); }
+.site-header .btn, .site-brand { min-height: 44px; }
+
 @media (max-width: 660px) {
   .sample-grid, .sample-factors li { grid-template-columns: 1fr; }
+  .sample-card dl { grid-template-columns: 1fr; gap: var(--sp-1); }
+  .sample-card dd { margin-bottom: var(--sp-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-sample > * { animation: none; }
 }
