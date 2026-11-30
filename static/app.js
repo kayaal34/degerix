@@ -282,7 +282,8 @@ const BasemapToggle = L.Control.extend({
         state.basemapChosen = true;
         setBasemap(key);
         try {
-          localStorage.setItem(BASEMAP_KEY, key);
+          // İşlevsel depolama reddedildiyse tercih bu oturumda kalır.
+          if (window.Cerez?.izinli("islevsel")) localStorage.setItem(BASEMAP_KEY, key);
         } catch {
           // depolama kapalıysa tercih yalnızca bu oturumda geçerli
         }
@@ -970,7 +971,7 @@ function loadComparisons() {
 
 function saveComparisons() {
   try {
-    localStorage.setItem(COMPARE_KEY, JSON.stringify(comparisons));
+    if (window.Cerez?.izinli("islevsel")) localStorage.setItem(COMPARE_KEY, JSON.stringify(comparisons));
   } catch {
     // depolama kapalıysa liste yalnızca bu sayfa açıkken tutulur
   }
@@ -1180,7 +1181,8 @@ function saveComparables() {
   if (state.comparables.length) store[comparableKey(state.parcel)] = state.comparables;
   else delete store[comparableKey(state.parcel)];
   try {
-    localStorage.setItem(COMPARABLE_KEY, JSON.stringify(store));
+    // Emsaller kullanıcının kendi fiyat verisi: izin yoksa hiç yazılmaz.
+    if (window.Cerez?.izinli("islevsel")) localStorage.setItem(COMPARABLE_KEY, JSON.stringify(store));
   } catch {
     // depolama kapalıysa emsaller yalnızca bu oturumda geçerli olur
   }

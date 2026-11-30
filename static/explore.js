@@ -369,7 +369,9 @@
     const favorites = saved.filter(r => r.favorite);
     const recent = saved.filter(r => !r.favorite).slice(0, 25);
     saved = [...favorites, ...recent];
-    try { localStorage.setItem(savedKey, JSON.stringify(saved)); } catch { /* Oturumda kullanılabilir. */ }
+    // Gezilen parseller kişinin neye baktığını gösterir: izinsiz saklanmaz.
+    try { if (window.Cerez?.izinli("islevsel")) localStorage.setItem(savedKey, JSON.stringify(saved)); }
+    catch { /* Oturumda kullanılabilir. */ }
     const list = $("#savedParcelList");
     list.replaceChildren();
     for (const [name, rows] of [["Favoriler", favorites], ["Son gezilenler", recent]]) {

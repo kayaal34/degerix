@@ -24,7 +24,9 @@ function oku() {
 
 function yaz(deger) {
   try {
-    if (deger) localStorage.setItem(TEMA_ANAHTARI, deger);
+    // Tema tercihi işlevsel kategoride. İzin yoksa seçim bu sayfada
+    // geçerli olur ama hatırlanmaz — ve kullanıcı buna kendisi karar verdi.
+    if (deger && window.Cerez?.izinli("islevsel")) localStorage.setItem(TEMA_ANAHTARI, deger);
     else localStorage.removeItem(TEMA_ANAHTARI);
   } catch {
     /* saklanamadı: tema bu sayfada yine de değişir, kalıcı olmaz */

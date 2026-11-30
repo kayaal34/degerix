@@ -1318,19 +1318,151 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
 
 @media print { .hesap-bar, .pencere { display: none !important; } }
 
-/* Çerez bildirimi: onay değil, bildirim. */
-.cerez-bildirim {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-  z-index: 1300; width: min(620px, calc(100vw - 24px));
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  background: var(--surface); border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md); padding: 12px 14px;
-  box-shadow: var(--shadow-lg);
-  animation: rise var(--dur-3) var(--ease-out) backwards 400ms;
+/* ---------- Çerez onayı ---------- */
+/*
+ * Reddetmek kabul etmekle aynı kolaylıkta olmalı: iki düğme aynı satırda,
+ * aynı boyda. "Reddet"i küçültmek, soluklaştırmak ya da bir alt menüye
+ * saklamak karanlık kalıptır ve mevzuat da buna izin vermez.
+ */
+
+/* Küçük ve köşede. Ekranın ortasına kurulan koca bir kutu, kullanıcıyı
+   sayfayı görmeden karar vermeye zorluyor; asıl işini yapmasını engelleyen
+   bir rıza isteği, rızayı da "geç şunu" tıklamasına çeviriyor. */
+.cerez-bant {
+  position: fixed;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 1300;
+  width: min(340px, calc(100vw - 2 * var(--sp-4)));
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  animation: bant-gel var(--dur-4) var(--ease-out) backwards 600ms;
 }
-.cerez-bildirim p { margin: 0; flex: 1 1 260px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.cerez-bildirim .btn { flex: 0 0 auto; }
-@media print { .cerez-bildirim { display: none !important; } }
+@keyframes bant-gel { from { opacity: 0; transform: translateY(12px); } }
+
+.cerez-bant-metin b { display: block; margin-bottom: 2px; font-size: var(--fs-sm); }
+.cerez-bant-metin p { margin: 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--muted); }
+
+.cerez-bant-dugmeler { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+/* İki düğme eşit: reddetmek kabul etmekten zor olmamalı. */
+.cerez-bant-dugmeler .btn { flex: 1 1 0; min-height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-sm); white-space: nowrap; }
+.cerez-bant-dugmeler .link-button { flex: none; padding: 0 var(--sp-1); font-size: var(--fs-xs); }
+
+/* Ayarlar penceresi */
+.cerez-pencere {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: var(--perde);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fade var(--dur-2) var(--ease-out);
+}
+.cerez-pencere-ic {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 2 * var(--sp-8));
+  overflow-y: auto;
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  animation: rise var(--dur-3) var(--ease-out);
+}
+.cerez-pencere-ic h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.cerez-giris { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--muted); }
+
+.cerez-kategori {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.cerez-kategori-metin b { display: block; font-size: var(--fs-md); }
+.cerez-kategori-metin p { margin: var(--sp-1) 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); }
+.cerez-rozet {
+  display: inline-block;
+  margin-top: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* Anahtar. Gerçek bir onay kutusu üstünde duruyor: klavye ve ekran
+   okuyucu için kutunun kendisi, göz için yuva. */
+.cerez-anahtar { position: relative; flex: none; width: 46px; height: 28px; cursor: pointer; }
+.cerez-anahtar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cerez-anahtar input:disabled { cursor: not-allowed; }
+.cerez-yuva {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  transition: background-color var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+.cerez-yuva::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.cerez-anahtar input:checked + .cerez-yuva { background: var(--brand); }
+.cerez-anahtar input:checked + .cerez-yuva::after { transform: translateX(18px); }
+.cerez-anahtar input:disabled + .cerez-yuva { opacity: .7; }
+.cerez-anahtar input:focus-visible + .cerez-yuva { box-shadow: 0 0 0 3px var(--brand-ring); }
+
+.cerez-pencere-alt { display: flex; justify-content: flex-end; gap: var(--sp-2); flex-wrap: wrap; }
+.cerez-pencere-alt .btn { min-height: 44px; }
+
+@media (max-width: 560px) {
+  .cerez-bant { left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-2); width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cerez-bant, .cerez-pencere, .cerez-pencere-ic { animation: none; }
+  .cerez-yuva, .cerez-yuva::after { transition: none; }
+}
+
+@media print { .cerez-bant, .cerez-pencere { display: none !important; } }
 
 /* ---------- Site çatısı: üst çubuk ve alt bilgi ---------- */
 /* Burada, landing.css'te değil: hesabim.html ve 404.html aynı başlığı
@@ -1686,7 +1818,6 @@ h1, h2, .sayfa h1, .kutu h2 {
 /* Çerez bandı dar ekranda 170px, yani ekranın beşte biri, ve içeriğin
    üstüne biniyordu. Tek satıra indi ve düğme metnin yanında. */
 @media (max-width: 560px) {
-  .cerez-bildirim {
     left: var(--sp-2);
     right: var(--sp-2);
     bottom: var(--sp-2);
@@ -1695,8 +1826,6 @@ h1, h2, .sayfa h1, .kutu h2 {
     gap: var(--sp-2);
     padding: var(--sp-2) var(--sp-3);
   }
-  .cerez-bildirim p { flex: 1 1 auto; font-size: var(--fs-xs); line-height: 1.4; }
-  .cerez-bildirim .btn { min-height: 36px; padding: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); }
 }
 
 /* Alt bilgi bağlantıları 18-20px yüksekliğindeydi; parmakla yanlış
