@@ -1495,9 +1495,6 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
   text-decoration: none;
 }
 .site-brand svg { width: 30px; height: 30px; color: var(--brand); }
-.site-nav { display: flex; align-items: center; gap: 22px; }
-.site-nav a:not(.btn) { color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; }
-.site-nav a:not(.btn):hover { color: var(--ink); }
 
 .site-footer {
   display: flex;
@@ -1510,10 +1507,6 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
   font-size: 13px;
 }
 .site-footer a { color: var(--brand); }
-
-@media (max-width: 900px) {
-  .site-nav a:not(.btn) { display: none; }
-}
 
 /* ---------- Tema cilası ---------- */
 /* Belirteçlerin üstüne, yalnızca "his" için gelen ince katman. Hiçbiri
@@ -1716,11 +1709,10 @@ h1, h2, .sayfa h1, .kutu h2 {
   75% { transform: translateX(4px); }
 }
 
-/* --- Bağlantılar: alt çizgi büyüsün --- */
+/* --- Alt bilgi bağlantıları --- */
 
 .footer-baglantilar a,
-.panel-foot-baglantilar a,
-.site-nav a:not(.btn) {
+.panel-foot-baglantilar a {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px;
   background-position: 0 100%;
@@ -1729,8 +1721,7 @@ h1, h2, .sayfa h1, .kutu h2 {
   text-decoration: none;
 }
 .footer-baglantilar a:hover,
-.panel-foot-baglantilar a:hover,
-.site-nav a:not(.btn):hover { background-size: 100% 1px; }
+.panel-foot-baglantilar a:hover { background-size: 100% 1px; }
 
 /* --- Sekmeler: etkin olan kayarak gelsin --- */
 
@@ -2114,63 +2105,3 @@ body {
   .factor[data-tur="carpan"] { grid-template-columns: 1fr auto; }
   .factor[data-tur="carpan"]::before, .factor[data-tur="carpan"]::after { display: none; }
 }
-
-/* ---------- Açılış ekranı ---------- */
-/*
- * Marka işareti kendini çiziyor: önce yuvarlak kare yerine oturuyor,
- * sonra "D"nin üç parçası soldan sağa birer birer beliriyor, en son ad
- * geliyor. Toplam bir saniyenin biraz üstü.
- *
- * Perde arkasındaki sayfa zaten hazır; burada bekletilen bir şey yok,
- * yalnızca üstüne bir örtü var ve kendi kendine kalkıyor. Betik hiç
- * çalışmazsa da perde hiç oluşmuyor — açılış ekranı sitenin çalışması
- * için gereken bir şey değil, olmayınca kimse fark etmez.
- */
-
-.acilis { display: none; }
-.acilis-acik .acilis {
-  display: grid;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  place-items: center;
-  background: var(--bg);
-  animation: acilis-kaybol var(--dur-3) var(--ease-in) 900ms forwards;
-}
-.acilis-cikis { animation: acilis-kaybol var(--dur-2) var(--ease-in) forwards; }
-@keyframes acilis-kaybol { to { opacity: 0; visibility: hidden; } }
-
-.acilis-ic { display: flex; align-items: center; gap: var(--sp-4); }
-
-.acilis-mark { color: var(--brand); overflow: visible; }
-.acilis-kutu {
-  fill: currentColor;
-  transform-origin: 16px 16px;
-  animation: acilis-kutu 520ms var(--ease-spring) backwards;
-}
-@keyframes acilis-kutu { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
-
-/* "D"nin üç parçası. Soldan açılıyorlar: clip-path yerine scaleX, çünkü
-   clip-path her karede yeniden boyama demek. */
-.acilis-mark path { fill: #fff; transform-origin: 8px 16px; }
-.acilis-p1 { fill-opacity: .62; animation: acilis-parca 320ms var(--ease-out) 260ms backwards; }
-.acilis-p2 { animation: acilis-parca 320ms var(--ease-out) 380ms backwards; }
-.acilis-p3 { fill-opacity: .62; animation: acilis-parca 320ms var(--ease-out) 500ms backwards; }
-@keyframes acilis-parca { from { transform: scaleX(0); opacity: 0; } }
-
-.acilis-ad {
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 44px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  animation: acilis-ad 420ms var(--ease-out) 560ms backwards;
-}
-@keyframes acilis-ad { from { opacity: 0; transform: translateX(-10px); } }
-
-/* Hareket azaltma açıkken betik perdeyi hiç kurmuyor; yine de bir yoldan
-   oluşursa anında kalksın. */
-@media (prefers-reduced-motion: reduce) {
-  .acilis { display: none; }
-}
-@media print { .acilis { display: none !important; } }

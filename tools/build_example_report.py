@@ -52,19 +52,7 @@ def render(generated: date, revision: str) -> str:
 <head>
   <meta charset="utf-8">
   <script>
-    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
-       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
-       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
-       CSS yalnızca bu sınıf varken gösteriyor. */
-    (function () {{
-      try {{
-        if (location.hash) return;
-        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
-        sessionStorage.setItem("degerix.acilis-goruldu", "1");
-        document.documentElement.classList.add("acilis-acik");
-      }} catch (e) {{}}
-    }})();
+    try {{ var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; }} catch (e) {{}}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Değerix örnek arsa raporu. Tapu kaydı, hesap varsayımları, veri dönemi ve fiyat aralığı.">
@@ -75,36 +63,46 @@ def render(generated: date, revision: str) -> str:
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500..700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="degerix-ui.css">
   <link rel="stylesheet" href="ornek-rapor.css">
 </head>
-<body>
-  <div class="acilis" aria-hidden="true">
-    <div class="acilis-ic">
-      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
-        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
-        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
-        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
-        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
-      </svg>
-      <span class="acilis-ad">Değerix</span>
-    </div>
-  </div>
+<body class="ornek-rapor-govde">
   <a class="atla" href="#icerik">İçeriğe atla</a>
-  <header class="site-header">
-    <a class="site-brand" href="./"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" fill="currentColor"/>
-        <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-      </svg>
-      Değerix</a>
-    <a class="btn btn-ghost" href="{escape(url)}">Parseli haritada aç</a>
+  <header class="site-header dx-header">
+    <div class="dx-header-inner">
+      <a class="site-brand" href="./">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
+          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
+          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
+        </svg>
+        Değerix
+      </a>
+      <nav class="dx-nav" aria-label="Ana menü">
+        <a href="harita.html#harita">Harita</a>
+        <a href="harita.html#turkiye">Bölge keşfi</a>
+        <a href="ornek-rapor.html" aria-current="page">Örnek rapor</a>
+        <a href="abonelik.html">Planlar</a>
+      </nav>
+      <div class="dx-header-actions">
+        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+        <a class="btn" href="giris.html">Giriş yap</a>
+      </div>
+    </div>
   </header>
   <main class="report-sample" id="icerik" tabindex="-1">
     <header class="sample-title">
       <h1>Örnek arsa raporu</h1>
       <p>Bursa / Mudanya / Ömerbey · 1503 ada, 17 parsel</p>
     </header>
+    <nav class="sample-nav" aria-label="Rapor bölümleri">
+      <a href="#summary-title">Tahmin</a>
+      <a href="#parcel-source">Kayıt ve varsayımlar</a>
+      <a href="#scenarios-title">Fiyat senaryoları</a>
+      <a href="#factors-title">Hesap dökümü</a>
+      <a href="{escape(url)}">Parseli haritada aç ↗</a>
+    </nav>
     <section class="sample-summary" aria-labelledby="summary-title">
       <h2 id="summary-title">Tahmini piyasa değeri</h2>
       <strong class="sample-total">{number(result.total)} TL</strong>
@@ -132,12 +130,12 @@ def render(generated: date, revision: str) -> str:
       </section>
     </div>
     <section class="sample-card">
-      <h2>Fiyat senaryoları</h2>
+      <h2 id="scenarios-title">Fiyat senaryoları</h2>
       <ul class="sample-scenarios">{scenarios}</ul>
       <p>Tutarlar model senaryolarıdır. Bu örnek için ilan fiyatı, gerçekleşmiş satış veya ihale bedeli kullanılmadı.</p>
     </section>
     <section class="sample-card">
-      <h2>Hesabın dayanakları</h2>
+      <h2 id="factors-title">Hesabın dayanakları</h2>
       <p><strong>{escape(result.base_label)}</strong> · {escape(result.base_detail)}</p>
       <ul class="sample-factors">{factors}</ul>
     </section>
@@ -166,8 +164,8 @@ def render(generated: date, revision: str) -> str:
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
+  <script src="tema.js"></script>
   <script src="cerez.js"></script>
-  <script src="acilis.js"></script>
 </body>
 </html>
 """
