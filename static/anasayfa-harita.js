@@ -11,7 +11,7 @@
   const legend = document.querySelector("#heroMapLegend");
   const amounts = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
   const thresholds = [25000, 35000, 50000, 75000, Infinity];
-  const colors = ["#396657", "#568775", "#79ab87", "#a9d695", "#d6fa9d"];
+  const colors = ["#395a4e", "#537565", "#7b9580", "#a7ad89", "#e9d5a8"];
   const provinceUrl = (province) => "harita.html?" + new URLSearchParams({ il: province }) + "#turkiye";
   let map;
 

@@ -14,7 +14,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314543a'/%3E%3Cpath d='M8 8h4.2v16H8z' fill='%23fff' fill-opacity='.62'/%3E%3Cpath d='M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z' fill='%23fff'/%3E%3Cpath d='M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,500&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="landing.css">
@@ -40,7 +40,7 @@
         Değerix
       </a>
       <nav class="home-nav" aria-label="Ana menü">
-        <a href="harita.html#turkiye">Bölge keşfi</a>
+        <a href="#bolge">Bölge keşfi</a>
         <a href="ornek-rapor.html">Örnek rapor</a>
         <a href="abonelik.html">Planlar</a>
       </nav>
@@ -53,12 +53,13 @@
   <main id="icerik" tabindex="-1">
     <section class="home-shell home-hero" aria-labelledby="home-title">
       <div class="hero-text">
-        <h1 id="home-title">Arsanızı bulun.<br><span>Değerini keşfedin.</span></h1>
-        <p class="home-lead">Parselin sınırını ve tapu bilgilerini görün. Arsanızın özellikleriyle tahmini değer aralığını hesaplayın.</p>
+        <h1 id="home-title">Arsanızı bulun.<br><em>Değerini öğrenin.</em></h1>
+        <p class="home-lead">Tapu sınırını haritada görün, arsanızın özelliklerine göre tahmini değer aralığını hesaplayın.</p>
         <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
           <fieldset>
             <legend>Ada / parsel ile bul</legend>
             <span class="quick-adim" id="quickAdim" aria-hidden="true">0 / 5</span>
+            <div class="quick-meter" aria-hidden="true"><span id="quickMeter"></span></div>
             <div class="parcel-quick-places">
               <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
               <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
@@ -68,21 +69,38 @@
               <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 1503"></label>
               <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 17"></label>
             </div>
-            <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul</button>
+            <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul <span aria-hidden="true">→</span></button>
             <p class="quick-status" id="quickStatus" role="status"></p>
             <button class="quick-retry" id="quickRetry" type="button" hidden>Listeyi yeniden yükle</button>
           </fieldset>
         </form>
         <div class="home-actions">
-          <a href="harita.html#harita">Haritadan seç <span aria-hidden="true">↗</span></a>
-          <a href="ornek-rapor.html">Örnek raporu aç <span aria-hidden="true">↗</span></a>
+          <a href="harita.html#harita">Haritadan seç <span aria-hidden="true">→</span></a>
         </div>
       </div>
 
+      <figure class="home-visual" id="ornek">
+        <img class="home-visual-image" src="arazi-gorunumu.webp" width="900" height="1125" alt="" fetchpriority="high">
+        <figcaption class="home-visual-caption">Temsili arazi görseli</figcaption>
+        <a class="home-specimen" href="ornek-rapor.html">
+          <span class="specimen-label">Örnek değerleme raporu</span>
+          <span class="specimen-title">Mudanya, Bursa</span>
+          <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · 4.683,02&nbsp;m²</span>
+          <span class="specimen-arrow" aria-hidden="true">↗</span>
+        </a>
+      </figure>
+    </section>
+
+    <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title">
+      <div class="home-atlas-intro">
+        <h2 id="atlas-title">Bölgeyi<br> yakından tanıyın.</h2>
+        <p>Türkiye’de konut fiyatlarını il bazında karşılaştırın. Bir il seçip yerel verilere geçin.</p>
+        <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
+      </div>
       <figure class="hero-harita">
         <div class="hero-map-title">
           <div>
-            <h2>Türkiye konut fiyatları</h2>
+            <h3>Türkiye konut fiyatları</h3>
             <p>İl düzeyinde konut birim fiyatı · TL/m²</p>
           </div>
           <div class="hero-map-gorunum" role="group" aria-label="Görünüm" hidden>
@@ -106,7 +124,6 @@
         </div>
         <div class="hero-map-alt">
           <p id="haritaAlt" role="status">Veri kaynağı Merkez Bankası.</p>
-          <a class="hero-map-kesfet" href="harita.html#turkiye">Bölgeyi keşfet →</a>
         </div>
         <label class="hero-map-picker" id="heroMapPicker" hidden>
           <span>İle göre keşfet</span>
@@ -114,25 +131,6 @@
         </label>
         <figcaption class="gorsel-gizli">Türkiye konut fiyatları ve il seçimi</figcaption>
       </figure>
-    </section>
-
-    <section class="home-shell" id="ornek" aria-labelledby="ornek-baslik">
-      <div class="home-example">
-        <div>
-          <h2 id="ornek-baslik">Bir raporda neler var?</h2>
-          <p>Tapu kaydı, tahmini fiyat aralığı, hesabın dayanakları ve kullanılan verinin dönemi.</p>
-          <a href="ornek-rapor.html">Örnek raporu incele <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="home-report">
-          <p>Örnek parsel</p>
-          <strong>Mudanya, Bursa</strong>
-          <dl>
-            <div><dt>Mahalle</dt><dd>Ömerbey</dd></div>
-            <div><dt>Ada / parsel</dt><dd>1503 / 17</dd></div>
-            <div><dt>Tapu alanı</dt><dd>4.683,02 m²</dd></div>
-          </dl>
-        </div>
-      </div>
     </section>
 
     <section class="home-shell home-details">

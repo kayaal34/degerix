@@ -10,6 +10,7 @@
   const block = document.querySelector("#quickBlock");
   const parcel = document.querySelector("#quickParcel");
   const adim = document.querySelector("#quickAdim");
+  const meter = document.querySelector("#quickMeter");
   const retry = document.querySelector("#quickRetry");
   const sort = new Intl.Collator("tr");
   let pending;
@@ -19,12 +20,16 @@
 
   function durumuGuncelle() {
     let complete = 0;
+    let firstEmpty = true;
     for (const field of fields) {
       const ready = !field.disabled && field.validity.valid && field.value !== "";
       if (ready) complete++;
-      field.closest("label").dataset.durum = ready ? "tamam" : field.disabled ? "bekliyor" : "hazir";
+      const next = firstEmpty && !ready && !field.disabled;
+      if (!ready) firstEmpty = false;
+      field.closest("label").dataset.durum = ready ? "tamam" : next ? "siradaki" : field.disabled ? "bekliyor" : "hazir";
     }
     adim.textContent = `${complete} / ${fields.length}`;
+    meter.style.width = (100 * complete / fields.length) + "%";
     submit.disabled = complete !== fields.length;
   }
 
