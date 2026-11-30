@@ -18,6 +18,8 @@ const durum = {
   oturum: null,       // { access_token, refresh_token, expires_at, user_id }
   hak: null,          // /api/account yanıtı
 };
+let tazeleme = null;
+let hakIstekSirasi = 0;
 
 const $ = (seçici) => document.querySelector(seçici);
 
@@ -52,8 +54,10 @@ async function auth(yol, gövde, sorgu = "") {
   });
   const veri = await yanıt.json().catch(() => null);
   if (!yanıt.ok) {
-    throw new Error(veri?.msg || veri?.error_description || veri?.message
+    const hata = new Error(veri?.msg || veri?.error_description || veri?.message
       || "İşlem tamamlanamadı, birazdan tekrar deneyin.");
+    hata.status = yanıt.status;
+    throw hata;
   }
   return veri;
 }
@@ -67,25 +71,44 @@ function oturumaCevir(veri) {
   };
 }
 
-async function tazele() {
-  if (!durum.oturum?.refresh_token) return null;
+async function oturumuTazele(oturum) {
   try {
-    const veri = await auth("token", { refresh_token: durum.oturum.refresh_token },
+    const veri = await auth("token", { refresh_token: oturum.refresh_token },
       "?grant_type=refresh_token");
+    if (durum.oturum !== oturum) return null;
     oturumuYaz(oturumaCevir(veri));
     return durum.oturum;
-  } catch {
-    oturumuYaz(null);   // tazeleme reddedildi: oturum gerçekten bitmiş
-    return null;
+  } catch (hata) {
+    if (durum.oturum !== oturum) return null;
+    if ([400, 401, 403].includes(hata.status)) {
+      oturumuYaz(null);
+      return null;
+    }
+    // Geçici kesinti, bir sonraki çağrının tekrar tazelemesine engel olmaz.
+    return oturum.expires_at > Math.floor(Date.now() / 1000) ? oturum : null;
   }
+}
+
+function tazele(oturum) {
+  if (!oturum.refresh_token) return null;
+  if (tazeleme?.oturum === oturum) return tazeleme.istek;
+
+  const istek = oturumuTazele(oturum).finally(() => {
+    if (tazeleme?.istek === istek) tazeleme = null;
+  });
+  tazeleme = { oturum, istek };
+  return istek;
 }
 
 /** Geçerli erişim jetonu; süresi dolmak üzereyse tazeler. */
 export async function jeton() {
-  if (!durum.oturum) return null;
-  const kalan = (durum.oturum.expires_at ?? 0) - Math.floor(Date.now() / 1000);
-  if (kalan < 60 && !(await tazele())) return null;
-  return durum.oturum?.access_token ?? null;
+  const oturum = durum.oturum;
+  if (!oturum) return null;
+  const kalan = (oturum.expires_at ?? 0) - Math.floor(Date.now() / 1000);
+  if (kalan >= 60) return oturum.access_token;
+
+  const guncel = await tazele(oturum);
+  return guncel && durum.oturum === guncel ? guncel.access_token : null;
 }
 
 /* ---------- kayıt ve giriş ---------- */
@@ -125,6 +148,7 @@ async function telefonuYaz(telefon) {
 }
 
 export function cikis() {
+  hakIstekSirasi++;
   oturumuYaz(null);
   durum.hak = null;
   ciz();
@@ -134,11 +158,16 @@ export function cikis() {
 
 export async function hakYenile() {
   if (!durum.acik) return null;
+  const sira = ++hakIstekSirasi;
   const jetonDegeri = await jeton();
+  const oturum = durum.oturum;
+  if (sira !== hakIstekSirasi || (jetonDegeri && oturum?.access_token !== jetonDegeri)) return null;
   const yanıt = await fetch("/api/account", {
     headers: jetonDegeri ? { Authorization: `Bearer ${jetonDegeri}` } : {},
   }).catch(() => null);
-  durum.hak = yanıt && yanıt.ok ? await yanıt.json().catch(() => null) : null;
+  const hakDurumu = yanıt && yanıt.ok ? await yanıt.json().catch(() => null) : null;
+  if (sira !== hakIstekSirasi || durum.oturum !== oturum) return null;
+  durum.hak = hakDurumu;
   ciz();
   return durum.hak;
 }
