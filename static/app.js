@@ -1153,6 +1153,7 @@ function drawSparkline(points, svg = $("#analysisChart")) {
 /* ---------- Emsaller ---------- */
 
 const COMPARABLE_KEY = "degerix-comparables";
+const sessionComparables = new Map();
 
 // "2.500.000" ve "2500000" kabul edilir; ondalık ayırıcı virgüldür
 function parseAmount(text) {
@@ -1177,19 +1178,26 @@ function readComparableStore() {
 
 function saveComparables() {
   if (!state.parcel) return;
+  const key = comparableKey(state.parcel);
+  const comparables = state.comparables.slice();
+  sessionComparables.set(key, comparables);
+  if (!window.Cerez?.izinli("islevsel")) return;
+
   const store = readComparableStore();
-  if (state.comparables.length) store[comparableKey(state.parcel)] = state.comparables;
-  else delete store[comparableKey(state.parcel)];
+  if (comparables.length) store[key] = comparables;
+  else delete store[key];
   try {
-    // Emsaller kullanıcının kendi fiyat verisi: izin yoksa hiç yazılmaz.
-    if (window.Cerez?.izinli("islevsel")) localStorage.setItem(COMPARABLE_KEY, JSON.stringify(store));
+    localStorage.setItem(COMPARABLE_KEY, JSON.stringify(store));
   } catch {
     // depolama kapalıysa emsaller yalnızca bu oturumda geçerli olur
   }
 }
 
 function loadComparables(parcel) {
-  state.comparables = readComparableStore()[comparableKey(parcel)] || [];
+  const key = comparableKey(parcel);
+  const stored = sessionComparables.get(key)
+    ?? (window.Cerez?.izinli("islevsel") ? readComparableStore()[key] : null);
+  state.comparables = Array.isArray(stored) ? stored.slice() : [];
   renderComparables();
 }
 
