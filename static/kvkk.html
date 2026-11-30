@@ -71,7 +71,7 @@
     <section class="kutu" id="veri-sorumlusu">
       <h2>1. Veri sorumlusu</h2>
       <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (“Kanun”) 10. maddesi uyarınca, kişisel verileriniz aşağıda kimliği yazılı veri sorumlusu tarafından işlenmektedir.</p>
-      <div class="tablo-kaydir">
+      <div class="tablo-kaydir" role="region" aria-label="Veri sorumlusu bilgileri" tabindex="0">
         <table class="sayfa-tablo">
           <tbody>
             <tr><th scope="row">Unvan</th><td><span class="yt">[[VERİ SORUMLUSU ÜNVANI]]</span></td></tr>
@@ -88,12 +88,12 @@
     <section class="kutu" id="islenen-veriler">
       <h2>2. İşlenen kişisel veriler</h2>
       <p>Değerix yalnızca hizmeti sunmak için gereken veriyi işler. Üyelik açık olan kurulumda tutulan veriler şunlardır:</p>
-      <div class="tablo-kaydir">
+      <div class="tablo-kaydir" role="region" aria-label="İşlenen kişisel veriler" tabindex="0">
         <table class="sayfa-tablo">
           <thead><tr><th scope="col">Veri</th><th scope="col">Ne zaman oluşur</th><th scope="col">Nerede tutulur</th></tr></thead>
           <tbody>
             <tr><td>E-posta adresi</td><td>Üye olurken ve giriş yaparken. Doğrulama kodu bu adrese gönderilir.</td><td>Supabase kimlik doğrulama kaydı</td></tr>
-            <tr><td>Telefon numarası</td><td>Üyelik formuna yazarsanız. Doğrulama kodu bugün e-postayla gönderilir; telefon hesabınıza bilgi olarak kaydedilir.</td><td>Supabase kimlik doğrulama kaydı ve hesap profili</td></tr>
+            <tr><td>Telefon numarası</td><td>Üyelik formunda istenir ve hesap bilgisi olarak kaydedilir. Doğrulama kodu e-postaya gönderilir.</td><td>Supabase kimlik doğrulama kaydı ve hesap profili</td></tr>
             <tr><td>Hesap kaydı bilgileri</td><td>Kayıt tarihi, son giriş zamanı, ücretsiz sorgu hakkı sayısı.</td><td>Supabase (hesap profili)</td></tr>
             <tr><td>Sorgu geçmişi</td><td>Her değerleme sorgusunda: il, ilçe, koordinat, ada/parsel, alan, kullanım (imar) durumu, birim fiyat ve çıkan toplam değer, sorgu zamanı ve hakkın kaynağı (ücretsiz ya da abonelik).</td><td>Supabase (sorgu kayıtları)</td></tr>
             <tr><td>Abonelik kaydı</td><td>Plan türü, durum, başlangıç ve bitiş tarihi, sorgu hakkı, ödeme sağlayıcısının işlem referansı.</td><td>Supabase (abonelik kayıtları)</td></tr>
@@ -187,7 +187,7 @@
     <nav class="footer-baglantilar" aria-label="Hukuki metinler ve yardım">
       <a href="sss.html">Sıkça sorulan sorular</a>
       <a href="abonelik.html">Abonelik</a>
-      <a href="kvkk.html">KVKK aydınlatma metni</a>
+      <a href="kvkk.html" aria-current="page">KVKK aydınlatma metni</a>
       <a href="gizlilik.html">Gizlilik</a>
       <a href="cerez.html">Çerezler</a>
       <a href="#" data-cerez-ayar>Çerez tercihleri</a>

@@ -27,3 +27,11 @@ Ajanlar 14 sayfanın yapısını ve mevcut ekran görüntülerini inceledi. Gör
 ## Sonraki görsel ölçüt
 
 Gerçek parseli seçip ilk değere ulaşma süresi ve hatadan geri dönüş, görsel puandan daha önemli. Mobil testte il / ilçe / mahalle seçimi, katsayı alanına odak, kod yapıştırma, ücretsiz hak durumu ve rapor yazdırma ayrı ayrı denenmeli. Kullanıcıya gösterilen fiyat aralığı, kaynak tarihi ve hesap adımları her ekran boyutunda okunabilmeli.
+
+## Uygulanan takip düzeltmeleri
+
+- Mobilde harita kaydırmayı takip etmiyor. Ada/parsel sekmesinde ve parsel seçilince form için yer açılıyor. Harita aynı sayfadan tekrar gösterilebiliyor.
+- Harita aramasında metin değişince eski sonuç gizleniyor. Enter, yalnızca mevcut sorguyu çalıştırıyor veya ona ait sonucu seçiyor. Escape bekleyen aramayı iptal ediyor.
+- Hukuk tablolarının kaydırma alanı klavyeyle odaklanabiliyor. Geçerli belgeye yönlenen bağlantılar işaretlendi. Belge metnindeki imar kaynağı ve zorunlu telefon açıklamaları mevcut ürün davranışıyla hizalandı.
+- SSS ve sonuç ekranı aynı keşif ölçümünü anlatıyor. Emsallerin aralığı daraltabileceği veya genişletebileceği açıklanıyor.
+- Veri sorumlusu ve gerçek iletişim bilgilerinin eklenmesi, kalıcı yayın öncesinde işletme onayı gerektiriyor.
