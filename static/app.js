@@ -257,11 +257,22 @@ const basemaps = {
   }),
 };
 
+const basemapNotice = $("#basemapNotice");
+for (const layer of Object.values(basemaps)) {
+  layer.on("loading", () => { basemapNotice.hidden = true; });
+  layer.on("tileerror", () => {
+    if (map.hasLayer(layer)) basemapNotice.hidden = false;
+  });
+}
+
 function setBasemap(name) {
+  const retry = !basemapNotice.hidden && map.hasLayer(basemaps[name]);
+  basemapNotice.hidden = true;
   for (const [key, layer] of Object.entries(basemaps)) {
     if (key === name) layer.addTo(map);
     else layer.remove();
   }
+  if (retry) basemaps[name].redraw();
   document.querySelectorAll("[data-basemap]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.basemap === name));
   });
@@ -1384,6 +1395,11 @@ $("#numberForm").addEventListener("submit", (event) => {
 let searchTimer;
 const searchInput = $("#searchInput");
 
+function searchButtons() {
+  const results = $("#searchResults");
+  return results.hidden ? [] : [...results.querySelectorAll("button")];
+}
+
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   // Metin değişti: uçuştaki yanıt artık bu sorguya ait değil. Sıra numarasını
@@ -1401,11 +1417,34 @@ searchInput.addEventListener("input", () => {
 
 searchInput.addEventListener("keydown", (event) => {
   if (event.key === "Escape") hideResults();
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const buttons = searchButtons();
+    const button = event.key === "ArrowDown" ? buttons[0] : buttons.at(-1);
+    if (button) {
+      event.preventDefault();
+      button.focus();
+    }
+  }
   if (event.key === "Enter") {
     event.preventDefault();
     const first = $("#searchResults button");
     if (first && !$("#searchResults").hidden) first.click();
     else if (searchInput.value.trim().length >= 3) runSearch(searchInput.value.trim());
+  }
+});
+
+$("#searchResults").addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    hideResults();
+    searchInput.focus();
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const buttons = searchButtons();
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = buttons[index + (event.key === "ArrowDown" ? 1 : -1)];
+    (next ?? searchInput).focus();
   }
 });
 
@@ -1433,7 +1472,7 @@ function renderResults(places, message) {
         const item = el("li");
         const button = el("button", "", place.name);
         button.type = "button";
-        button.addEventListener("click", () => goTo(place));
+        button.addEventListener("click", (event) => goTo(place, event.detail === 0));
         item.append(button);
         return item;
       }),
@@ -1450,9 +1489,10 @@ function hideResults() {
   $("#searchResults").hidden = true;
 }
 
-function goTo(place) {
+function goTo(place, returnFocus = false) {
   hideResults();
   searchInput.value = place.name.split(",")[0];
+  if (returnFocus) searchInput.focus({ preventScroll: true });
   map.flyTo([place.lat, place.lng], 17, { duration: 1.2 });
   setMapStatus("Şimdi arsanın üzerine tıklayın", "info");
 }
@@ -1506,12 +1546,19 @@ async function init() {
     return;
   }
 
-  // Eski konum bağlantıları parsel kimliği bulunmadığında çalışmaya devam eder.
   const lat = Number.parseFloat(params.get("lat"));
   const lng = Number.parseFloat(params.get("lng"));
   if (Number.isFinite(lat) && Number.isFinite(lng) && TURKEY.contains([lat, lng])) {
-    state.presetAnswers = params;
     map.setView([lat, lng], 17);
+    if (params.get("konum") === "1") {
+      selectTab("map");
+      const place = (params.get("yer") ?? "").trim().slice(0, 120);
+      searchInput.value = place;
+      $("#mapLocation").textContent = place || "Seçilen konum";
+      return;
+    }
+    // Eski konum bağlantıları doğrudan koordinattaki parseli açar.
+    state.presetAnswers = params;
     lookupPoint(lat, lng);
   }
 }

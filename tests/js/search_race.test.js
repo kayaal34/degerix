@@ -48,6 +48,33 @@ function makeEnv() {
     pending,
   };
 }
+// Ana sayfa yer sonucu haritayı merkezler. Eski paylaşım bağlantıları
+// koordinattaki parseli veya varsa tam TKGM kaydını açmaya devam eder.
+async function openMap(search) {
+  const calls = [];
+  const mapLabel = { textContent: "" };
+  const searchInput = { value: "" };
+  const config = {
+    URLSearchParams,
+    location: { search },
+    state: {},
+    searchInput,
+    Option: class {},
+    $: selector => selector === "#mapLocation" ? mapLabel : { replaceChildren() {} },
+    api: async () => [],
+    showAlert: message => { throw Error(message); },
+    tabFromHash: () => "map",
+    selectTab() {},
+    TURKEY: { contains: ([lat, lng]) => lat >= 36 && lat <= 42 && lng >= 26 && lng <= 45 },
+    map: { setView: (point, zoom) => calls.push(["map", ...point, zoom]) },
+    lookup: url => calls.push(["parcel", url]),
+    lookupPoint: (lat, lng) => calls.push(["point", lat, lng]),
+  };
+  const init = source.slice(source.indexOf("async function init()"), source.lastIndexOf("init();"));
+  await vm.runInNewContext(init + "\ninit();", config);
+  return { calls, label: mapLabel.textContent, input: searchInput.value };
+}
+
 const tick = () => new Promise((r) => setImmediate(r));
 
 (async () => {
@@ -87,5 +114,13 @@ const tick = () => new Promise((r) => setImmediate(r));
     await tick();
     assert.equal(env.results.hidden, true, "Escape sonrası geç yanıt listeyi açmamalı");
   }
-  console.log("search_race: 3 senaryo geçti");
+  const fromHome = await openMap("?lat=40&lng=29&konum=1&yer=Mudanya%2C+Bursa");
+  assert.deepEqual(fromHome.calls, [["map", 40, 29, 17]]);
+  assert.equal(fromHome.label, "Mudanya, Bursa");
+  assert.equal(fromHome.input, "Mudanya, Bursa");
+  const oldPoint = await openMap("?lat=40&lng=29");
+  assert.deepEqual(oldPoint.calls, [["map", 40, 29, 17], ["point", 40, 29]]);
+  const exact = await openMap("?mahalle=39428&ada=0&parsel=17");
+  assert.deepEqual(exact.calls, [["parcel", "/api/parcels/39428/0/17"]]);
+  console.log("search_race: 3 arama yarışı ve 3 harita bağlantısı senaryosu geçti");
 })().catch((e) => { console.error(e); process.exit(1); });
