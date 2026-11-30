@@ -280,9 +280,10 @@ async def parcel_by_number(
 # ─────────────────────────── Değerleme ───────────────────────────
 
 @app.get("/api/account", tags=["üyelik"])
-async def account(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+async def account(response: Response, authorization: str | None = Header(default=None)) -> dict[str, Any]:
     """Oturumun durumu ve kalan sorgu hakkı. Üyelik kapalıysa uygulama
     üyeliksiz çalışır ve ön yüz hiçbir kapı göstermez."""
+    response.headers["Cache-Control"] = "private, no-store"
     if not accounts.configured():
         return {"uyelik": False}
     # Her ikisi de herkese açık değerlerdir; ön yüz giriş akışını bunlarla kurar.
@@ -312,7 +313,8 @@ async def account_data(authorization: str | None = Header(default=None)) -> JSON
     user = await _require_user(authorization)
     return JSONResponse(
         await accounts.my_data(user),
-        headers={"Content-Disposition": 'attachment; filename="degerix-verilerim.json"'})
+        headers={"Content-Disposition": 'attachment; filename="degerix-verilerim.json"',
+                 "Cache-Control": "private, no-store"})
 
 
 @app.delete("/api/account", tags=["üyelik"])

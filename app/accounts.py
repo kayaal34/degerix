@@ -6,15 +6,16 @@
 1. **Kota istemciye sorulmaz.** Tarayıcı "hakkım var" diyemez; hak
    `degerix_sorgu_ac` fonksiyonuyla veritabanında atomik olarak açılır.
    Değerleme ancak o izin döndüyse hesaplanır.
-2. **service_role anahtarı yoktur.** Sunucu kullanıcının kendi jetonunu
-   taşır; satır güvenliği ve `auth.uid()` işi yapar. Böylece sızdığında bütün
-   kullanıcıların verisini açan bir anahtar hiç var olmaz. Ortam değişkeni
-   olarak yalnızca herkese açık iki değer tutulur.
+2. Hesap okumaları kullanıcının jetonuna bağlıdır. Kota yazma işlevlerini
+   yalnızca FastAPI, doğruladığı kullanıcı kimliği ve sunucu anahtarıyla çağırır.
 
 Supabase tanımlı değilse uygulama **açık modda** çalışır: oturum aranmaz, kota
 uygulanmaz. Portfolyo kurulumunun ve testlerin bugünkü hâli budur.
 """
 
+import base64
+import json
+import logging
 import os
 from dataclasses import dataclass
 from typing import Any
@@ -26,6 +27,7 @@ from .errors import UpstreamError
 TIMEOUT_S = 8.0
 USER_PATH = "/auth/v1/user"
 RPC_PATH = "/rest/v1/rpc/"
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -50,12 +52,25 @@ def _url() -> str | None:
 
 
 def _anon_key() -> str | None:
-    return (os.getenv("SUPABASE_ANON_KEY") or "").strip() or None
+    key = (os.getenv("SUPABASE_ANON_KEY") or "").strip()
+    if key.startswith("sb_publishable_"):
+        return key
+    try:
+        _, payload, _ = key.split(".")
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    except (TypeError, ValueError):
+        return None
+    return key if isinstance(claims, dict) and claims.get("role") == "anon" else None
+
+
+def _secret_key() -> str | None:
+    key = (os.getenv("SUPABASE_SECRET_KEY") or "").strip()
+    return key if key.startswith("sb_secret_") else None
 
 
 def configured() -> bool:
-    """Üyelik açık mı? İki değer de yoksa uygulama üyeliksiz çalışır."""
-    return bool(_url() and _anon_key())
+    """Üyelik için adrese, açık anahtara ve sunucu anahtarına ihtiyaç vardır."""
+    return bool(_url() and _anon_key() and _secret_key())
 
 
 def public_config() -> dict[str, str]:
@@ -92,19 +107,23 @@ async def current_user(token: str | None) -> User | None:
                 email=data.get("email") or None, token=token)
 
 
-async def _rpc(user: User, name: str, payload: dict[str, Any]) -> Any:
+async def _rpc(user: User, name: str, payload: dict[str, Any], *, quota_write: bool = False) -> Any:
+    if quota_write:
+        headers = {"apikey": _secret_key()}
+        payload = {**payload, "p_user_id": user.id}
+    else:
+        headers = {"apikey": _anon_key(), "Authorization": f"Bearer {user.token}"}
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
             response = await client.post(
                 f"{_url()}{RPC_PATH}{name}",
-                headers={"apikey": _anon_key(), "Authorization": f"Bearer {user.token}",
-                         "Content-Type": "application/json"},
+                headers=headers,
                 json=payload)
     except httpx.HTTPError as hata:
         raise UpstreamError("Üyelik servisine ulaşılamadı.") from hata
     if response.status_code >= 400:
         raise UpstreamError("Sorgu hakkı okunamadı.")
-    return response.json()
+    return response.json() if response.content else None
 
 
 async def status(user: User) -> dict[str, Any]:
@@ -117,7 +136,7 @@ async def open_query(user: User, **fields: Any) -> Grant | None:
         "p_province": fields.get("province"), "p_district": fields.get("district"),
         "p_lat": fields.get("lat"), "p_lng": fields.get("lng"),
         "p_area": fields.get("area_m2"), "p_usage": fields.get("usage"),
-        "p_parcel": fields.get("parcel")})
+        "p_parcel": fields.get("parcel")}, quota_write=True)
     if not result or not result.get("izin"):
         return None
     return Grant(query_id=result.get("sorgu_id"), source=result.get("kaynak", "free"),
@@ -129,11 +148,8 @@ async def close_query(user: User, grant: Grant, unit_price: float, total: float)
     rakamını aldı, kayıt tutmak bizim işimiz."""
     if grant.query_id is None:
         return
-    try:
-        await _rpc(user, "degerix_sorgu_sonuc", {
-            "p_id": grant.query_id, "p_unit_price": unit_price, "p_total": total})
-    except UpstreamError:
-        pass
+    await _settle_query(user, "degerix_sorgu_sonuc", {
+        "p_id": grant.query_id, "p_unit_price": unit_price, "p_total": total})
 
 
 async def my_data(user: User) -> dict[str, Any]:
@@ -155,7 +171,15 @@ async def cancel_query(user: User, grant: Grant) -> None:
     """Değerleme tamamlanamadıysa hak yanmaz."""
     if grant.query_id is None:
         return
-    try:
-        await _rpc(user, "degerix_sorgu_iptal", {"p_id": grant.query_id})
-    except UpstreamError:
-        pass
+    await _settle_query(user, "degerix_sorgu_iptal", {"p_id": grant.query_id})
+
+
+async def _settle_query(user: User, name: str, payload: dict[str, Any]) -> None:
+    # Finalizing and refunding only affect pending rows, so a lost response is safe to retry.
+    for _ in range(2):
+        try:
+            await _rpc(user, name, payload, quota_write=True)
+            return
+        except UpstreamError:
+            continue
+    logger.warning("Could not settle valuation reservation %s using %s", payload["p_id"], name)

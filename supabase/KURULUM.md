@@ -1,7 +1,7 @@
 # Supabase kurulumu
 
-Üyelik ve sorgu hakları Supabase üzerinde çalışıyor. Bu dosya, sıfırdan
-çalışır hâle getirmenin tam adımlarını veriyor. Yaklaşık on beş dakika.
+Üyelik ve sorgu hakları Supabase üzerinde çalışır. Önce Değerix'e ayrılmış
+bir test projesinde e-posta girişini ve sorgu haklarını doğrulayın.
 
 Kurulum yapılana kadar uygulama **üyeliksiz** çalışır: değerleme sınırsızdır,
 giriş ekranı "üyelik bu kurulumda kapalı" der. Yani yarım bırakılmış bir
@@ -11,13 +11,10 @@ kurulum siteyi bozmaz.
 
 - **Ayrı e-posta hesabı açmanıza gerek yok.** Supabase GitHub ile giriş kabul
   ediyor; mevcut GitHub hesabınız yeterli.
-- **Ücretsiz plan yeter.** Sınır: iki ücretsiz proje. Zaten iki projeniz varsa
-  Supabase yenisini açtırmaz; önce kullanılmayan birini silmeniz gerekir.
-- **Kredi kartı istemiyor.**
-- Uygulamanın kullandığı tek anahtar `anon` (herkese açık) anahtardır.
-  `service_role` anahtarına ihtiyaç yok ve hiçbir yere konmamalı: o anahtar
-  bütün satır güvenliği kurallarını atlar, sunucuya koyulursa bir sızıntı
-  bütün kullanıcıların verisini açar.
+- Projeyi diğer uygulamaların veritabanından ayrı tutun.
+- Tarayıcı e-posta doğrulaması için açık anahtarı kullanır. Kota yazma
+  işlevlerini FastAPI gizli sunucu anahtarıyla çağırır. Gizli anahtarı
+  yalnızca yerel `.env` ve Render ortam değişkenlerinde saklayın.
 
 ## 1. Hesap ve proje
 
@@ -34,15 +31,18 @@ kurulum siteyi bozmaz.
 
 ## 2. Tabloları ve işlevleri kur
 
-**SQL Editor** → **New query**. Şu iki dosyanın içeriğini **sırayla** yapıştırıp
+**SQL Editor** → **New query**. Şu dosyaların içeriğini **sırayla** yapıştırıp
 çalıştırın:
 
 1. `supabase/migrations/0001_abonelik.sql` — profiller, abonelikler, sorgu
    kayıtları, sorgu hakkı işlevleri, satır güvenliği kuralları.
 2. `supabase/migrations/0002_kvkk_haklari.sql` — veri indirme, geçmiş
    temizleme, hesap silme işlevleri.
+3. `supabase/migrations/0003_sorgu_hakki.sql` — kota rezervasyonu, eşzamanlı
+   kullanım, geçmiş temizleme ve sunucu izinleri.
 
-Hata vermeden bitmeli. İkinciyi birinciden önce çalıştırırsanız hata alırsınız.
+Uygulanmış geçişleri yeniden çalıştırmayın. Render'a anahtarları eklemeden
+önce üç geçişin de başarıyla tamamlandığını kontrol edin.
 
 ## 3. Doğrulama kodu e-postayla gelsin
 
@@ -60,19 +60,18 @@ yerine `{{ .Token }}` kullanın. Örnek:
 
 **Authentication → Providers → Email** açık olmalı.
 
-> Ücretsiz planda Supabase'in kendi e-posta gönderimi saatte birkaç mesajla
-> sınırlıdır ve istenmeyen klasörüne düşebilir. Gerçek kullanıcı gelmeye
-> başlayınca **Authentication → Emails → SMTP Settings** altından kendi SMTP
-> sağlayıcınızı bağlayın. Test için varsayılan yeterli.
+Varsayılan e-posta gönderimi proje ekibinde yetkili adreslerle sınırlıdır.
+Ekip dışından kayıtları açmadan önce **Authentication → Emails → SMTP Settings**
+altından SMTP sağlayıcınızı ve doğrulanmış gönderici adresini bağlayın.
+[Supabase SMTP rehberi](https://supabase.com/docs/guides/auth/auth-smtp)
 
 ## 4. Anahtarları al
 
-**Project Settings → API**:
+**Project Settings → API Keys**:
 
 - **Project URL** → `SUPABASE_URL`
-- **anon public** → `SUPABASE_ANON_KEY`
-
-`service_role` anahtarını kopyalamayın.
+- **Publishable key** → `SUPABASE_ANON_KEY`
+- **Secret key** (`sb_secret_…`) → `SUPABASE_SECRET_KEY`
 
 ## 5. Uygulamaya ver
 
@@ -80,10 +79,11 @@ Yerelde, depo kökündeki `.env` dosyasına:
 
 ```
 SUPABASE_URL=https://xxxxxxxx.supabase.co
-SUPABASE_ANON_KEY=eyJ...
+SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_SECRET_KEY=sb_secret_...
 ```
 
-Render'da: **Dashboard → degerix → Environment** → aynı iki değişken →
+Render'da: **Dashboard → degerix → Environment** → aynı üç değişken →
 **Save**, servis yeniden başlar.
 
 ## 6. Çalıştığını doğrula
@@ -91,19 +91,20 @@ Render'da: **Dashboard → degerix → Environment** → aynı iki değişken �
 1. `/api/account` → `{"uyelik": true, ...}` dönmeli. `false` dönüyorsa
    değişkenler okunmuyor demektir.
 2. `/giris.html` → form görünmeli ("üyelik bu kurulumda kapalı" yazmamalı).
-3. Kendi e-postanızla kod isteyin, gelen kodla girin.
+3. Test projesinde yetkili bir e-posta ile kod isteyin, gelen kodla girin.
 4. `/hesabim.html` → plan, kalan hak ve boş sorgu geçmişi görünmeli.
 5. Bir değerleme yapın, `/hesabim.html`'e dönün: sorgu geçmişte görünmeli ve
    kalan hak bir azalmalı.
 6. **Hesabım → Verilerimi indir** ve **Hesabı sil** düğmelerini kendi test
    hesabınızda bir kez deneyin. KVKK metninde bu haklar vaat ediliyor;
    çalıştığını görmeden yayına almayın.
+7. Özel SMTP bağlandıktan sonra ekip dışı bir test e-postasıyla tekrar edin.
 
 ## Sorun giderme
 
 | Belirti | Sebebi |
 |---|---|
-| Giriş ekranı "üyelik kapalı" diyor | `SUPABASE_URL` / `SUPABASE_ANON_KEY` okunmuyor |
+| Giriş ekranı "üyelik kapalı" diyor | Üç ortam değişkeninden biri eksik veya anahtar türü hatalı |
 | E-postada kod yok, bağlantı var | 3. adım yapılmamış (`{{ .Token }}`) |
 | Kod geliyor ama "doğrulanamadı" | Kodun süresi dolmuş (varsayılan 1 saat) ya da yanlış e-posta |
 | Değerleme 401 veriyor | Oturum açılmamış; normal davranış |
