@@ -15,6 +15,16 @@
     backdrop-filter: none;
   }
 
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (prefers-reduced-transparency: no-preference) {
+      .dx-header {
+        background: color-mix(in srgb, var(--surface) 89%, transparent);
+        -webkit-backdrop-filter: blur(16px) saturate(125%);
+        backdrop-filter: blur(16px) saturate(125%);
+      }
+    }
+  }
+
   .dx-header-inner {
     width: min(1232px, calc(100% - clamp(28px, 8vw, 96px)));
     min-height: 68px;
@@ -59,6 +69,118 @@
   .place-field input,
   .hero-map-picker select { border-color: var(--dx-control-border); }
 
+  select {
+    --dx-picker-bg: var(--surface);
+    --dx-picker-ink: var(--ink);
+    --dx-picker-edge: var(--line-strong);
+    --dx-picker-active: var(--brand-soft);
+    --dx-picker-mark: var(--brand);
+    cursor: pointer;
+  }
+  select:disabled { cursor: default; }
+  .home-search select {
+    --dx-picker-bg: #1a3026;
+    --dx-picker-ink: var(--glass-ink);
+    --dx-picker-edge: var(--glass-edge);
+    --dx-picker-active: #304e3d;
+    --dx-picker-mark: var(--glass-accent);
+  }
+  :root[data-search-design="inci"] .home-search select {
+    --dx-picker-bg: #f6faf4;
+    --dx-picker-active: #dfece0;
+  }
+  :root[data-search-design="gece"] .home-search select {
+    --dx-picker-bg: #252d3d;
+    --dx-picker-active: #37445a;
+  }
+  :is(.parcel-quick, .hero-map-picker) select {
+    appearance: none;
+    padding-inline-end: 32px;
+    background-image: var(--icon-chevron);
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+  }
+  .home-search .parcel-quick select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23d9eee1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+  }
+  :root[data-search-design="inci"] .home-search .parcel-quick select { background-image: var(--icon-chevron); }
+
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    :is(.home-search .parcel-quick, .hero-map-picker, .field) select {
+      appearance: base-select;
+      padding-inline-end: 12px;
+      background-image: none;
+      align-items: center;
+    }
+    :root[data-search-design] .home-search .parcel-quick select { background-image: none; }
+    :is(.home-search .parcel-quick, .hero-map-picker, .field) select::picker(select) {
+      appearance: base-select;
+      min-inline-size: min(13rem, calc(100vw - 24px));
+      min-inline-size: min(max(anchor-size(width, 13rem), 13rem), 26rem, calc(100vw - 24px));
+      max-inline-size: min(26rem, calc(100vw - 24px));
+      max-block-size: min(21rem, 50dvh);
+      margin-block: 5px;
+      padding: 5px;
+      border: 1px solid var(--dx-picker-edge);
+      border-radius: 13px;
+      background: var(--dx-picker-bg);
+      color: var(--dx-picker-ink);
+      box-shadow: 0 14px 34px rgb(6 24 16 / 24%);
+      overscroll-behavior: contain;
+    }
+    select::picker-icon {
+      content: "";
+      flex: none;
+      inline-size: 7px;
+      block-size: 7px;
+      margin-inline-start: 8px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      rotate: 45deg;
+    }
+    select:open::picker-icon { rotate: 225deg; }
+    select selectedcontent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    :is(.home-search, .field, .hero-map-picker) select option {
+      min-block-size: 42px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--dx-picker-ink);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    :root :is(.home-search .parcel-quick, .field, .hero-map-picker) select option:is(:checked, :hover, :focus-visible) {
+      background: var(--dx-picker-active);
+    }
+    select option::checkmark { order: 1; margin-inline-start: auto; color: var(--dx-picker-mark); }
+  }
+
+  details:not(.report-sample) > summary {
+    position: relative;
+    display: block;
+    min-block-size: 44px;
+    padding-block: 11px;
+    padding-inline-end: 30px;
+    border-radius: 6px;
+    list-style: none;
+  }
+  details:not(.report-sample) > summary::-webkit-details-marker { display: none; }
+  details:not(.report-sample) > summary::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 8px;
+    inset-block-start: 17px;
+    inline-size: 7px;
+    block-size: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+  }
+  details[open]:not(.report-sample) > summary::after { rotate: 225deg; }
+
   .btn-primary {
     border-radius: 8px;
     background: var(--brand);
@@ -99,6 +221,33 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
+  details > summary::after { transition: rotate .18s var(--ease-out); }
+
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      animation: none;
+      transition: block-size .23s var(--ease-out), opacity .17s ease, content-visibility .23s allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    select::picker-icon { transition: rotate .18s var(--ease-out); }
+    select::picker(select) {
+      opacity: 0;
+      translate: 0 -5px;
+      transition: opacity .16s ease, translate .18s var(--ease-out), display .18s allow-discrete, overlay .18s allow-discrete;
+    }
+    select:open::picker(select) { opacity: 1; translate: 0 0; }
+    @starting-style {
+      select:open::picker(select) { opacity: 0; translate: 0 -5px; }
+    }
+  }
+
   .dx-header-actions .btn, .giris-submit, .plan-shell .btn {
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s var(--ease-out);
   }

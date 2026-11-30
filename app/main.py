@@ -419,6 +419,7 @@ INDEXED_PAGES: tuple[tuple[str, str, str], ...] = (
     ("", "weekly", "1.0"),
     ("harita.html", "weekly", "0.9"),
     ("abonelik.html", "monthly", "0.7"),
+    ("hakkimizda.html", "monthly", "0.6"),
     ("sss.html", "monthly", "0.6"),
     ("kosullar.html", "yearly", "0.3"),
     ("kvkk.html", "yearly", "0.3"),

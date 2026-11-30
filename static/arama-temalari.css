@@ -12,7 +12,7 @@
 }
 :root[data-search-design="inci"] .home-search-tabs { background: rgb(18 64 44 / 11%); border-color: rgb(18 64 44 / 18%); }
 :root[data-search-design="inci"] .home-search-tabs button[aria-pressed="true"] { background: #fff; border-color: rgb(18 64 44 / 22%); }
-:root[data-search-design="inci"] .home-search :is(.parcel-quick input, .parcel-quick select, .place-field input) { background: #f6faf4; }
+:root[data-search-design="inci"] .home-search :is(.parcel-quick input, .parcel-quick select, .place-field input) { background-color: #f6faf4; }
 :root[data-search-design="inci"] .home-search select option { background: #f6faf4; }
 :root[data-search-design="inci"] .home-search .btn-primary { color: #fff; }
 :root[data-search-design="inci"] .home-search .btn-primary:not(:disabled):hover { background: #0e4530; }
@@ -35,7 +35,7 @@
   border-color: var(--glass-edge);
   border-radius: 15px;
 }
-:root[data-search-design="gece"] .home-search :is(.parcel-quick input, .parcel-quick select, .place-field input) { background: rgb(15 24 42 / 64%); }
+:root[data-search-design="gece"] .home-search :is(.parcel-quick input, .parcel-quick select, .place-field input) { background-color: rgb(15 24 42 / 64%); }
 :root[data-search-design="gece"] .home-search select option { background: #252d3d; }
 :root[data-search-design="gece"] .home-search-tabs { background: rgb(15 24 42 / 45%); border-color: var(--glass-edge); }
 :root[data-search-design="gece"] .home-search-tabs button[aria-pressed="true"] { background: rgb(212 223 250 / 18%); border-color: var(--glass-edge); }
