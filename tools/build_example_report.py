@@ -8,12 +8,19 @@ from datetime import date
 from html import escape
 from pathlib import Path
 import re
+import subprocess
 from urllib.parse import urlencode
 
 from app import market, urbanity
 from app.valuation import estimate
 
-OUTPUT = Path(__file__).resolve().parents[1] / "static" / "ornek-rapor.html"
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "static" / "ornek-rapor.html"
+MODEL_INPUTS = (
+    "app/costs.py", "app/data.py", "app/evds.py", "app/evds_series.py",
+    "app/geo.py", "app/market.py", "app/model_params.py", "app/static_data",
+    "app/surroundings.py", "app/urbanity.py", "app/valuation.py",
+)
 
 
 def number(value: int | float) -> str:
@@ -44,6 +51,21 @@ def render(generated: date, revision: str) -> str:
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <script>
+    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
+       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
+       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
+       CSS yalnızca bu sınıf varken gösteriyor. */
+    (function () {{
+      try {{
+        if (location.hash) return;
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
+        sessionStorage.setItem("degerix.acilis-goruldu", "1");
+        document.documentElement.classList.add("acilis-acik");
+      }} catch (e) {{}}
+    }})();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Değerix örnek arsa raporu. Tapu kaydı, hesap varsayımları, veri dönemi ve fiyat aralığı.">
   <title>Örnek arsa raporu · Değerix</title>
@@ -56,6 +78,17 @@ def render(generated: date, revision: str) -> str:
   <link rel="stylesheet" href="ornek-rapor.css">
 </head>
 <body>
+  <div class="acilis" aria-hidden="true">
+    <div class="acilis-ic">
+      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
+        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
+        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
+        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
+        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
+      </svg>
+      <span class="acilis-ad">Değerix</span>
+    </div>
+  </div>
   <a class="atla" href="#icerik">İçeriğe atla</a>
   <header class="site-header">
     <a class="site-brand" href="./"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
@@ -127,12 +160,14 @@ def render(generated: date, revision: str) -> str:
       <a href="kvkk.html">KVKK aydınlatma metni</a>
       <a href="gizlilik.html">Gizlilik</a>
       <a href="kosullar.html">Kullanım koşulları</a>
+      <a href="#" data-cerez-ayar>Çerez tercihleri</a>
     </nav>
     <p class="footer-not">Değerix lisanslı değerleme raporu üretmez; çıktısı bilgilendirme
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
   <script src="cerez.js"></script>
+  <script src="acilis.js"></script>
 </body>
 </html>
 """
@@ -145,6 +180,15 @@ def main() -> None:
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision tam Git commit kimliği olmalı")
+    try:
+        diff = subprocess.run(
+            ["git", "diff", "--quiet", args.revision, "--", *MODEL_INPUTS],
+            cwd=ROOT, capture_output=True,
+        )
+    except FileNotFoundError:
+        parser.error("Model sürümünü doğrulamak için Git gerekli.")
+    if diff.returncode != 0:
+        parser.error("--revision, çalışma dizinindeki model kodu ve verileriyle eşleşmeli.")
     OUTPUT.write_text(render(args.date, args.revision), encoding="utf-8")
 
 
