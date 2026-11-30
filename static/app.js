@@ -472,6 +472,50 @@ function updateQuestions() {
   const area = Number($("#inpArea").value);
   $("#kaksResult").textContent =
     kaks > 0 && area > 0 ? `≈ ${integer.format(area * kaks)} m² inşaat alanı` : "Boş bırakırsanız 1,00 varsayılır.";
+
+  yanitSayaciniGuncelle();
+}
+
+/* Kaç soru gerçekten yanıtlandı.
+ *
+ * Her soru "Bilmiyorum" seçili geliyor, yani ekranda hepsi yanıtlanmış gibi
+ * duruyor. Oysa yanıtlanmamış her soru değer aralığını genişletiyor
+ * (app/valuation.py, spread += …). Kullanıcı bu bedeli göremiyordu.
+ *
+ * Gizli sorular sayılmıyor: imarsız arazide emsal ve köşe parsel sorulmuyor,
+ * onları paydaya katmak "hiç yanıtlamadın" demek olurdu.
+ */
+function yanitSayaciniGuncelle() {
+  const sayac = $("#questionsSayac");
+  const cubuk = $("#questionsCubuk");
+  if (!sayac) return;
+
+  const gorunur = (oge) => oge && !oge.closest("[hidden]") && oge.offsetParent !== null;
+  let toplam = 0;
+  let yanitli = 0;
+
+  for (const soru of document.querySelectorAll("#questions .question")) {
+    if (!gorunur(soru)) continue;
+    const radyolar = soru.querySelectorAll('input[type="radio"]');
+    if (radyolar.length) {
+      toplam += 1;
+      const secili = [...radyolar].find((r) => r.checked);
+      const yanit = secili && secili.value !== "bilinmiyor";
+      if (yanit) yanitli += 1;
+      soru.dataset.yanit = yanit ? "var" : "yok";
+    } else {
+      const metin = soru.querySelector('input[type="text"]');
+      if (!metin) continue;
+      toplam += 1;
+      const yanit = metin.value.trim() !== "";
+      if (yanit) yanitli += 1;
+      soru.dataset.yanit = yanit ? "var" : "yok";
+    }
+  }
+
+  sayac.textContent = toplam ? `${yanitli} / ${toplam} yanıtlandı` : "";
+  if (cubuk) cubuk.style.width = toplam ? `${(yanitli / toplam) * 100}%` : "0%";
+  sayac.dataset.tam = String(toplam > 0 && yanitli === toplam);
 }
 
 // Formu API alanlarına çevirir; geçersiz bir alan varsa { error, field } döner
@@ -564,6 +608,10 @@ $("#questions").addEventListener("change", (event) => {
 });
 
 function showOutput(visible) {
+  // Sayaç görünürlüğe bakarak sayıyor; bölüm henüz gizliyken hesaplanırsa
+  // sıfır çıkıyor ve kullanıcı ilk değişiklik yapana kadar boş kalıyordu.
+  // Bir kare sonra yeniden say: o ana kadar yerleşim oturmuş olur.
+  requestAnimationFrame(yanitSayaciniGuncelle);
   $("#resultOutput").hidden = !visible;
   $("#calcActions").hidden = visible;
 }
@@ -680,6 +728,10 @@ async function runEstimate() {
 let lastRenderedUnitPrice = null;
 function renderEstimate(result, parcel) {
   state.lastResult = result;
+  // Sonuç her çizildiğinde sayaç da tazelensin. showOutput'a bağlamak
+  // yetmedi: adres çubuğundan gelen otomatik hesap o yoldan geçmiyor ve
+  // sayaç ilk kullanıcı değişikliğine kadar boş kalıyordu.
+  yanitSayaciniGuncelle();
   $("#valTotal").textContent = money.format(result.total);
   $("#valRange").textContent = `Model aralığı: ${shortRange(result.low, result.high)}`;
   // Aralığı yazıyla söylemek yetmiyor: tek rakam sanılan şeyin aslında bir

@@ -173,8 +173,16 @@
 
         <section class="questions" id="questions" aria-labelledby="questionsTitle">
           <div class="questions-head">
-            <h3 id="questionsTitle">Arsanın durumu</h3>
+            <div class="questions-ust">
+              <h3 id="questionsTitle">Arsanın durumu</h3>
+              <!-- Her soru varsayılan olarak "Bilmiyorum" seçili geliyor, yani
+                   ekranda hepsi yanıtlanmış gibi duruyor. Oysa yanıtlanmamış her
+                   soru değer aralığını genişletiyor. Sayaç bunu görünür kılıyor:
+                   kullanıcı neyi boş bıraktığını ve bunun bedelini biliyor. -->
+              <span class="questions-sayac" id="questionsSayac" aria-live="polite"></span>
+            </div>
             <p>Bildiklerinizi yanıtlayın, emin olmadıklarınızı "Bilmiyorum" bırakın. Ne kadar çok yanıt, o kadar dar değer aralığı.</p>
+            <div class="questions-cubuk" aria-hidden="true"><span id="questionsCubuk"></span></div>
           </div>
 
           <div class="question field" id="kaksQuestion">
