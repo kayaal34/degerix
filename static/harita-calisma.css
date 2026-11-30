@@ -232,3 +232,13 @@
   .map-page .workspace-header:has(#btnHesabim:not([hidden])) { flex-wrap: wrap; }
   .map-page .workspace-header .hesap-bar:has(#btnHesabim:not([hidden])) { flex: 1 0 100%; }
 }
+
+.mobile-map-toolbar { display: none; }
+@media screen and (max-width: 860px) {
+  .map-page, .map-page:has(#result:not([hidden])) { --map-h: clamp(210px, 39svh, 360px); scroll-padding-top: 12px; }
+  .map-page .mobile-map-toolbar { display: flex; order: -1; justify-content: flex-end; padding: 4px 14px; background: var(--surface); }
+  .map-page .mobile-map-toolbar button { min-height: 44px; }
+  .map-page .map-wrap { position: relative; order: 0; box-shadow: none; }
+  .map-page .panel { order: 1; }
+  .mobile-map-collapsed .map-wrap { position: absolute; inset-inline: 0; visibility: hidden; pointer-events: none; }
+}

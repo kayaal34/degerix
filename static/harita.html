@@ -47,6 +47,7 @@
         <button class="btn btn-ghost btn-sm" id="btnCikis" type="button" hidden>Çıkış</button>
       </div>
     </header>
+    <div class="mobile-map-toolbar"><button class="btn btn-ghost" id="mobileMapMode" type="button" aria-controls="mapWorkspace" aria-expanded="true">Haritayı gizle</button></div>
     <aside class="panel" id="icerik" tabindex="-1">
       <div class="print-head" aria-hidden="true">
         <div class="print-head-brand">
@@ -322,12 +323,11 @@
 
           <p class="note" id="settlementNote" hidden>Bu konum için yerleşim verisi bulunamadı; değer kırsal alan varsayımıyla hesaplandı. Parsel bir şehir ya da ilçe merkezindeyse gerçek değer bunun birkaç katı olabilir.</p>
 
-          <!-- Rakamlar data/calibration.json kaynağından (kalibrasyon 2026-11-10, 28 kayıt). Kalibrasyon yenilenince güncelleyin. -->
           <details class="accuracy disclosure" id="accuracy">
             <summary>Bu tahmine ne kadar güvenebilirim?</summary>
             <p>Değerix bir ön tahmin aracıdır. Model; bölgedeki konut fiyatından, imar durumundan ve verdiğiniz yanıtlardan bir değer türetir. Henüz yeterli sayıda gerçekleşmiş satışla doğrulanmadı.</p>
-            <p><b>İlk karşılaştırma (10 Kasım 2026, 28 arsa ilanı):</b> tahminlerin yalnızca %10,7’si ilan fiyatının ±%25 yakınında kaldı; ortanca sapma %164 oldu. Karşılaştırılan fiyatlar satış değil ilan fiyatıdır ve çoğunun konumu yaklaşıktır; bu ölçümün kendisi de kesin değildir.</p>
-            <p>“Model aralığı”, modelin gerçek arsa ilanlarına karşı ölçülmüş hatasından gelir: imarlı arsada en dar, imarsız arazide en geniştir. Emsal girdiğinizde aralık emsallerin kendi dağılımı kadar daralır. Aralığın alışılmıştan geniş olduğu durumlarda bunu ayrıca söyleriz; nedeni (yanıtlanmamış soru, ölçülemeyen çevre) hesap dökümünde satır satır yazar. Tahmine verilmiş bir doğruluk notu yoktur, çünkü tek bir parsel için böyle bir not üretecek ölçümümüz yok.</p>
+            <p>26 Kasım 2026 tarihli keşif ölçümünde model aralığı, parsel konumu bilinen 77 ilan fiyatının yaklaşık %70’ini kapsadı. İlçeler test ve kalibrasyon için ayrı gruplara alındı. Modelin bazı katsayıları aynı ilanlardan yararlandığı için bağımsız satış doğrulaması henüz gerekiyor.</p>
+            <p>Aralık kullanılan yönteme, yanıtlara ve emsallerin birbirine uyumuna göre daralabilir veya genişleyebilir. <a href="sss.html#isabet">Tahmin yöntemi ve sınırları</a></p>
             <p>Bildiğiniz gerçek satışları ve güncel ilanları aşağıdaki “Emsaller” bölümüne ekleyin. Alım, satım ya da kredi kararı için lisanslı bir değerleme uzmanına başvurun.</p>
           </details>
 
@@ -409,7 +409,7 @@
       </footer>
     </aside>
 
-    <main class="map-wrap">
+    <main class="map-wrap" id="mapWorkspace">
       <div id="map" role="application" aria-label="Arsa seçim haritası"></div>
       <div class="map-status" id="mapStatus" role="status" hidden>
         <span class="spinner" aria-hidden="true"></span>

@@ -23,13 +23,16 @@ function makeEnv() {
     replaceChildren(...kids) { this.children = kids; },
     closest() { return null; },
   });
+  nodes["#searchResults"] = { ...node("#searchResults"), querySelectorAll() { return this.children.flatMap(item => item.children); } };
+  const selected = [];
   const timers = [];
   const pending = []; // uçuştaki api() çağrıları
   const ctx = {
     console,
     state: { searchSeq: 0 },
     $: (selector) => node(selector),
-    el: (tag, cls, text) => ({ tag, cls, text, append() {}, addEventListener() {} }),
+    el: (tag, cls, text) => ({ tag, cls, text, children: [], append(child) { this.children.push(child); }, addEventListener() {} }),
+    goTo: place => selected.push(place),
     api: (url) => new Promise((resolve, reject) => pending.push({ url, resolve, reject })),
     document: { addEventListener() {} },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
@@ -46,6 +49,7 @@ function makeEnv() {
     key(k) { (listeners["#searchInput:keydown"] || []).forEach((fn) => fn({ key: k, preventDefault() {} })); },
     fireTimers() { timers.splice(0).forEach((t) => t.fn && t.fn()); },
     pending,
+    selected,
   };
 }
 // Ana sayfa yer sonucu haritayı merkezler. Eski paylaşım bağlantıları
@@ -114,6 +118,28 @@ const tick = () => new Promise((r) => setImmediate(r));
     await tick();
     assert.equal(env.results.hidden, true, "Escape sonrası geç yanıt listeyi açmamalı");
   }
+  {
+    const env = makeEnv();
+    env.type("Bursa");
+    env.fireTimers();
+    env.pending[0].resolve([{ name: "Bursa, Türkiye" }]);
+    await tick();
+    assert.equal(env.results.hidden, false);
+    env.type("Balıkesir");
+    env.key("Enter");
+    env.fireTimers();
+    assert.equal(env.results.hidden, true);
+    assert.equal(env.pending.length, 2, "Enter aynı sorgunun zamanlayıcısını iptal etmeli");
+    assert.match(env.pending[1].url, /Bal%C4%B1kesir/);
+    assert.equal(env.selected.length, 0, "Önceki sorgunun sonucu seçilmemeli");
+  }
+  {
+    const env = makeEnv();
+    env.type("Bursa");
+    env.key("Escape");
+    env.fireTimers();
+    assert.equal(env.pending.length, 0, "Escape bekleyen aramayı iptal etmeli");
+  }
   const fromHome = await openMap("?lat=40&lng=29&konum=1&yer=Mudanya%2C+Bursa");
   assert.deepEqual(fromHome.calls, [["map", 40, 29, 17]]);
   assert.equal(fromHome.label, "Mudanya, Bursa");
@@ -122,5 +148,5 @@ const tick = () => new Promise((r) => setImmediate(r));
   assert.deepEqual(oldPoint.calls, [["map", 40, 29, 17], ["point", 40, 29]]);
   const exact = await openMap("?mahalle=39428&ada=0&parsel=17");
   assert.deepEqual(exact.calls, [["parcel", "/api/parcels/39428/0/17"]]);
-  console.log("search_race: 3 arama yarışı ve 3 harita bağlantısı senaryosu geçti");
+  console.log("search_race: 5 arama yarışı ve 3 harita bağlantısı senaryosu geçti");
 })().catch((e) => { console.error(e); process.exit(1); });

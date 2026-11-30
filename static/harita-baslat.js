@@ -3,7 +3,7 @@
 (() => {
   function unavailable() {
     document.querySelector("#mapUnavailable").hidden = false;
-    for (const selector of [".tabs", "#tab-map", "#tab-number", "#tab-explore", "#emptyState", ".map-wrap"]) {
+    for (const selector of [".tabs", "#tab-map", "#tab-number", "#tab-explore", "#emptyState", ".map-wrap", ".mobile-map-toolbar"]) {
       document.querySelector(selector).hidden = true;
     }
   }

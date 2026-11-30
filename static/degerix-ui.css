@@ -78,8 +78,8 @@
     .dx-header-inner { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; padding-top: 7px; row-gap: 1px; }
     .dx-header-actions { grid-column: 2; grid-row: 1; }
     .dx-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
-    .dx-nav a { min-height: 37px; padding-inline: 2px; font-size: 13px; }
-    :root:has(.dx-header) { scroll-padding-top: 98px; }
+    .dx-nav a { min-height: 44px; padding-inline: 2px; font-size: 13px; }
+    :root:has(.dx-header) { scroll-padding-top: 104px; }
   }
 
   @media (max-width: 365px) {

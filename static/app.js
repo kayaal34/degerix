@@ -442,11 +442,9 @@ function showParcel(parcel, point, fit) {
   loadAnalysis(parcel.province);
 
   if (MOBILE.matches) {
-    map.invalidateSize({ animate: false }); // #result görünür olunca yapışkan harita kısaldı
-    // fitBounds animasyonuyla çakışmasın; o durumda merkezi ResizeObserver korur
-    if (!fit) map.panInside(L.latLng(point ?? [parcel.lat, parcel.lng]), { padding: [40, 40] });
+    setMobileMap(false);
+    $("#result").scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" });
   }
-  if (MOBILE.matches) $("#result").scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" });
 }
 
 /* ---------- Arsa soruları ---------- */
@@ -1295,7 +1293,12 @@ function selectTab(name) {
   document.dispatchEvent(new CustomEvent("map-tab", { detail: name }));
   $("#tab-map").hidden = name !== "map";
   $("#tab-number").hidden = name !== "number";
-  if (name === "number") loadProvinces();
+  if (name === "number") {
+    if (MOBILE.matches) setMobileMap(false);
+    loadProvinces();
+  } else if (MOBILE.matches) {
+    setMobileMap(true);
+  }
 }
 
 /* Sekmelerde ok tuşları: WAI-ARIA tablist davranışı. Ok tuşu hem seçer hem
@@ -1408,17 +1411,9 @@ function searchButtons() {
 }
 
 searchInput.addEventListener("input", () => {
-  clearTimeout(searchTimer);
-  // Metin değişti: uçuştaki yanıt artık bu sorguya ait değil. Sıra numarasını
-  // yalnız üç karakterin altına inince artırmak yetmiyordu — "Bursa"dan
-  // "Balıkesir"e geçerken Bursa'nın yanıtı bekleme içinde dönüp listeyi
-  // yeniden açıyordu.
-  state.searchSeq++;
+  hideResults();
   const query = searchInput.value.trim();
-  if (query.length < 3) {
-    hideResults();
-    return;
-  }
+  if (query.length < 3) return;
   searchTimer = setTimeout(() => runSearch(query), 450);
 });
 
@@ -1434,9 +1429,12 @@ searchInput.addEventListener("keydown", (event) => {
   }
   if (event.key === "Enter") {
     event.preventDefault();
-    const first = $("#searchResults button");
+    const first = searchButtons()[0];
     if (first && !$("#searchResults").hidden) first.click();
-    else if (searchInput.value.trim().length >= 3) runSearch(searchInput.value.trim());
+    else if (searchInput.value.trim().length >= 3) {
+      clearTimeout(searchTimer);
+      runSearch(searchInput.value.trim());
+    }
   }
 });
 
@@ -1489,9 +1487,7 @@ function renderResults(places, message) {
 }
 
 function hideResults() {
-  // Sıra numarasını burada da artırmak şart: kullanıcı Escape'e bastığında ya
-  // da metni üç karakterin altına indirdiğinde eski istek hâlâ uçuşta oluyor,
-  // dönünce seq eşleşiyor ve kapattığı listeyi geri açıyordu.
+  clearTimeout(searchTimer);
   state.searchSeq++;
   $("#searchResults").hidden = true;
 }
@@ -1531,7 +1527,25 @@ $("#btnLocate").addEventListener("click", () => {
   );
 });
 
-$("#btnBackToMap").addEventListener("click", () => window.scrollTo({ top: 0, behavior: REDUCED_MOTION.matches ? "auto" : "smooth" }));
+const mobileMapButton = $("#mobileMapMode");
+
+function setMobileMap(expanded) {
+  document.documentElement.classList.toggle("mobile-map-collapsed", !expanded);
+  $("#mapWorkspace").inert = !expanded;
+  mobileMapButton.setAttribute("aria-expanded", String(expanded));
+  mobileMapButton.textContent = expanded ? "Haritayı gizle" : "Haritayı göster";
+  if (expanded) requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+}
+
+MOBILE.addEventListener("change", () => setMobileMap(true));
+mobileMapButton.addEventListener("click", () => {
+  setMobileMap(mobileMapButton.getAttribute("aria-expanded") !== "true");
+});
+$("#btnBackToMap").addEventListener("click", () => {
+  setMobileMap(true);
+  mobileMapButton.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: REDUCED_MOTION.matches ? "auto" : "smooth" });
+});
 
 /* ---------- Başlangıç ---------- */
 
