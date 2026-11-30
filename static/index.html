@@ -17,19 +17,21 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,500&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="degerix-ui.css">
   <link rel="stylesheet" href="landing.css">
   <script>
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
   <script src="anasayfa-parsel.js" defer></script>
+  <script src="anasayfa-arama.js" defer></script>
   <script src="anasayfa-harita.js" defer></script>
   <script src="tema.js" defer></script>
   <script src="cerez.js" defer></script>
 </head>
 <body class="home">
   <a class="atla" href="#icerik">İçeriğe atla</a>
-  <header class="site-header">
-    <div class="home-shell home-header">
+  <header class="site-header dx-header">
+    <div class="dx-header-inner">
       <a class="site-brand" href="./">
         <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
           <rect width="32" height="32" rx="8" fill="currentColor"/>
@@ -39,62 +41,89 @@
         </svg>
         Değerix
       </a>
-      <nav class="home-nav" aria-label="Ana menü">
+      <nav class="dx-nav" aria-label="Ana menü">
+        <a href="harita.html#harita">Harita</a>
         <a href="#bolge">Bölge keşfi</a>
         <a href="ornek-rapor.html">Örnek rapor</a>
         <a href="abonelik.html">Planlar</a>
       </nav>
-      <div class="home-account">
+      <div class="dx-header-actions">
         <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-        <a class="btn home-signin" href="giris.html">Giriş yap</a>
+        <a class="btn" href="giris.html">Giriş yap</a>
       </div>
     </div>
   </header>
   <main id="icerik" tabindex="-1">
-    <section class="home-shell home-hero" aria-labelledby="home-title">
-      <div class="hero-text">
-        <h1 id="home-title">Arsanızı bulun.<br><em>Değerini öğrenin.</em></h1>
-        <p class="home-lead">Tapu sınırını haritada görün, arsanızın özelliklerine göre tahmini değer aralığını hesaplayın.</p>
-        <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
-          <fieldset>
-            <legend>Ada / parsel ile bul</legend>
-            <span class="quick-adim" id="quickAdim" aria-hidden="true">0 / 5</span>
-            <div class="quick-meter" aria-hidden="true"><span id="quickMeter"></span></div>
-            <div class="parcel-quick-places">
-              <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
-              <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
-              <label for="quickNeighborhood" data-durum="bekliyor"><span>Köy / mahalle</span><select id="quickNeighborhood" name="mahalle" required disabled></select></label>
+    <section class="home-hero" aria-labelledby="home-title">
+      <img class="home-visual-image" src="arazi-panoramasi.webp" width="1600" height="616" alt="" fetchpriority="high">
+      <div class="home-shell hero-inner">
+        <div class="hero-text">
+          <h1 id="home-title">Arsa ve parsel değerleme</h1>
+          <p class="home-lead">Türkiye’de bir parsel bulun, tapu bilgilerini inceleyin ve tahmini değer aralığını hesaplayın.</p>
+        </div>
+        <div class="home-search">
+          <div class="home-search-nav">
+            <div class="home-search-tabs" id="homeSearchModes" role="group" aria-label="Arama yöntemi" hidden>
+              <button type="button" id="homeParcelMode" aria-pressed="true" aria-controls="homeParcelPanel">Ada / parsel</button>
+              <button type="button" id="homePlaceMode" aria-pressed="false" aria-controls="homePlacePanel">Yer adı</button>
             </div>
-            <div class="parcel-quick-numbers">
-              <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 1503"></label>
-              <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 17"></label>
-            </div>
-            <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul <span aria-hidden="true">→</span></button>
-            <p class="quick-status" id="quickStatus" role="status"></p>
-            <button class="quick-retry" id="quickRetry" type="button" hidden>Listeyi yeniden yükle</button>
-          </fieldset>
-        </form>
-        <div class="home-actions">
-          <a href="harita.html#harita">Haritadan seç <span aria-hidden="true">→</span></a>
+            <a class="home-map-link" href="harita.html#harita">Haritadan seç <span aria-hidden="true">↗</span></a>
+          </div>
+          <div id="homeParcelPanel">
+            <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
+              <fieldset>
+                <legend class="gorsel-gizli">Ada ve parsel bilgileri</legend>
+                <div class="parcel-quick-places">
+                  <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
+                  <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
+                  <label for="quickNeighborhood" data-durum="bekliyor"><span>Köy / mahalle</span><select id="quickNeighborhood" name="mahalle" required disabled></select></label>
+                </div>
+                <div class="parcel-quick-numbers">
+                  <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 1503"></label>
+                  <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 17"></label>
+                </div>
+                <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul <span aria-hidden="true">→</span></button>
+                <div class="quick-meter" aria-hidden="true"><span id="quickMeter"></span></div>
+                <p class="quick-status" id="quickStatus" role="status"></p>
+                <button class="quick-retry" id="quickRetry" type="button" hidden>Listeyi yeniden yükle</button>
+              </fieldset>
+            </form>
+            <noscript><p>Ada ve parsel numaranızı <a href="https://parselsorgu.tkgm.gov.tr/">TKGM Parsel Sorgu</a> ekranında arayabilirsiniz.</p></noscript>
+          </div>
+          <div id="homePlacePanel" hidden>
+            <form id="homePlaceForm" class="place-form" role="search">
+              <label class="gorsel-gizli" for="homePlaceInput">İl, ilçe, köy veya mahalle adı</label>
+              <div class="place-field">
+                <span class="place-icon" aria-hidden="true"></span>
+                <input id="homePlaceInput" type="search" autocomplete="off" minlength="3" maxlength="120" required placeholder="İl, ilçe, köy veya mahalle ara">
+              </div>
+              <button type="submit" class="btn btn-primary">Yer ara <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="place-status" id="homePlaceStatus" role="status"></p>
+            <ul class="place-results" id="homePlaceResults" aria-label="Yer arama sonuçları" hidden></ul>
+          </div>
         </div>
       </div>
+      <span class="home-visual-caption">Temsili arazi görseli</span>
+    </section>
 
-      <figure class="home-visual" id="ornek">
-        <img class="home-visual-image" src="arazi-gorunumu.webp" width="900" height="1125" alt="" fetchpriority="high">
-        <figcaption class="home-visual-caption">Temsili arazi görseli</figcaption>
-        <a class="home-specimen" href="ornek-rapor.html">
-          <span class="specimen-label">Örnek raporu aç</span>
-          <span class="specimen-title">Mudanya, Bursa</span>
-          <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · 4.683,02&nbsp;m²</span>
-          <span class="specimen-arrow" aria-hidden="true">↗</span>
-        </a>
-      </figure>
+    <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
+      <div>
+        <h2 id="ornek-baslik">Bir değerleme raporunda neler var?</h2>
+        <p>Örnek raporda tapu alanını, fiyat aralığını, varsayımları ve hesabın dayanaklarını inceleyin.</p>
+      </div>
+      <a class="home-specimen" href="ornek-rapor.html">
+        <span class="specimen-label">Örnek raporu aç</span>
+        <strong class="specimen-title">Mudanya, Bursa</strong>
+        <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · 4.683,02&nbsp;m²</span>
+        <span class="specimen-arrow" aria-hidden="true">↗</span>
+      </a>
     </section>
 
     <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title">
       <div class="home-atlas-intro">
-        <h2 id="atlas-title">Bölgeyi<br> yakından tanıyın.</h2>
-        <p>Türkiye’de konut fiyatlarını il bazında karşılaştırın. Bir il seçip yerel verilere geçin.</p>
+        <h2 id="atlas-title">Bölge keşfi</h2>
+        <p>İllerin konut birim fiyatlarını karşılaştırın. Bölge ekranında ilçeleri, mahalleleri ve mevcut ilan kayıtlarını inceleyin.</p>
         <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
       </div>
       <figure class="hero-harita">
