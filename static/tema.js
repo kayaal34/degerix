@@ -33,8 +33,9 @@ function yaz(deger) {
   }
 }
 
+let secilen = oku();
+
 function suAnKoyu() {
-  const secilen = oku();
   if (secilen) return secilen === "dark";
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
 }
@@ -71,13 +72,14 @@ function kur() {
   ciz(suAnKoyu());
   dugme.addEventListener("click", () => {
     const koyu = !suAnKoyu();
-    yaz(koyu ? "dark" : "light");
+    secilen = koyu ? "dark" : "light";
+    yaz(secilen);
     uygula(koyu);
   });
 
   // Kullanıcı elle seçmediyse işletim sistemi değişince biz de değişelim
   window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", (olay) => {
-    if (!oku()) uygula(olay.matches);
+    if (!secilen) uygula(olay.matches);
   });
 }
 

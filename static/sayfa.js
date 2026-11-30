@@ -1,5 +1,5 @@
 /* Hukuki ve içerik sayfaları: kaydırınca beliren bölümler ve içindekilerde
-   okunan bölümün vurgusu. Ana sayfanın landing.js'inden bağımsızdır. */
+   okunan bölümün vurgusu. */
 (function () {
   "use strict";
   if (!("IntersectionObserver" in window)) return;

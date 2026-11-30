@@ -31,7 +31,23 @@
 }
 .plan-intro p.eyebrow,
 .plan-section > p.eyebrow,
-.plan-free p.eyebrow { color: var(--accent); margin: 0 0 var(--sp-3); }
+.plan-free p.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--accent);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.plan-page .eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
 
 .plan-account {
   display: flex;

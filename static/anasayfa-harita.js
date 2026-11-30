@@ -1,240 +1,196 @@
-/* Ana sayfadaki Türkiye haritası.
- *
- * Neden karo (tile) yok: bu bir gezinme haritası değil, tek bakışta okunan
- * bir tablo. Uydu ya da sokak karoları altına girince il renkleri okunmuyor,
- * üstelik 81 poligonun üstüne yüzlerce karo indirmek ücretsiz sunucuda ilk
- * açılışı yavaşlatıyor. Poligonlar tek dosya, karo sıfır.
- *
- * Renkler TCMB'nin il konut m² fiyatından geliyor — uydurma bir "sıcaklık"
- * değil, ölçülmüş tek bir sayı. Komşularından tahmin edilen iller taranmış
- * desenle ayrılıyor; kullanıcı ölçülmüş veriyle tahmini karıştırmasın.
- */
+"use strict";
 
-const HARITA_ALANI = document.getElementById("anaHarita");
-
-function showMapUnavailable() {
-  const message = document.createElement("p");
-  message.className = "harita-hata";
-  message.textContent = "Harita önizlemesi şu an yüklenemedi. Bölge keşfi bağlantısıyla devam edebilirsiniz.";
-  HARITA_ALANI.replaceChildren(message);
-  document.querySelector("#haritaAlt").textContent = "Türkiye bölge keşfi ayrı ekranda açılır.";
-}
-
-function exploreUrl(province) {
-  return "harita.html?" + new URLSearchParams({il: province}) + "#turkiye";
-}
-
-/* Fiyat → renk. Beş kademe, markanın yeşilinden açığa. Sürekli bir
-   gradyan yerine kademe: okuyucu "şu il şu bantta" diyebilsin. */
-/* Renkleri CSS'ten okuyoruz, buraya yazmıyoruz. Sabit hex yazsaydık koyu
-   temada harita beyaz bir leke olarak kalırdı — nitekim ilk hâlinde öyleydi.
-   Eşikler burada, renkler temada: hangisinin nerede durması gerektiği belli. */
-const ESIKLER = [25000, 35000, 50000, 75000, Infinity];
-
-function temaRengi(ad) {
-  return getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
-}
-
-function renk(fiyat) {
-  if (!fiyat) return temaRengi("--il-0");
-  const sira = ESIKLER.findIndex((esik) => fiyat <= esik);
-  return temaRengi(`--il-${sira + 1}`);
-}
-
-const para = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
-
-async function kur() {
-  const [iller, fiyatlar, arsiv] = await Promise.all([
-    fetch("iller.geojson").then((y) => y.json()),
-    fetch("/api/housing-prices").then((y) => y.json()),
-    fetch("orhaneli-archive.json").then((y) => y.json()).catch(() => ({ records: [] })),
-  ]);
-
-  // Harita gezilebilir ama sayfayı kaçırmaz: tekerlek varsayılan olarak
-  // kapalı (kullanıcı sayfayı kaydırırken harita yakınlaşmasın), haritaya
-  // tıklandığında açılıyor, dışına çıkınca tekrar kapanıyor.
-  const harita = L.map(HARITA_ALANI, {
-    zoomControl: false,
-    attributionControl: false,
-    scrollWheelZoom: false,
-    doubleClickZoom: true,
-    touchZoom: true,
-    dragging: true,
-  });
-  L.control.zoom({ position: "bottomright" }).addTo(harita);
-  harita.on("focus click", () => harita.scrollWheelZoom.enable());
-  harita.on("blur", () => harita.scrollWheelZoom.disable());
-  HARITA_ALANI.addEventListener("mouseleave", () => harita.scrollWheelZoom.disable());
-
-  const names = iller.features.map(feature => feature.properties.text);
+(() => {
+  const mapElement = document.querySelector("#anaHarita");
+  const mapScene = document.querySelector(".hero-map-sahne");
+  const list = document.querySelector("#heroMapListe");
+  const mapButton = document.querySelector("#gorunumHarita");
+  const listButton = document.querySelector("#gorunumListe");
   const picker = document.querySelector("#heroMapProvince");
-  picker.replaceChildren(new Option("İl seçin", ""), ...names.sort((a, b) => a.localeCompare(b, "tr")).map(name => new Option(name, name)));
-  picker.addEventListener("change", () => {
-    if (picker.value) window.location.href = exploreUrl(picker.value);
-  });
-  document.querySelector("#heroMapPicker").hidden = false;
-
-  const tahminler = new Set(fiyatlar.tahmin_edilen || []);
-
-  const katman = L.geoJSON(iller, {
-    style: (ozellik) => {
-      const ad = ozellik.properties.text;
-      return {
-        fillColor: renk(fiyatlar.iller[ad]),
-        fillOpacity: 1,
-        color: temaRengi("--il-cizgi"),
-        weight: 1,
-        dashArray: tahminler.has(ad) ? "3 3" : null,
-      };
-    },
-    onEachFeature: (ozellik, parca) => {
-      const ad = ozellik.properties.text;
-      const fiyat = fiyatlar.iller[ad];
-      const tahmin = tahminler.has(ad);
-      parca.bindTooltip(
-        `<b>${ad}</b><br>${fiyat ? `₺${para.format(fiyat)} / m² konut` : "veri yok"}` +
-        (tahmin ? "<br><i>komşularından tahmin</i>" : ""),
-        { sticky: true, className: "il-ipucu" },
-      );
-      parca.on({
-        mouseover: () => parca.setStyle({ weight: 2.5, color: temaRengi("--accent-bright") }),
-        mouseout: () => katman.resetStyle(parca),
-        click: () => { window.location.href = exploreUrl(ad); },
-      });
-    },
-  }).addTo(harita);
-
-  harita.fitBounds(katman.getBounds(), { padding: [8, 8] });
-  // Türkiye'nin biraz dışına çıkmaya izin: tam sınıra kilitlemek sürüklemeyi
-  // yapış yapış yapıyor. Uzaklaşma sınırı da ilk görünüm.
-  harita.setMaxBounds(katman.getBounds().pad(0.35));
-  harita.setMinZoom(harita.getZoom());
-
-  // Gerçek kayıtlar: belediye ihale ilanları. Uydurma pin yok — elimizde
-  // kaynağı belli kaç kayıt varsa o kadar.
-  const kayitlar = (arsiv.records || []).filter((k) => k.lat && k.lng);
-  for (const kayit of kayitlar) {
-    L.circleMarker([kayit.lat, kayit.lng], {
-      radius: 5,
-      color: temaRengi("--il-cizgi"),
-      weight: 1.5,
-      fillColor: temaRengi("--parcel"),
-      fillOpacity: 1,
-    })
-      .bindTooltip(
-        `<b>${kayit.district} / ${kayit.province}</b><br>` +
-        `${kayit.ada} ada ${kayit.parcel} parsel · ${para.format(kayit.area)} m²<br>` +
-        `₺${para.format(kayit.price)} muhammen bedel`,
-        { className: "il-ipucu" },
-      )
-      .on("click", () => {
-        const p = new URLSearchParams({
-          lat: kayit.lat, lng: kayit.lng, mahalle: kayit.neighborhoodId,
-          ada: kayit.ada, parsel: kayit.parcel,
-        });
-        window.location.href = `harita.html?${p}`;
-      })
-      .addTo(harita);
-  }
-
+  const caption = document.querySelector("#haritaAlt");
   const legend = document.querySelector("#heroMapLegend");
-  const lejantiCiz = () => {
-    const pay = 100 / ESIKLER.length;
-    const bantlar = ESIKLER.map((_, i) =>
-      `${temaRengi(`--il-${i + 1}`)} ${i * pay}% ${(i + 1) * pay}%`);
-    legend.children[1].style.background = `linear-gradient(90deg,${bantlar.join(",")})`;
-  };
-  lejantiCiz();
-  legend.hidden = false;
-  // Pencere boyutu değişince harita kendini yeniden ölçmüyor: Türkiye
-  // kutunun ortasında küçük kalıyor ya da taşıyor. ResizeObserver kutuyu
-  // izliyor, sığdırmayı tekrar yapıyoruz. İlk tetiklemeyi atlıyoruz çünkü
-  // fitBounds zaten yukarıda çağrıldı.
-  if ("ResizeObserver" in window) {
-    let ilk = true;
-    new ResizeObserver(() => {
-      if (ilk) { ilk = false; return; }
-      harita.invalidateSize();
-      harita.setMinZoom(0);                       // sınır yeni boyutta yeniden kurulacak
-      harita.fitBounds(katman.getBounds(), { padding: [8, 8] });
-      harita.setMinZoom(harita.getZoom());
-      harita.setMaxBounds(katman.getBounds().pad(0.35));
-    }).observe(HARITA_ALANI);
+  const amounts = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+  const thresholds = [25000, 35000, 50000, 75000, Infinity];
+  const colors = ["#396657", "#568775", "#79ab87", "#a9d695", "#d6fa9d"];
+  const provinceUrl = (province) => "harita.html?" + new URLSearchParams({ il: province }) + "#turkiye";
+  let map;
+
+  async function getJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Veri alınamadı");
+    return response.json();
   }
 
-  listeyiDoldur(fiyatlar);
-  gorunumuKur(harita);
-  yaziyiDoldur(fiyatlar, kayitlar.length);
+  function message(text) {
+    const p = document.createElement("p");
+    p.className = "harita-hata";
+    p.textContent = text;
+    mapElement.replaceChildren(p);
+  }
 
-  // Tema değişince renkler yeniden okunsun. Katmanı yeniden kurmuyoruz:
-  // stil fonksiyonu zaten temadan okuyor, resetStyle onu tekrar çağırıyor.
-  document.addEventListener("tema-degisti", () => {
-    katman.setStyle((ozellik) => ({
-      fillColor: renk(fiyatlar.iller[ozellik.properties.text]),
-      color: temaRengi("--il-cizgi"),
+  function showView(showMap) {
+    mapScene.hidden = !showMap;
+    list.hidden = showMap;
+    mapButton.setAttribute("aria-pressed", String(showMap));
+    listButton.setAttribute("aria-pressed", String(!showMap));
+    if (showMap && map) requestAnimationFrame(() => map.invalidateSize());
+  }
+
+  function renderPrices(prices) {
+    const rows = Object.entries(prices.iller)
+      .filter(([, price]) => Number.isFinite(price) && price > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const estimated = new Set(prices.tahmin_edilen || []);
+    if (!rows.length) throw new Error("Konut fiyatı bulunamadı");
+
+    document.querySelector("#heroMapListeGovde").replaceChildren(...rows.map(([province, price]) => {
+      const row = document.createElement("tr");
+      const header = document.createElement("th");
+      header.scope = "row";
+      const link = document.createElement("a");
+      link.href = provinceUrl(province);
+      link.textContent = province;
+      header.append(link);
+      const amount = document.createElement("td");
+      amount.textContent = amounts.format(price) + " TL" + (estimated.has(province) ? " · Tahmini" : "");
+      row.append(header, amount);
+      return row;
     }));
-    lejantiCiz();   // lejant da aynı ölçeği göstermeli
-  });
-}
 
-function yaziyiDoldur(fiyatlar, kayitSayisi) {
-  const alt = document.getElementById("haritaAlt");
-  if (!alt) return;
-  alt.textContent =
-    // fiyatlar.kaynak ham seri kodunu taşıyor ("TCMB EVDS · TP.BIRIMFIYAT …").
-    // Vitrine seri kodu yazmak, kullanıcıya hiçbir şey söylemeyen bir
-    // mühendislik ayrıntısı; kaynağın adı yeter, kodu veri kaynakları
-    // bölümünde zaten duruyor.
-    `İl renkleri: ${fiyatlar.donem} konut m² fiyatı, Merkez Bankası. ` +
-    (kayitSayisi ? `Turuncu noktalar: kaynağı belli ${kayitSayisi} belediye ihale ilanı.` : "");
-}
+    const names = Object.keys(prices.iller).sort((a, b) => a.localeCompare(b, "tr"));
+    picker.replaceChildren(new Option("İl seçin", ""), ...names.map(name => new Option(name, name)));
+    document.querySelector("#heroMapPicker").hidden = false;
+    return estimated;
+  }
 
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+      const timeout = setTimeout(() => {
+        script.remove();
+        reject(new Error("Harita kütüphanesi zaman aşımı"));
+      }, 8000);
+      script.onload = () => {
+        clearTimeout(timeout);
+        if (window.L) resolve(window.L);
+        else reject(new Error("Harita kütüphanesi alınamadı"));
+      };
+      script.onerror = () => {
+        clearTimeout(timeout);
+        reject(new Error("Harita kütüphanesi alınamadı"));
+      };
+      document.head.append(script);
+    });
+  }
 
-if (HARITA_ALANI) {
-  if (window.L) kur().catch(showMapUnavailable);
-  else showMapUnavailable();
-}
+  function drawMap(L, geometry, prices, estimated) {
+    // Kurulum liste görünümünde tamamlanırsa ilk ölçüm görünürken yapılır.
+    mapElement.replaceChildren();
+    map = L.map(mapElement, {
+      attributionControl: false,
+      scrollWheelZoom: false,
+      zoomControl: false,
+      zoomSnap: 0.25,
+    });
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    const layer = L.geoJSON(geometry, {
+      style(feature) {
+        const name = feature.properties.text;
+        const price = prices.iller[name];
+        const fill = price ? colors[thresholds.findIndex(max => price <= max)] : "#294d40";
+        return {
+          fillColor: fill,
+          fillOpacity: 1,
+          color: estimated.has(name) ? "#f2faef" : "#19392e",
+          dashArray: estimated.has(name) ? "3 3" : null,
+          weight: 1,
+        };
+      },
+      onEachFeature(feature, shape) {
+        const name = feature.properties.text;
+        const price = prices.iller[name];
+        const label = document.createElement("span");
+        const title = document.createElement("b");
+        title.textContent = name;
+        label.append(title, document.createElement("br"), price ? amounts.format(price) + " TL/m²" : "Veri yok");
+        if (estimated.has(name)) label.append(document.createElement("br"), "Komşu illerden tahmin");
+        shape.bindTooltip(label, { sticky: true, className: "il-ipucu" });
+        shape.on({
+          mouseover: () => shape.setStyle({ weight: 2.5, color: "#f2faef" }),
+          mouseout: () => layer.resetStyle(shape),
+          click: () => { location.href = provinceUrl(name); },
+        });
+      },
+    }).addTo(map);
 
-/* Liste görünümü: haritanın alternatifi.
- *
- * Haritada "hangi il daha pahalı" sorusuna renk tonundan bakmak zorundasınız;
- * sıralı bir tablo aynı veriyi kesin söylüyor. Bir de haritanın hiç
- * açılamadığı durumlarda (eski tarayıcı, Leaflet gelmedi) veri elde kalıyor.
- */
-function listeyiDoldur(fiyatlar) {
-  const govde = document.querySelector("#heroMapListeGovde");
-  if (!govde) return;
-  const sirali = Object.entries(fiyatlar.iller).sort((a, b) => b[1] - a[1]);
-  govde.replaceChildren(...sirali.map(([ad, fiyat]) => {
-    const satir = document.createElement("tr");
-    const baslik = document.createElement("th");
-    baslik.scope = "row";
-    const bag = document.createElement("a");
-    bag.href = `harita.html?${new URLSearchParams({ il: ad })}#turkiye`;
-    bag.textContent = ad;
-    baslik.append(bag);
-    const hucre = document.createElement("td");
-    hucre.textContent = `₺${para.format(fiyat)}`;
-    satir.append(baslik, hucre);
-    return satir;
-  }));
-}
+    const bounds = layer.getBounds();
+    let width = 0;
+    let height = 0;
+    function fitMap() {
+      if (!mapElement.clientWidth || !mapElement.clientHeight) return;
+      if (width === mapElement.clientWidth && height === mapElement.clientHeight) {
+        map.invalidateSize();
+        return;
+      }
+      width = mapElement.clientWidth;
+      height = mapElement.clientHeight;
+      map.invalidateSize();
+      map.setMinZoom(0);
+      map.fitBounds(bounds, { padding: [12, 12], animate: false });
+      map.setMinZoom(map.getZoom());
+      map.setMaxBounds(bounds.pad(0.35));
+    }
+    fitMap();
+    if ("ResizeObserver" in window) new ResizeObserver(fitMap).observe(mapElement);
+    else window.addEventListener("resize", fitMap);
+    mapButton.disabled = false;
+    mapButton.addEventListener("click", () => requestAnimationFrame(fitMap));
+    legend.children[1].style.background = "linear-gradient(90deg, " + colors.map((color, i) =>
+      color + " " + (i * 20) + "% " + ((i + 1) * 20) + "%").join(", ") + ")";
+    legend.hidden = false;
+    legend.querySelector("[data-estimated]").hidden = estimated.size === 0;
+  }
 
-function gorunumuKur(harita) {
-  const dugmeHarita = document.querySelector("#gorunumHarita");
-  const dugmeListe = document.querySelector("#gorunumListe");
-  const sahne = document.querySelector(".hero-map-sahne");
-  const liste = document.querySelector("#heroMapListe");
-  if (!dugmeHarita || !dugmeListe || !sahne || !liste) return;
+  async function start() {
+    let prices;
+    let estimated;
+    try {
+      prices = await getJson("/api/housing-prices");
+      estimated = renderPrices(prices);
+    } catch {
+      message("Konut fiyatları şu anda alınamadı. Bölge keşfi bağlantısından devam edebilirsiniz.");
+      caption.textContent = "Fiyat verisi şu anda kullanılamıyor.";
+      return;
+    }
 
-  const sec = (haritaMi) => {
-    sahne.hidden = !haritaMi;
-    liste.hidden = haritaMi;
-    dugmeHarita.setAttribute("aria-pressed", String(haritaMi));
-    dugmeListe.setAttribute("aria-pressed", String(!haritaMi));
-    // Gizliyken boyutu sıfır olan harita geri gelince gri kalıyor
-    if (haritaMi) requestAnimationFrame(() => harita.invalidateSize());
-  };
-  dugmeHarita.addEventListener("click", () => sec(true));
-  dugmeListe.addEventListener("click", () => sec(false));
-}
+    const source = prices.donem ? "Merkez Bankası · " + prices.donem : "Kaynak Merkez Bankası";
+    caption.textContent = source;
+    mapButton.disabled = true;
+    mapButton.parentElement.hidden = false;
+    mapButton.addEventListener("click", () => showView(true));
+    listButton.addEventListener("click", () => showView(false));
+    picker.addEventListener("change", () => {
+      if (picker.value) location.href = provinceUrl(picker.value);
+    });
+
+    try {
+      const [geometry, L] = await Promise.all([getJson("iller.geojson"), loadLeaflet()]);
+      drawMap(L, geometry, prices, estimated);
+      if (geometry.features.some(feature => !feature.geometry)) {
+        caption.textContent = source + " · Sınırı eksik iller listede yer alır.";
+      }
+    } catch {
+      if (map) {
+        map.remove();
+        map = undefined;
+      }
+      message("Harita önizlemesi yüklenemedi. İl fiyatlarını listeden inceleyebilirsiniz.");
+      caption.textContent = source + " · Harita önizlemesi yüklenemedi.";
+      showView(false);
+    }
+  }
+
+  start();
+})();

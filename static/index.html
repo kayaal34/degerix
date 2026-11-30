@@ -7,283 +7,153 @@
        koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
     try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <script>
-    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
-       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
-       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
-       CSS yalnızca bu sınıf varken gösteriyor. */
-    (function () {
-      try {
-        if (location.hash) return;
-        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
-        sessionStorage.setItem("degerix.acilis-goruldu", "1");
-        document.documentElement.classList.add("acilis-acik");
-      } catch (e) {}
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Değerix · Arsanız bugün ne eder?</title>
-  <meta name="description" content="Arsanız bugün ne eder? Haritada tıklayın, birkaç soruya yanıt verin, satabileceğiniz fiyat aralığını görün. Resmî tapu ve konut verileriyle. İlk üç değerleme ücretsiz.">
-  <meta name="theme-color" content="#14543a">
+  <title>Değerix · Parsel sorgulama ve arsa değerleme</title>
+  <meta name="description" content="Ada ve parsel numarasıyla arsanızı bulun, tahmini değer aralığını ve hesabın dayanaklarını inceleyin.">
+  <meta name="theme-color" content="#0e3026">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314543a'/%3E%3Cpath d='M8 8h4.2v16H8z' fill='%23fff' fill-opacity='.62'/%3E%3Cpath d='M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z' fill='%23fff'/%3E%3Cpath d='M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="landing.css">
   <script>
-    // Eski paylaşım bağlantıları (/?lat=..&lng=..) harita sayfasında açılsın
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
-    // Beliren bölümler yalnızca JavaScript varken gizlenir. Bu satır burada,
-    // <head>'de: landing.js gövdenin sonunda çalışsaydı içerik önce görünüp
-    // sonra kaybolurdu.
-    //
-    // Ama gizlemeyi burada açıp göstermeyi landing.js'e bırakmak tek başına
-    // tehlikeli: o dosya 404 verirse, ağda takılırsa ya da bir hata atarsa
-    // kaynaklar, sınırlar ve kapanış düğmesi kalıcı olarak görünmez kalır.
-    // Bu yüzden gizleme kendi kendini iptal ediyor: landing.js kurulumu
-    // bitirince bayrağı diker; dikmemişse sayfa yüklenir yüklenmez (ya da en
-    // geç üç saniyede) gizleme kalkar ve içerik olduğu gibi görünür.
-    document.documentElement.classList.add("beliren-acik");
-    (function () {
-      var vazgec = function () {
-        if (!window.__belirenHazir) document.documentElement.classList.remove("beliren-acik");
-      };
-      window.addEventListener("load", vazgec, { once: true });
-      setTimeout(vazgec, 3000);
-    })();
   </script>
+  <script src="anasayfa-parsel.js" defer></script>
+  <script src="anasayfa-harita.js" defer></script>
+  <script src="tema.js" defer></script>
+  <script src="cerez.js" defer></script>
 </head>
-<body class="landing">
-  <div class="acilis" aria-hidden="true">
-    <div class="acilis-ic">
-      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
-        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
-        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
-        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
-        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
-      </svg>
-      <span class="acilis-ad">Değerix</span>
-    </div>
-  </div>
+<body class="home">
   <a class="atla" href="#icerik">İçeriğe atla</a>
   <header class="site-header">
-    <a class="site-brand" href="./">
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" fill="currentColor"/>
-        <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-      </svg>
-      Değerix
-    </a>
-    <nav class="site-nav" aria-label="Sayfa bölümleri">
-      <button class="tema-dugmesi" id="temaDugmesi" type="button"
-              aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-      <a href="harita.html#turkiye">Bölge keşfi</a>
-      <a href="ornek-rapor.html">Örnek sonuç</a>
-      <a href="abonelik.html">Planlar</a>
-      <a href="giris.html">Giriş yap</a>
-      <a class="btn btn-primary" href="harita.html">Haritayı aç</a>
-    </nav>
+    <div class="home-shell home-header">
+      <a class="site-brand" href="./">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
+          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
+          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
+        </svg>
+        Değerix
+      </a>
+      <nav class="home-nav" aria-label="Ana menü">
+        <a href="harita.html#turkiye">Bölge keşfi</a>
+        <a href="ornek-rapor.html">Örnek rapor</a>
+        <a href="abonelik.html">Planlar</a>
+      </nav>
+      <div class="home-account">
+        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+        <a class="btn home-signin" href="giris.html">Giriş yap</a>
+      </div>
+    </div>
   </header>
-
   <main id="icerik" tabindex="-1">
-    <section class="section hero-section">
-      <div class="container hero">
-        <div class="hero-text">
-          <p class="eyebrow">Arsa ve tarla değerleme</p>
-          <h1>Arsanızın değerini <span class="vurgu">verilerle</span> inceleyin</h1>
-          <p class="lead">Parselin sınırını bulun. Arsanın özelliklerine göre oluşan tahmini değer aralığını, hesabın dayanaklarını ve PDF raporunu görün.</p>
-
-          <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
-            <fieldset>
-              <div class="quick-ust">
-                <legend>Ada / parsel ile bul</legend>
-                <!-- Adım sayacı: beş alanın kaçı dolu. Zincirleme bir form
-                     (il seçilmeden ilçe gelmiyor); kullanıcı nerede olduğunu
-                     ve ne kaldığını görmeli. aria-live ile ekran okuyucuya da
-                     söyleniyor, yoksa yalnız görsel bir süs olurdu. -->
-                <span class="quick-adim" id="quickAdim" aria-live="polite">0 / 5</span>
-              </div>
-              <div class="quick-cubuk" aria-hidden="true"><span id="quickCubuk"></span></div>
-
-              <div class="parcel-quick-places">
-                <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
-                <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
-                <label for="quickNeighborhood" data-durum="bekliyor"><span>Köy / mahalle</span><select id="quickNeighborhood" name="mahalle" required disabled></select></label>
-              </div>
-              <div class="parcel-quick-numbers">
-                <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 115"></label>
-                <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 3"></label>
-              </div>
-              <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul</button>
-              <p class="quick-status" id="quickStatus" role="status"></p>
-            </fieldset>
-          </form>
-          <div class="hero-actions">
-            <a class="btn btn-ghost" href="harita.html#harita">Haritadan seç</a>
-            <a class="btn btn-ghost" href="ornek-rapor.html">Örnek sonucu incele</a>
-          </div>
-          <ul class="hero-sayilar" aria-label="Değerix sayılarla">
-            <li><b data-say="81">81</b><span>ilin güncel konut fiyatı</span></li>
-            <li><b data-say="104">104</b><span>gerçek ilanda ölçülen isabet</span></li>
-            <li><b data-say="3">3</b><span>değerleme ücretsiz</span></li>
-          </ul>
-          <p class="hero-foot">Parsel bilgisi TKGM’den gelir. Ölçüm sonuçları açık: ilanların yarısı tahminin 1,5 katı içinde kaldı.</p>
+    <section class="home-shell home-hero" aria-labelledby="home-title">
+      <div class="hero-text">
+        <h1 id="home-title">Arsanızı bulun.<br><span>Değerini keşfedin.</span></h1>
+        <p class="home-lead">Parselin sınırını ve tapu bilgilerini görün. Arsanızın özellikleriyle tahmini değer aralığını hesaplayın.</p>
+        <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
+          <fieldset>
+            <legend>Ada / parsel ile bul</legend>
+            <span class="quick-adim" id="quickAdim" aria-hidden="true">0 / 5</span>
+            <div class="parcel-quick-places">
+              <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
+              <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
+              <label for="quickNeighborhood" data-durum="bekliyor"><span>Köy / mahalle</span><select id="quickNeighborhood" name="mahalle" required disabled></select></label>
+            </div>
+            <div class="parcel-quick-numbers">
+              <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 1503"></label>
+              <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 17"></label>
+            </div>
+            <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul</button>
+            <p class="quick-status" id="quickStatus" role="status"></p>
+            <button class="quick-retry" id="quickRetry" type="button" hidden>Listeyi yeniden yükle</button>
+          </fieldset>
+        </form>
+        <div class="home-actions">
+          <a href="harita.html#harita">Haritadan seç <span aria-hidden="true">↗</span></a>
+          <a href="ornek-rapor.html">Örnek raporu aç <span aria-hidden="true">↗</span></a>
         </div>
-
-        <figure class="hero-harita">
-          <div class="hero-map-title">
-            <div>
-              <h2>Türkiye konut fiyat haritası</h2>
-              <p>İl geneli konut birim fiyatı · TL/m²</p>
-            </div>
-            <div class="hero-map-gorunum" role="group" aria-label="Görünüm">
-              <button type="button" id="gorunumHarita" aria-pressed="true">Harita</button>
-              <button type="button" id="gorunumListe" aria-pressed="false">Liste</button>
-            </div>
-          </div>
-          <div class="hero-map-sahne">
-            <div id="anaHarita" aria-label="Türkiye konut birim fiyatları ve belediye ihale ilanları"></div>
-            <div class="hero-map-legend" id="heroMapLegend" hidden>
-              <span>≤ 25 bin</span><span aria-hidden="true"></span><span>&gt; 75 bin TL/m²</span>
-            </div>
-          </div>
-          <!-- Liste, haritanın klavye ve ekran okuyucu karşılığı değil alternatifi:
-               aynı veriyi sıralı okumak isteyen için. Haritanın kendi klavye yolu
-               aşağıdaki il seçicisi. -->
-          <div class="hero-map-liste" id="heroMapListe" hidden>
-            <table>
-              <caption class="gorsel-gizli">İllere göre konut birim fiyatı, yüksekten düşüğe</caption>
-              <thead><tr><th scope="col">İl</th><th scope="col">Konut m² fiyatı</th></tr></thead>
-              <tbody id="heroMapListeGovde"></tbody>
-            </table>
-          </div>
-          <div class="hero-map-alt">
-            <figcaption id="haritaAlt">Harita ve veri dönemi yükleniyor…</figcaption>
-            <a class="btn btn-primary hero-map-kesfet" href="harita.html#turkiye">Bölgeyi keşfet →</a>
-          </div>
-          <label class="hero-map-picker" id="heroMapPicker" hidden>
-            <span>İle göre keşfet</span>
-            <select id="heroMapProvince" aria-label="Keşfedilecek il"></select>
-          </label>
-        </figure>
       </div>
-    </section>
 
-    <section class="section" id="ornek">
-      <div class="container">
-        <div class="sample-preview" data-beliren>
+      <figure class="hero-harita">
+        <div class="hero-map-title">
           <div>
-            <h2>Bir değerleme raporunu inceleyin</h2>
-            <p>Bursa Mudanya’da bir arsanın tapu alanını, hesap varsayımlarını ve tahmini fiyat aralığını görün.</p>
+            <h2>Türkiye konut fiyatları</h2>
+            <p>İl düzeyinde konut birim fiyatı · TL/m²</p>
           </div>
-          <a class="btn btn-primary" href="ornek-rapor.html">Ücretsiz örnek raporu aç</a>
+          <div class="hero-map-gorunum" role="group" aria-label="Görünüm" hidden>
+            <button type="button" id="gorunumHarita" aria-pressed="true">Harita</button>
+            <button type="button" id="gorunumListe" aria-pressed="false">Liste</button>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="nasil-calisir">
-      <div class="container">
-        <div class="section-head" data-beliren data-etiket="Nasıl çalışır">
-          <h2>Üç adımda değer</h2>
-          <p>Hesabınızla girin, ilk üç değerleme ücretsiz.</p>
+        <div class="hero-map-sahne">
+          <div id="anaHarita" aria-label="Türkiye konut birim fiyatları"><p class="harita-hata">Konut fiyat haritası yükleniyor…</p><noscript>Harita için JavaScript gerekir. Bölge keşfi bağlantısını kullanabilirsiniz.</noscript></div>
+          <div class="hero-map-legend" id="heroMapLegend" hidden>
+            <span>≤ 25 bin</span><span aria-hidden="true"></span><span>&gt; 75 bin TL/m²</span>
+            <span data-estimated hidden>Kesikli sınır · Tahmini fiyat</span>
+          </div>
         </div>
-        <div class="card-grid">
-          <article class="card" data-beliren>
-            <span class="card-step">1</span>
-            <h3>Arsayı seçin</h3>
-            <p>Haritada tıklayın ya da ada/parsel girin. Sınır, alan ve nitelik tapu kaydından gelir.</p>
-          </article>
-          <article class="card" data-beliren>
-            <span class="card-step">2</span>
-            <h3>Bildiklerinizi yanıtlayın</h3>
-            <p>İmar, tapu, yol, elektrik-su. Emin değilseniz “Bilmiyorum” deyin; aralık ona göre genişler.</p>
-          </article>
-          <article class="card" data-beliren>
-            <span class="card-step">3</span>
-            <h3>Değeri görün</h3>
-            <p>Acele satıştan tok satıcıya üç fiyat, bölgenizin konut verileri ve indirilebilir PDF rapor.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="yontem">
-      <div class="container">
-        <div class="section-head" data-beliren data-etiket="Yöntem">
-          <h2>Arsanın değeri, üstüne yapılabilecek şeyden geriye kalandır</h2>
-          <p>İmarlı arsa örneklerinde kullanılan geliştirme hesabının özeti. Arazi türüne göre hesap değişebilir.</p>
-        </div>
-
-        <div class="denklem" aria-label="Konut hasılatı eksi inşaat maliyeti eksi geliştirici payı eşittir arsa değeri">
-          <span class="denklem-ogesi" data-beliren><b>Konut hasılatı</b><i>Bölgenizin m² fiyatı</i></span>
-          <span class="denklem-islec" aria-hidden="true" data-beliren>−</span>
-          <span class="denklem-ogesi" data-beliren><b>İnşaat maliyeti</b><i>Bakanlık tebliği</i></span>
-          <span class="denklem-islec" aria-hidden="true" data-beliren>−</span>
-          <span class="denklem-ogesi" data-beliren><b>Geliştirici payı</b><i>Müteahhit kârı</i></span>
-          <span class="denklem-islec" aria-hidden="true" data-beliren>=</span>
-          <span class="denklem-ogesi denklem-sonuc" data-beliren><b>Arsa değeri</b><i>Aradığınız rakam</i></span>
-        </div>
-
-        <div class="compare-wrap" data-beliren>
-          <table class="compare">
-            <thead>
-              <tr><th scope="col"></th><th scope="col">Birçok değerleme sitesinde</th><th scope="col">Değerix</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Yöntem</th><td>“Yapay zekâ” denir, hesap açıklanmaz</td><td>Hesabın her adımı raporda görünür</td></tr>
-              <tr><th scope="row">Sonuç</th><td>Tek rakam, ya da açıklanmayan bir aralık</td><td>Yanıtlarınıza göre daralan bir aralık</td></tr>
-              <tr><th scope="row">Doğruluk</th><td>Hata payı söylenmez</td><td>Ölçülen sapma açıkça yayımlanır</td></tr>
-              <tr><th scope="row">Kod</th><td>Kapalı</td><td>Kaynak kodu herkese açık</td></tr>
-            </tbody>
+        <div class="hero-map-liste" id="heroMapListe" hidden>
+          <table>
+            <caption class="gorsel-gizli">İllere göre konut birim fiyatı, yüksekten düşüğe</caption>
+            <thead><tr><th scope="col">İl</th><th scope="col">Konut m² fiyatı</th></tr></thead>
+            <tbody id="heroMapListeGovde"></tbody>
           </table>
         </div>
+        <div class="hero-map-alt">
+          <p id="haritaAlt" role="status">Veri kaynağı Merkez Bankası.</p>
+          <a class="hero-map-kesfet" href="harita.html#turkiye">Bölgeyi keşfet →</a>
+        </div>
+        <label class="hero-map-picker" id="heroMapPicker" hidden>
+          <span>İle göre keşfet</span>
+          <select id="heroMapProvince" aria-label="Keşfedilecek il"></select>
+        </label>
+        <figcaption class="gorsel-gizli">Türkiye konut fiyatları ve il seçimi</figcaption>
+      </figure>
+    </section>
+
+    <section class="home-shell" id="ornek" aria-labelledby="ornek-baslik">
+      <div class="home-example">
+        <div>
+          <h2 id="ornek-baslik">Bir raporda neler var?</h2>
+          <p>Tapu kaydı, tahmini fiyat aralığı, hesabın dayanakları ve kullanılan verinin dönemi.</p>
+          <a href="ornek-rapor.html">Örnek raporu incele <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="home-report">
+          <p>Örnek parsel</p>
+          <strong>Mudanya, Bursa</strong>
+          <dl>
+            <div><dt>Mahalle</dt><dd>Ömerbey</dd></div>
+            <div><dt>Ada / parsel</dt><dd>1503 / 17</dd></div>
+            <div><dt>Tapu alanı</dt><dd>4.683,02 m²</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="kaynaklar">
-      <div class="container">
-        <div class="section-head" data-beliren data-etiket="Veri kaynakları">
-          <h2>Rakamlar nereden geliyor?</h2>
-          <p>Hepsi resmî ya da açık kaynak. Hiçbir ilan sitesinden veri kopyalanmaz.</p>
-        </div>
-        <ul class="kaynak-seridi">
-          <li data-beliren><b>TKGM</b><span>Tapu ve kadastro kaydı</span></li>
-          <li data-beliren><b>Merkez Bankası</b><span>İl konut fiyatları</span></li>
-          <li data-beliren><b>Resmî Gazete</b><span>Yapı birim maliyetleri</span></li>
-          <li data-beliren><b>WorldPop</b><span>Uydudan nüfus yoğunluğu</span></li>
-          <li data-beliren><b>GeoNames</b><span>Yerleşim listesi</span></li>
-          <li data-beliren><b>OpenStreetMap</b><span>Çevre ve yer arama</span></li>
-        </ul>
+    <section class="home-shell home-details">
+      <div id="nasil-calisir">
+        <h2>Nasıl çalışır?</h2>
+        <ol class="home-steps">
+          <li><b>Parseli seçin</b><p>Ada/parsel girin veya haritadan seçin. Sınır, alan ve nitelik tapu kaydından gelir.</p></li>
+          <li><b>Bildiklerinizi ekleyin</b><p>İmar, yol ve altyapı gibi özellikleri belirtin. Emin olmadığınız alanlarda “Bilmiyorum” seçeneği var.</p></li>
+          <li><b>Değer aralığını inceleyin</b><p>Hesap adımlarını ve veri kaynaklarını görün. Raporu PDF olarak kaydedin.</p></li>
+        </ol>
+        <a class="home-detail-link" href="abonelik.html">İlk üç değerleme ücretsiz · Planları incele <span aria-hidden="true">↗</span></a>
       </div>
-    </section>
-
-    <section class="section">
-      <div class="container limits">
-        <div class="section-head" data-beliren data-etiket="Sınırlar">
-          <h2>Neyi yapmaz?</h2>
-          <p>Bir aracın sınırlarını bilmek, sonucuna ne kadar güveneceğinizi belirler.</p>
-        </div>
-        <ul>
-          <li data-beliren>Lisanslı değerleme raporu değildir; kredi, teminat ya da resmî işlemlerde kullanılamaz.</li>
-          <li data-beliren>Henüz gerçek satış fiyatlarıyla doğrulanmadı. Aralığın geniş olmasının sebebi bu.</li>
-          <li data-beliren>Tapu satış bedelleri kamuya açık olmadığı için “çevrede ne, kaça satıldı” diyemez.</li>
-          <li data-beliren>Gösterdiği imar durumu bir tahmindir; gerçeğini belediyeden öğrenmeniz gerekir.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section section-alt cta">
-      <div class="container">
-        <div class="section-head" data-beliren data-etiket="Başlayın">
-          <h2>Arsanızın değerine bakın</h2>
-          <p>Birkaç dakika sürer. İlk üç değerleme ücretsiz.</p>
-        </div>
-        <a class="btn btn-primary btn-lg" href="harita.html" data-beliren>Haritada arsanı bul</a>
+      <div id="yontem">
+        <h2>Hesap nasıl yapılır?</h2>
+        <p>Yöntem arazi tipine göre değişir. İmarlı arsa için geliştirme hesabı, beklenen konut hasılatından inşaat maliyetini ve geliştirici payını çıkarır.</p>
+        <details id="kaynaklar" open>
+          <summary>Veri kaynakları ve kapsam</summary>
+          <p>TKGM’den parsel bilgisi, Merkez Bankası’ndan konut fiyatı, Resmî Gazete’den yapı maliyeti ve açık coğrafi kaynaklardan çevre verisi kullanılır.</p>
+          <p>Sonuçlar model tahminidir. İmar durumunu belediyeden teyit edin. Tahminler lisanslı ekspertiz veya gerçekleşmiş satış kaydı yerine geçmez.</p>
+        </details>
+        <a class="home-detail-link" href="sss.html">Sıkça sorulan sorular <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
@@ -305,12 +175,5 @@
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="anasayfa-harita.js"></script>
-  <script src="anasayfa-parsel.js" defer></script>
-  <script src="landing.js"></script>
-  <script src="acilis.js"></script>
-  <script src="tema.js"></script>
-  <script src="cerez.js"></script>
 </body>
 </html>
