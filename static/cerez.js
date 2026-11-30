@@ -135,7 +135,6 @@ function bandiGoster() {
   dugmeler.append(reddet, kabul, ayarlar);
   bant.append(metin, dugmeler);
   document.body.append(bant);
-  reddet.focus();
 }
 
 let pencere = null;

@@ -104,9 +104,9 @@ def render(generated: date, revision: str) -> str:
       <a href="{escape(url)}">Parseli haritada aç ↗</a>
     </nav>
     <section class="sample-summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">Tahmini piyasa değeri</h2>
-      <strong class="sample-total">{number(result.total)} TL</strong>
-      <p>Tahmini aralık <strong>{number(result.low)} – {number(result.high)} TL</strong></p>
+      <h2 id="summary-title">Modelin tahmin aralığı</h2>
+      <strong class="sample-total">{number(result.low)} – {number(result.high)} TL</strong>
+      <p>Orta tahmin <strong>{number(result.total)} TL</strong> · Örnek hesap <time datetime="{generated.isoformat()}">{generated.strftime("%d.%m.%Y")}</time></p>
       <p>{number(result.unit_price)} TL/m² · {escape(result.settlement)}</p>
     </section>
     <div class="sample-grid">
@@ -141,10 +141,9 @@ def render(generated: date, revision: str) -> str:
     </section>
     <footer class="sample-note">
       <p>Bu sayfa tarihli bir ön tahmindir. Lisanslı değerleme raporu yerine geçmez ve resmî işlemlerde dayanak olarak kullanılamaz.</p>
-      <p>Buradaki rakamlar <b>depodaki fiyat kopyasıyla</b> üretildi; örnek her
-        açılışta aynı kalsın diye. Aşağıdaki bağlantıdan aynı parseli haritada
-        hesaplarsanız Merkez Bankası’nın o günkü verisi kullanılır ve sonuç
-        farklı çıkabilir. Fark hata değil, veri döneminin farkıdır.</p>
+      <p>Bu örnek, depodaki konut fiyatı kopyası ve yukarıdaki varsayımlarla üretildi.
+        Yeni bir sorgunun sonucu, fiyat kaynağına, veri dönemine, verdiğiniz
+        yanıtlara ve kullanılabilen çevre verilerine göre değişebilir.</p>
       <a href="{escape(url)}">Güncel sorgu için parseli haritada aç</a>
     </footer>
   </main>

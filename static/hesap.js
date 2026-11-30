@@ -203,6 +203,8 @@ function ciz() {
   $("#hesapKimlik").hidden = !girisli;
   $("#btnGiris").hidden = girisli;
   $("#btnCikis").hidden = !girisli;
+  const hesabım = $("#btnHesabim");
+  if (hesabım) hesabım.hidden = !girisli;
 }
 
 /* ---------- pencereler ---------- */

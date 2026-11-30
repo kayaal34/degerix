@@ -1,4 +1,7 @@
-:root { --dx-canvas: color-mix(in srgb, var(--surface-2) 94%, var(--brand-soft)); }
+:root {
+  --dx-canvas: color-mix(in srgb, var(--surface-2) 94%, var(--brand-soft));
+  --dx-control-border: color-mix(in srgb, var(--muted) 84%, var(--line-strong));
+}
 
 @media screen {
   .dx-header {
@@ -49,6 +52,12 @@
   .dx-header-actions { justify-self: end; gap: 8px; }
   .dx-header-actions .btn { min-height: 38px; padding: 5px 13px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); white-space: nowrap; box-shadow: none; }
   .dx-header-actions .btn:hover { background: var(--brand-soft); }
+
+  .field :is(input, select),
+  .search input,
+  .parcel-quick :is(input, select),
+  .place-field input,
+  .hero-map-picker select { border-color: var(--dx-control-border); }
 
   .btn-primary {
     border-radius: 8px;

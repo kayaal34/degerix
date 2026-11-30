@@ -172,7 +172,8 @@
     mapButton.parentElement.hidden = false;
     mapButton.addEventListener("click", () => showView(true));
     listButton.addEventListener("click", () => showView(false));
-    picker.addEventListener("change", () => {
+    picker.form.addEventListener("submit", event => {
+      event.preventDefault();
       if (picker.value) location.href = provinceUrl(picker.value);
     });
 

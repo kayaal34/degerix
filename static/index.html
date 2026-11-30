@@ -104,7 +104,6 @@
           </div>
         </div>
       </div>
-      <span class="home-visual-caption">Temsili arazi görseli</span>
     </section>
 
     <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
@@ -154,10 +153,11 @@
         <div class="hero-map-alt">
           <p id="haritaAlt" role="status">Veri kaynağı Merkez Bankası.</p>
         </div>
-        <label class="hero-map-picker" id="heroMapPicker" hidden>
-          <span>İle göre keşfet</span>
-          <select id="heroMapProvince" aria-label="Keşfedilecek il"></select>
-        </label>
+        <form class="hero-map-picker" id="heroMapPicker" hidden>
+          <label for="heroMapProvince">İle göre keşfet</label>
+          <select id="heroMapProvince" required></select>
+          <button class="btn btn-primary" type="submit">İli aç</button>
+        </form>
         <figcaption class="gorsel-gizli">Türkiye konut fiyatları ve il seçimi</figcaption>
       </figure>
     </section>

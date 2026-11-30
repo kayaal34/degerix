@@ -223,3 +223,12 @@
   .map-page #resultOutput:not([hidden]) { display: contents; }
   .map-page .result:has(> #resultOutput[hidden]) > #comparables { display: none; }
 }
+
+@keyframes endeks-cizgisi { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .map-page .sparkline-line { stroke-dasharray: 1; animation: endeks-cizgisi .55s var(--ease-out) both; }
+}
+@media screen and (max-width: 420px) {
+  .map-page .workspace-header:has(#btnHesabim:not([hidden])) { flex-wrap: wrap; }
+  .map-page .workspace-header .hesap-bar:has(#btnHesabim:not([hidden])) { flex: 1 0 100%; }
+}

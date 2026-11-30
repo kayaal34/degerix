@@ -1097,6 +1097,7 @@ function drawSparkline(points, svg = $("#analysisChart")) {
   area.setAttribute("d", `${d} L300,60 L0,60 Z`);
   const line = document.createElementNS(SVG_NS, "path");
   line.setAttribute("class", "sparkline-line");
+  line.setAttribute("pathLength", "1");
   line.setAttribute("d", d);
 
   svg.replaceChildren(area, line);
