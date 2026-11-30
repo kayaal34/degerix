@@ -1922,3 +1922,66 @@ body {
   color: var(--muted);
   box-shadow: 0 0 0 1px var(--line-strong) inset;
 }
+
+/* ---------- Hesap dökümü: çarpanları görünür kıl ---------- */
+/*
+ * Döküm on üç satır ve üçü de aynı görünüyordu, oysa üç farklı şey var:
+ * hesaba giren veriler (₺42.656/m² konut fiyatı), çarpanlar (×1,19) ve
+ * sonuç. Girdiyle çarpanı aynı biçimde göstermek "42.656 ile çarpılıyor"
+ * sanmaya yol açıyor.
+ *
+ * Çarpan satırlarında 1,00'de ortalanan ince bir çubuk var. Ölçek
+ * logaritmik: ×0,5 ile ×2 merkeze aynı uzaklıkta, çünkü değerlemede ikisi
+ * aynı büyüklükte sapma. Doğrusal ölçekte ×2 çok uzak, ×0,5 yakın
+ * görünüyor ve göz yanılıyor.
+ */
+
+.factor[data-tur="carpan"] {
+  display: grid;
+  grid-template-columns: 1fr 68px auto;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.factor[data-tur="carpan"]::before {
+  content: "";
+  position: relative;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+/* Çubuğun dolu kısmı: merkezden başlar, işaretine göre sağa ya da sola.
+   Genişlik --carpan değerinin mutlak değerinin yarısı kadar. */
+.factor[data-tur="carpan"]::after {
+  content: "";
+  position: absolute;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  width: calc(abs(var(--carpan, 0)) * 34px);
+  margin-left: calc(34px + min(var(--carpan, 0) * 34px, 0px));
+  pointer-events: none;
+}
+.factor[data-tur="carpan"] { position: relative; }
+.factor[data-tur="carpan"][data-yon="asagi"]::after { background: var(--down); }
+.factor[data-tur="carpan"][data-yon="yok"]::after { background: var(--line-strong); width: 2px; margin-left: 33px; }
+
+/* Fiyatı hiç oynatmayan çarpanlar sessiz dursun: yanıtlanmamış sorular
+   fiyatı değiştirmiyor, aralığı genişletiyor — ve bunu zaten yazıyorlar. */
+.factor[data-yon="yok"] .factor-text b,
+.factor[data-yon="yok"] .factor-value { color: var(--muted); font-weight: 500; }
+
+/* Girdi satırları: değerleri display yazı tipinde, çarpanlardan ayrılsın */
+.factor[data-tur="giris"] .factor-value { font-family: var(--font-display); font-weight: 600; }
+
+.factor-total {
+  border-top: 2px solid var(--line-strong);
+  background: var(--brand-soft);
+}
+.factor-total .factor-value { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--brand); }
+
+@media (max-width: 420px) {
+  /* Dar panelde çubuk yeri kalmıyor; sayı yeter. */
+  .factor[data-tur="carpan"] { grid-template-columns: 1fr auto; }
+  .factor[data-tur="carpan"]::before, .factor[data-tur="carpan"]::after { display: none; }
+}

@@ -805,6 +805,7 @@ function renderEstimate(result, parcel) {
         factor.detail,
         `× ${twoDecimals.format(factor.multiplier)}`,
         factor.multiplier > 1.001 ? "up" : factor.multiplier < 0.999 ? "down" : "",
+        factor.multiplier,
       ),
     ),
     factorRow("m² fiyatı", "Çarpımın yuvarlanmış sonucu", `${money.format(result.unit_price)}/m²`, "total"),
@@ -820,11 +821,35 @@ function renderEstimate(result, parcel) {
   lastRenderedUnitPrice = result.unit_price;
 }
 
-function factorRow(title, detail, value, tone = "") {
+/* Döküm satırı.
+ *
+ * `carpan` verilirse satır bir ÇARPAN satırıdır: yanına 1,00'de ortalanan
+ * küçük bir çubuk çizilir, sağa taşarsa fiyatı artırmış, sola taşarsa
+ * azaltmış demektir. Çubuk olmadan on üç satırın hepsi aynı görünüyordu
+ * ve hangi etkenin fiyatı gerçekten oynattığı ancak yedi sayıyı tek tek
+ * okuyup karşılaştırarak anlaşılıyordu.
+ *
+ * `tur` satırın ne olduğunu söyler: "giris" (hesaba giren veri),
+ * "carpan", "toplam". Girdiyle çarpanı aynı biçimde göstermek, ₺42.656/m²
+ * ile ×1,19'u aynı şey sanmaya yol açıyordu.
+ */
+function factorRow(title, detail, value, tone = "", carpan = null) {
   const row = el("li", tone === "total" ? "factor factor-total" : "factor");
+  row.dataset.tur = tone === "total" ? "toplam" : carpan == null ? "giris" : "carpan";
   const text = el("div", "factor-text");
   text.append(el("b", "", title), el("span", "", detail));
-  row.append(text, el("span", `factor-value ${tone}`.trim(), value));
+
+  const deger = el("span", `factor-value ${tone}`.trim(), value);
+  if (carpan != null) {
+    // Çubuğun yarısı 1,00; ×2 ve ×0,5 uçlara denk gelsin diye log ölçek.
+    // Doğrusal ölçekte ×0,5 ile ×2 aynı uzaklıkta görünmüyor, oysa
+    // değerlemede ikisi aynı büyüklükte sapma.
+    const sinir = Math.log2(2);
+    const oran = Math.max(-1, Math.min(1, Math.log2(carpan) / sinir));
+    row.style.setProperty("--carpan", oran.toFixed(3));
+    row.dataset.yon = oran > 0.004 ? "yukari" : oran < -0.004 ? "asagi" : "yok";
+  }
+  row.append(text, deger);
   return row;
 }
 
