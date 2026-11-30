@@ -54,9 +54,14 @@
 .plan-card { min-width: 0; padding: clamp(17px, 3vw, 26px); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .plan-card h3 { margin: 0; font-size: 17px; }
 .plan-card p { margin: 8px 0 0; font-size: 14px; }
-.plan-price { display: block; margin-top: 18px; font-variant-numeric: tabular-nums; font-size: 22px; }
-.plan-card .btn { margin-top: 12px; }
-.plan-feedback:empty { display: none; }
+.plan-free-price { display: block; margin-top: 8px; font-size: 23px; }
+.plan-free-price span { font-size: 15px; font-weight: 550; }
+.plan-card-accent { background: var(--brand-soft); border-color: var(--brand); }
+.plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin-top: 10px; }
+.plan-price strong { font: 750 clamp(28px, 4vw, 39px)/1.1 var(--font); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.plan-price span { color: var(--muted); font-size: 13px; }
+.plan-card ul { display: grid; gap: 5px; margin: 15px 0 0; padding: 13px 0 0 18px; border-top: 1px solid var(--line-strong); font-size: 14px; }
+.plan-card li::marker { color: var(--brand); }
 .plan-disclosure { margin-top: clamp(32px, 5vw, 52px); padding-top: 22px; border-top: 1px solid var(--line); }
 .plan-disclosure h2 { font-size: 21px; }
 .plan-disclosure p { max-width: 68ch; margin: 8px 0 0; font-size: 14px; }
