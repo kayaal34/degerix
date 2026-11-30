@@ -74,15 +74,24 @@
 
           <form class="parcel-quick" id="parcelQuick" action="harita.html#harita" hidden>
             <fieldset>
-              <legend>Ada / parsel ile bul</legend>
+              <div class="quick-ust">
+                <legend>Ada / parsel ile bul</legend>
+                <!-- Adım sayacı: beş alanın kaçı dolu. Zincirleme bir form
+                     (il seçilmeden ilçe gelmiyor); kullanıcı nerede olduğunu
+                     ve ne kaldığını görmeli. aria-live ile ekran okuyucuya da
+                     söyleniyor, yoksa yalnız görsel bir süs olurdu. -->
+                <span class="quick-adim" id="quickAdim" aria-live="polite">0 / 5</span>
+              </div>
+              <div class="quick-cubuk" aria-hidden="true"><span id="quickCubuk"></span></div>
+
               <div class="parcel-quick-places">
-                <label for="quickProvince">İl<select id="quickProvince" required disabled></select></label>
-                <label for="quickDistrict">İlçe<select id="quickDistrict" required disabled></select></label>
-                <label for="quickNeighborhood">Köy / mahalle<select id="quickNeighborhood" name="mahalle" required disabled></select></label>
+                <label for="quickProvince" data-durum="hazir"><span>İl</span><select id="quickProvince" required disabled></select></label>
+                <label for="quickDistrict" data-durum="bekliyor"><span>İlçe</span><select id="quickDistrict" required disabled></select></label>
+                <label for="quickNeighborhood" data-durum="bekliyor"><span>Köy / mahalle</span><select id="quickNeighborhood" name="mahalle" required disabled></select></label>
               </div>
               <div class="parcel-quick-numbers">
-                <label for="quickBlock">Ada<input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 115"></label>
-                <label for="quickParcel">Parsel<input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 3"></label>
+                <label for="quickBlock" data-durum="bekliyor"><span>Ada</span><input id="quickBlock" name="ada" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 115"></label>
+                <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 3"></label>
               </div>
               <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul</button>
               <p class="quick-status" id="quickStatus" role="status"></p>

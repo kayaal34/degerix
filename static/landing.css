@@ -676,3 +676,118 @@ a.btn-ghost { color: var(--ink); }
 @media (max-width: 560px) {
   .hero-sayilar { grid-template-columns: 1fr; gap: var(--sp-3); }
 }
+
+/* ======================================================================
+   ADA / PARSEL FORMU
+   ======================================================================
+   Bu form bir zincir: il seçilmeden ilçe gelmiyor, ilçe seçilmeden
+   mahalle. Eski hâlinde beş alanın üçü baştan kapalıydı ve ekran
+   "bozuk bir form" gibi okunuyordu. Burada iki şey yapıyoruz:
+   ilerlemeyi görünür kılmak ve sırası gelmemiş alanı sessizleştirmek. */
+
+.parcel-quick {
+  margin-top: var(--sp-6);
+  border-radius: var(--radius-xl);
+  border-color: var(--line);
+}
+.parcel-quick fieldset { padding: var(--sp-5) var(--sp-5) var(--sp-4); }
+
+.quick-ust {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+.quick-adim {
+  flex: none;
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* İlerleme çubuğu. Dolum genişlikle değil, genişlik + geçişle: beş adımda
+   beş kez animasyon oluyor ve her biri kullanıcının az önce yaptığı şeyin
+   karşılığı. */
+.quick-cubuk {
+  height: 3px;
+  margin-bottom: var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.quick-cubuk span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand) 0%, var(--accent-bright) 100%);
+  transition: width var(--dur-3) var(--ease-out);
+}
+
+.parcel-quick-places, .parcel-quick-numbers { gap: var(--sp-3); margin-bottom: var(--sp-3); }
+
+/* Alan durumları */
+.parcel-quick label {
+  position: relative;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.parcel-quick label > span { display: flex; align-items: center; gap: 6px; }
+
+/* Sırası gelmemiş alan sessiz: kapalı değil, henüz konuşmuyor. */
+.parcel-quick label[data-durum="bekliyor"] { opacity: .55; }
+
+/* Sırası gelen alan: kenarlığı belirginleşir. */
+.parcel-quick label[data-durum="hazir"] select:not(:disabled),
+.parcel-quick label[data-durum="hazir"] input {
+  border-color: var(--line-strong);
+}
+
+/* Dolan alan onay işareti alır. İşaret CSS ile çiziliyor: iki çizgi,
+   döndürülmüş bir kutunun iki kenarı. */
+/* Dolan alan onay işareti alır. İşaret tek bir SVG maskesi: dolu daire
+   ve içinden oyulmuş tik (evenodd). Önce daireyi arka plan, tiki iki
+   gradyan çizgi olarak çizmeyi denedim — maske daireyi kırpınca çizgiler
+   kayboldu ve ekranda düz yeşil bir nokta kaldı. Tek maske hem daha
+   kısa hem de her boyutta doğru. */
+.parcel-quick label[data-durum="tamam"] > span::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  flex: none;
+  background: var(--brand);
+  -webkit-mask: var(--ikon-onay) center / contain no-repeat;
+  mask: var(--ikon-onay) center / contain no-repeat;
+  animation: onay-gel var(--dur-2) var(--ease-spring);
+}
+@keyframes onay-gel { from { transform: scale(0); opacity: 0; } }
+
+/* Alan açıldığında bir kez vurgulanır: "şimdi buradasın". */
+.parcel-quick label[data-durum="hazir"] select:not(:disabled) {
+  animation: alan-acildi var(--dur-4) var(--ease-out);
+}
+@keyframes alan-acildi {
+  0%   { box-shadow: 0 0 0 0 var(--brand-ring); }
+  40%  { box-shadow: 0 0 0 6px var(--brand-ring); }
+  100% { box-shadow: 0 0 0 0 rgb(0 0 0 / 0%); }
+}
+
+.parcel-quick input, .parcel-quick select {
+  border-radius: var(--radius-md);
+  font-size: var(--fs-lg);
+}
+.parcel-quick .btn { border-radius: var(--radius-md); }
+
+.quick-status { margin-top: var(--sp-2); font-size: var(--fs-sm); }
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-cubuk span { transition: none; }
+  .parcel-quick label[data-durum="tamam"] > span::after,
+  .parcel-quick label[data-durum="hazir"] select:not(:disabled) { animation: none; }
+}
