@@ -27,3 +27,13 @@
 - **Tarayıcı kabul testleri.** 320, 390, 768 ve 1440 px. Sekme sırası, iki tema, ilk ziyaret ve çerez reddi, Leaflet hatası, elle girilen parselden TKGM sonucu, PDF, üyelik kotası ve paylaşım. Ana sayfa duman testi CI’a alınsın.
 
 Claude, burada her açık işin altına doğrulama ve commit kimliğini ekleyebilir. Nihai değerlendirme mevcut inceleme akışında Claude’a ait.
+
+## 30 Kasım · İkinci uygulama turu
+
+- Ana sayfada parsel formu ve örnek rapor ilk ekrana taşındı. Türkiye konut fiyat haritası ayrı bölümde. Başlık ve görsel girişi, form ilerlemesi ve görünüm geçişleri hareket azaltma ayarına uyuyor.
+- Harita çalışma alanı aynı görsel çizgiye alındı. Leaflet yüklenemediğinde TKGM sorgusu ve örnek rapor bağlantısı açılıyor.
+- Değerleme form düzenleme, emsal ekleme veya eski bağlantı açılışında istek göndermiyor. Emsal editörü eski sonuç gizlendiğinde görünür kalıyor. Tarayıcıda örnek parselle iki emsal, bir açık hesap isteği ve sonraki düzenleme doğrulandı.
+- Oturum yenileme aynı sayfada tek istekle yürütülüyor. Çıkıştan sonra geç gelen yanıt, oturumu veya hak bilgisini geri getiremiyor. Geçici yenileme hatasında kayıt korunuyor.
+- Örnek rapor üreticisi, belirtilen commit ile çalışma dizinindeki model girdilerini karşılaştırıyor. Belgelenen komut mevcut raporu yeniden üretiyor.
+
+**Açık işler.** Veritabanında son hakkın eşzamanlı kullanımı, geçmiş temizliği ve kota kaydının ayrılması, tek isteğin ağ düzeyinde tekrar gönderimine karşı idempotans, Aksaray ve Kırşehir geometrileri.
