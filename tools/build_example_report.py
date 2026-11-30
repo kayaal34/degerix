@@ -15,7 +15,9 @@ from app import market, urbanity
 from app.valuation import estimate
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "static" / "ornek-rapor.html"
+OUTPUT = ROOT / "static" / "index.html"
+START = "<!-- ORNEK RAPOR BASI -->"
+END = "<!-- ORNEK RAPOR SONU -->"
 MODEL_INPUTS = (
     "app/costs.py", "app/data.py", "app/evds.py", "app/evds_series.py",
     "app/geo.py", "app/market.py", "app/model_params.py", "app/static_data",
@@ -46,127 +48,64 @@ def render(generated: date, revision: str) -> str:
         f"<li><strong>{escape(item.label)}</strong><span>{escape(item.detail)}</span></li>"
         for item in result.factors
     )
-    return f"""<!doctype html>
-<!-- Üretim: python -m tools.build_example_report --date {generated.isoformat()} --revision {revision} -->
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <script>
-    try {{ var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; }} catch (e) {{}}
-  </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Değerix örnek arsa raporu. Tapu kaydı, hesap varsayımları, veri dönemi ve fiyat aralığı.">
-  <title>Örnek arsa raporu · Değerix</title>
-  <meta name="theme-color" content="#14543a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314543a'/%3E%3Cpath d='M8 8h4.2v16H8z' fill='%23fff' fill-opacity='.62'/%3E%3Cpath d='M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z' fill='%23fff'/%3E%3Cpath d='M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500..700&amp;display=swap">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="degerix-ui.css?v=1">
-  <link rel="stylesheet" href="ornek-rapor.css">
-</head>
-<body class="ornek-rapor-govde">
-  <a class="atla" href="#icerik">İçeriğe atla</a>
-  <header class="site-header dx-header">
-    <div class="dx-header-inner">
-      <a class="site-brand" href="./">
-        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-          <rect width="32" height="32" rx="8" fill="currentColor"/>
-          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-        </svg>
-        Değerix
-      </a>
-      <nav class="dx-nav" aria-label="Ana menü">
-        <a href="harita.html#harita">Harita</a>
-        <a href="harita.html#turkiye">Bölge keşfi</a>
-        <a href="ornek-rapor.html" aria-current="page">Örnek rapor</a>
-        <a href="abonelik.html">Planlar</a>
-      </nav>
-      <div class="dx-header-actions">
-        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-        <a class="btn" href="giris.html">Giriş yap</a>
-      </div>
-    </div>
-  </header>
-  <main class="report-sample" id="icerik" tabindex="-1">
-    <header class="sample-title">
-      <h1>Örnek arsa raporu</h1>
-      <p>Bursa / Mudanya / Ömerbey · 1503 ada, 17 parsel</p>
-    </header>
-    <nav class="sample-nav" aria-label="Rapor bölümleri">
-      <a href="#summary-title">Tahmin</a>
-      <a href="#parcel-source">Kayıt ve varsayımlar</a>
-      <a href="#scenarios-title">Fiyat senaryoları</a>
-      <a href="#factors-title">Hesap dökümü</a>
-      <a href="{escape(url)}">Parseli haritada aç ↗</a>
-    </nav>
-    <section class="sample-summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">Modelin tahmin aralığı</h2>
-      <strong class="sample-total">{number(result.low)} – {number(result.high)} TL</strong>
-      <p>Orta tahmin <strong>{number(result.total)} TL</strong> · Örnek hesap <time datetime="{generated.isoformat()}">{generated.strftime("%d.%m.%Y")}</time></p>
-      <p>{number(result.unit_price)} TL/m² · {escape(result.settlement)}</p>
+    return f"""    <!-- Üretim: python -m tools.build_example_report --date {generated.isoformat()} --revision {revision} -->
+    <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
+      <h2 id="ornek-baslik">Örnek parsel raporu</h2>
+      <p>Değerleme aralığını, kullanılan verileri ve hesabın nasıl yapıldığını inceleyin.</p>
+      <details class="report-sample">
+        <summary class="home-specimen">
+          <span class="specimen-label">Rapor ayrıntıları</span>
+          <strong class="specimen-title">Mudanya, Bursa</strong>
+          <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · {number(area)}&nbsp;m²</span>
+          <span class="specimen-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="sample-body">
+          <section class="sample-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Modelin tahmin aralığı</h2>
+            <strong class="sample-total">{number(result.low)} – {number(result.high)} TL</strong>
+            <p>Orta tahmin <strong>{number(result.total)} TL</strong> · Örnek hesap <time datetime="{generated.isoformat()}">{generated.strftime("%d.%m.%Y")}</time></p>
+            <p>{number(result.unit_price)} TL/m² · {escape(result.settlement)}</p>
+          </section>
+          <div class="sample-grid">
+            <section class="sample-card" aria-labelledby="parcel-source">
+              <h2 id="parcel-source">Kayıt ve varsayımlar</h2>
+              <dl>
+                <dt>TKGM kaydı</dt><dd>Arsa · {number(area)} m²</dd>
+                <dt>Örnek hesap girdisi</dt><dd>Konut kullanımı · KAKS 1,20</dd>
+                <dt>Örnek beyanlar</dt><dd>Müstakil tapu, yol cephesi, elektrik ve su var. Manzara yok.</dd>
+              </dl>
+              <p>İmar ve diğer beyanlar örnek hesap için seçildi. Belediyeden doğrulanmış imar bilgisi kullanılmadı.</p>
+            </section>
+            <section class="sample-card" aria-labelledby="data-source">
+              <h2 id="data-source">Veri dönemi ve model</h2>
+              <dl>
+                <dt>Konut fiyatı</dt><dd>Bursa · {number(housing.value)} TL/m² · {escape(housing.period)}</dd>
+                <dt>Fiyat kaynağı</dt><dd>{escape(housing.source)}</dd>
+                <dt>Rapor tarihi</dt><dd><time datetime="{generated.isoformat()}">{generated.strftime("%d.%m.%Y")}</time></dd>
+                <dt>Model kodu</dt><dd><a href="https://github.com/kayaal34/degerix/tree/{revision}">{revision[:7]}</a></dd>
+              </dl>
+            </section>
+          </div>
+          <section class="sample-card">
+            <h2 id="scenarios-title">Fiyat senaryoları</h2>
+            <ul class="sample-scenarios">{scenarios}</ul>
+            <p>Tutarlar model senaryolarıdır. Bu örnek için ilan fiyatı, gerçekleşmiş satış veya ihale bedeli kullanılmadı.</p>
+          </section>
+          <section class="sample-card">
+            <h2 id="factors-title">Hesabın dayanakları</h2>
+            <p><strong>{escape(result.base_label)}</strong> · {escape(result.base_detail)}</p>
+            <ul class="sample-factors">{factors}</ul>
+          </section>
+          <footer class="sample-note">
+            <p>Bu örnek tarihli bir ön tahmindir. Lisanslı değerleme raporu yerine geçmez ve resmî işlemlerde dayanak olarak kullanılamaz.</p>
+            <p>Bu örnek, depodaki konut fiyatı kopyası ve yukarıdaki varsayımlarla üretildi.
+              Yeni bir sorgunun sonucu, fiyat kaynağına, veri dönemine, verdiğiniz
+              yanıtlara ve kullanılabilen çevre verilerine göre değişebilir.</p>
+            <a href="{escape(url)}">Güncel sorgu için parseli haritada aç</a>
+          </footer>
+        </div>
+      </details>
     </section>
-    <div class="sample-grid">
-      <section class="sample-card" aria-labelledby="parcel-source">
-        <h2 id="parcel-source">Kayıt ve varsayımlar</h2>
-        <dl>
-          <dt>TKGM kaydı</dt><dd>Arsa · {number(area)} m²</dd>
-          <dt>Örnek hesap girdisi</dt><dd>Konut kullanımı · KAKS 1,20</dd>
-          <dt>Örnek beyanlar</dt><dd>Müstakil tapu, yol cephesi, elektrik ve su var. Manzara yok.</dd>
-        </dl>
-        <p>İmar ve diğer beyanlar örnek hesap için seçildi. Belediyeden doğrulanmış imar bilgisi kullanılmadı.</p>
-      </section>
-      <section class="sample-card" aria-labelledby="data-source">
-        <h2 id="data-source">Veri dönemi ve model</h2>
-        <dl>
-          <dt>Konut fiyatı</dt><dd>Bursa · {number(housing.value)} TL/m² · {escape(housing.period)}</dd>
-          <dt>Fiyat kaynağı</dt><dd>{escape(housing.source)}</dd>
-          <dt>Rapor tarihi</dt><dd><time datetime="{generated.isoformat()}">{generated.strftime("%d.%m.%Y")}</time></dd>
-          <dt>Model kodu</dt><dd><a href="https://github.com/kayaal34/degerix/tree/{revision}">{revision[:7]}</a></dd>
-        </dl>
-      </section>
-    </div>
-    <section class="sample-card">
-      <h2 id="scenarios-title">Fiyat senaryoları</h2>
-      <ul class="sample-scenarios">{scenarios}</ul>
-      <p>Tutarlar model senaryolarıdır. Bu örnek için ilan fiyatı, gerçekleşmiş satış veya ihale bedeli kullanılmadı.</p>
-    </section>
-    <section class="sample-card">
-      <h2 id="factors-title">Hesabın dayanakları</h2>
-      <p><strong>{escape(result.base_label)}</strong> · {escape(result.base_detail)}</p>
-      <ul class="sample-factors">{factors}</ul>
-    </section>
-    <footer class="sample-note">
-      <p>Bu sayfa tarihli bir ön tahmindir. Lisanslı değerleme raporu yerine geçmez ve resmî işlemlerde dayanak olarak kullanılamaz.</p>
-      <p>Bu örnek, depodaki konut fiyatı kopyası ve yukarıdaki varsayımlarla üretildi.
-        Yeni bir sorgunun sonucu, fiyat kaynağına, veri dönemine, verdiğiniz
-        yanıtlara ve kullanılabilen çevre verilerine göre değişebilir.</p>
-      <a href="{escape(url)}">Güncel sorgu için parseli haritada aç</a>
-    </footer>
-  </main>
-
-  <footer class="site-footer">
-    <nav class="footer-baglantilar" aria-label="Hukuki metinler ve yardım">
-      <a href="./">Ana sayfa</a>
-      <a href="harita.html">Haritayı aç</a>
-      <a href="sss.html">Sıkça sorulan sorular</a>
-      <a href="abonelik.html">Abonelik</a>
-      <a href="kvkk.html">KVKK aydınlatma metni</a>
-      <a href="gizlilik.html">Gizlilik</a>
-      <a href="kosullar.html">Kullanım koşulları</a>
-      <a href="#" data-cerez-ayar>Çerez tercihleri</a>
-    </nav>
-    <p class="footer-not">Değerix lisanslı değerleme raporu üretmez; çıktısı bilgilendirme
-      amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
-      Hukuki metinler taslak hâlindedir.</p>
-  </footer>
-  <script src="tema.js"></script>
-  <script src="cerez.js"></script>
-</body>
-</html>
 """
 
 
@@ -186,7 +125,13 @@ def main() -> None:
         parser.error("Model sürümünü doğrulamak için Git gerekli.")
     if diff.returncode != 0:
         parser.error("--revision, çalışma dizinindeki model kodu ve verileriyle eşleşmeli.")
-    OUTPUT.write_text(render(args.date, args.revision), encoding="utf-8")
+    page = OUTPUT.read_text(encoding="utf-8")
+    before, start, remaining = page.partition(START)
+    _, end, after = remaining.partition(END)
+    if not (start and end):
+        parser.error("Ana sayfada örnek rapor işaretçileri bulunamadı.")
+    report = render(args.date, args.revision).strip("\n")
+    OUTPUT.write_text(f"{before}{start}\n{report}\n    {end}{after}", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -93,14 +93,13 @@
   .site-footer a:focus-visible { outline-offset: 3px; }
 
   @media (hover: hover) {
-    .dx-header-actions .btn:hover, .sample-nav a:hover,
+    .dx-header-actions .btn:hover,
     .plan-shell .btn-ghost:hover, .giris-misafir:hover { text-underline-offset: 4px; }
-    .sample-nav a:hover { color: var(--brand); }
   }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .dx-header-actions .btn, .sample-nav a, .giris-submit, .plan-shell .btn {
+  .dx-header-actions .btn, .giris-submit, .plan-shell .btn {
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s var(--ease-out);
   }
   .giris-submit:not(:disabled):active, .plan-shell .btn:not(:disabled):active,

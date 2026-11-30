@@ -65,5 +65,10 @@
     if (time < 1 && !motion.matches) requestAnimationFrame(animate);
     else render(1);
   }
-  requestAnimationFrame(animate);
+  const play = () => requestAnimationFrame(animate);
+  if (document.documentElement.dataset.siteOpening === "loading") {
+    document.addEventListener("degerix:opening-ready", play, { once: true });
+  } else {
+    play();
+  }
 })();

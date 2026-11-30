@@ -28,7 +28,6 @@
 .welcome-actions a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 13px; padding-inline: 17px; border: 1px solid var(--welcome-line); border-radius: 11px; font-weight: 700; text-decoration: none; }
 .welcome-actions .welcome-primary { background: var(--welcome-accent); color: #19291d; border-color: transparent; }
 .welcome-actions .welcome-primary:hover { background: #ddf5cb; color: #19291d; }
-.welcome-secondary { color: var(--welcome-ink); }
 
 .welcome-parcel { min-width: 0; padding: clamp(15px, 2.1vw, 24px); border: 1px solid var(--welcome-line); border-radius: 20px; background: #1a2b22; box-shadow: 0 28px 65px rgb(0 0 0 / 23%); }
 .welcome-parcel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
@@ -60,6 +59,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .welcome-brand svg, .welcome-copy h1, .welcome-copy p, .welcome-parcel { animation: welcome-rise .55s var(--ease-out) backwards; }
+  :root[data-site-opening="loading"] :is(.welcome-brand svg, .welcome-copy h1, .welcome-copy p, .welcome-parcel) {
+    animation-play-state: paused;
+  }
   .welcome-copy p { animation-delay: .10s; }
   .welcome-parcel { animation-delay: .15s; }
 }

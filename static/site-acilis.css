@@ -1,0 +1,46 @@
+.site-opening {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  place-items: center;
+  background: #101b17;
+  color: #f1f7f0;
+  pointer-events: none;
+}
+:root[data-site-opening] .site-opening { display: grid; }
+:root[data-site-opening="closing"] .site-opening {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease-out, visibility 180ms;
+}
+.site-opening-inner { display: grid; justify-items: center; gap: 14px; }
+.site-opening-mark { display: block; color: #c7edac; }
+.site-opening-mark rect { fill: #1c3126; stroke: currentColor; stroke-width: 1.25; }
+.site-opening-mark path { fill: currentColor; }
+.site-opening-brand { font: 700 25px/1 system-ui, sans-serif; letter-spacing: -.05em; }
+.site-opening-track { width: 76px; height: 2px; margin-top: 5px; border-radius: 2px; background: #30463b; overflow: hidden; }
+.site-opening-track::before { display: block; width: 48%; height: 100%; border-radius: inherit; background: #c7edac; content: ""; }
+
+@keyframes opening-mark {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes opening-shape {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes opening-track {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(215%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-site-opening="loading"] .site-opening-mark rect { stroke-dasharray: 1; animation: opening-mark .38s cubic-bezier(.23,.69,.29,1) both; }
+  :root[data-site-opening="loading"] .site-opening-mark path { animation: opening-shape .24s ease-out both; }
+  :root[data-site-opening="loading"] .site-opening-mark path:nth-of-type(2) { animation-delay: .06s; }
+  :root[data-site-opening="loading"] .site-opening-mark path:nth-of-type(3) { animation-delay: .11s; }
+  :root[data-site-opening="loading"] .site-opening-track::before { animation: opening-track .85s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-site-opening="closing"] .site-opening { transition: none; }
+}

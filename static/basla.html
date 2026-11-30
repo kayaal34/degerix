@@ -6,11 +6,25 @@
   <meta name="theme-color" content="#101b17">
   <title>Değerix · Başlangıç</title>
   <meta name="description" content="Parsel arayın, haritayı keşfedin veya Değerix hesabınıza giriş yapın.">
+  <link rel="stylesheet" href="site-acilis.css">
+  <script src="site-acilis.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="basla.css">
   <script src="basla.js" defer></script>
 </head>
 <body class="welcome">
+  <div class="site-opening" aria-hidden="true">
+    <div class="site-opening-inner">
+      <svg class="site-opening-mark" viewBox="0 0 32 32" width="66" height="66" focusable="false">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="7" pathLength="1"/>
+        <path d="M8 8h4.2v16H8z" opacity=".68"/>
+        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
+        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" opacity=".68"/>
+      </svg>
+      <span class="site-opening-brand">Değerix</span>
+      <span class="site-opening-track"></span>
+    </div>
+  </div>
   <a class="atla" href="#icerik">İçeriğe atla</a>
   <header class="welcome-shell welcome-header">
     <a class="welcome-brand" href="index.html" aria-label="Değerix ana sayfa">
@@ -30,7 +44,6 @@
       <p>Türkiye’de arsa ve tarlaları haritada bulun. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını görün.</p>
       <div class="welcome-actions">
         <a class="welcome-primary" href="index.html#arama">Parsel ara <span aria-hidden="true">→</span></a>
-        <a class="welcome-secondary" href="ornek-rapor.html">Örnek rapor</a>
       </div>
     </div>
     <section class="welcome-parcel" aria-labelledby="ornek-parsel">

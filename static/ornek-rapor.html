@@ -1,121 +1,13 @@
 <!doctype html>
-<!-- Üretim: python -m tools.build_example_report --date 2026-11-26 --revision 44122ae1c201298d7f14e32b7c540fd5bea88464 -->
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <script>
-    try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Değerix örnek arsa raporu. Tapu kaydı, hesap varsayımları, veri dönemi ve fiyat aralığı.">
-  <title>Örnek arsa raporu · Değerix</title>
-  <meta name="theme-color" content="#14543a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314543a'/%3E%3Cpath d='M8 8h4.2v16H8z' fill='%23fff' fill-opacity='.62'/%3E%3Cpath d='M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z' fill='%23fff'/%3E%3Cpath d='M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500..700&amp;display=swap">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="degerix-ui.css?v=1">
-  <link rel="stylesheet" href="ornek-rapor.css">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0;url=index.html#ornek">
+  <title>Değerix · Örnek rapor</title>
 </head>
-<body class="ornek-rapor-govde">
-  <a class="atla" href="#icerik">İçeriğe atla</a>
-  <header class="site-header dx-header">
-    <div class="dx-header-inner">
-      <a class="site-brand" href="./">
-        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-          <rect width="32" height="32" rx="8" fill="currentColor"/>
-          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-        </svg>
-        Değerix
-      </a>
-      <nav class="dx-nav" aria-label="Ana menü">
-        <a href="harita.html#harita">Harita</a>
-        <a href="harita.html#turkiye">Bölge keşfi</a>
-        <a href="ornek-rapor.html" aria-current="page">Örnek rapor</a>
-        <a href="abonelik.html">Planlar</a>
-      </nav>
-      <div class="dx-header-actions">
-        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-        <a class="btn" href="giris.html">Giriş yap</a>
-      </div>
-    </div>
-  </header>
-  <main class="report-sample" id="icerik" tabindex="-1">
-    <header class="sample-title">
-      <h1>Örnek arsa raporu</h1>
-      <p>Bursa / Mudanya / Ömerbey · 1503 ada, 17 parsel</p>
-    </header>
-    <nav class="sample-nav" aria-label="Rapor bölümleri">
-      <a href="#summary-title">Tahmin</a>
-      <a href="#parcel-source">Kayıt ve varsayımlar</a>
-      <a href="#scenarios-title">Fiyat senaryoları</a>
-      <a href="#factors-title">Hesap dökümü</a>
-      <a href="harita.html?lat=40.369137&amp;lng=28.89647&amp;mahalle=39428&amp;ada=1503&amp;parsel=17">Parseli haritada aç ↗</a>
-    </nav>
-    <section class="sample-summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">Modelin tahmin aralığı</h2>
-      <strong class="sample-total">23.800.000 – 111.000.000 TL</strong>
-      <p>Orta tahmin <strong>51.500.000 TL</strong> · Örnek hesap <time datetime="2026-11-26">26.11.2026</time></p>
-      <p>11.000 TL/m² · yoğun kentsel küme</p>
-    </section>
-    <div class="sample-grid">
-      <section class="sample-card" aria-labelledby="parcel-source">
-        <h2 id="parcel-source">Kayıt ve varsayımlar</h2>
-        <dl>
-          <dt>TKGM kaydı</dt><dd>Arsa · 4.683,02 m²</dd>
-          <dt>Örnek hesap girdisi</dt><dd>Konut kullanımı · KAKS 1,20</dd>
-          <dt>Örnek beyanlar</dt><dd>Müstakil tapu, yol cephesi, elektrik ve su var. Manzara yok.</dd>
-        </dl>
-        <p>İmar ve diğer beyanlar örnek hesap için seçildi. Belediyeden doğrulanmış imar bilgisi kullanılmadı.</p>
-      </section>
-      <section class="sample-card" aria-labelledby="data-source">
-        <h2 id="data-source">Veri dönemi ve model</h2>
-        <dl>
-          <dt>Konut fiyatı</dt><dd>Bursa · 41.264 TL/m² · 2026 2. çeyrek</dd>
-          <dt>Fiyat kaynağı</dt><dd>TCMB EVDS kopyası (2026-09-12)</dd>
-          <dt>Rapor tarihi</dt><dd><time datetime="2026-11-26">26.11.2026</time></dd>
-          <dt>Model kodu</dt><dd><a href="https://github.com/kayaal34/degerix/tree/44122ae1c201298d7f14e32b7c540fd5bea88464">44122ae</a></dd>
-        </dl>
-      </section>
-    </div>
-    <section class="sample-card">
-      <h2 id="scenarios-title">Fiyat senaryoları</h2>
-      <ul class="sample-scenarios"><li><strong>Acil satış</strong><span>43.800.000 TL</span></li><li><strong>Piyasa değeri</strong><span>51.500.000 TL</span></li><li><strong>Tok satıcı</strong><span>55.600.000 TL</span></li></ul>
-      <p>Tutarlar model senaryolarıdır. Bu örnek için ilan fiyatı, gerçekleşmiş satış veya ihale bedeli kullanılmadı.</p>
-    </section>
-    <section class="sample-card">
-      <h2 id="factors-title">Hesabın dayanakları</h2>
-      <p><strong>Geliştirme hesabı</strong> · 5.620 m² inşaat hakkı · hasılat ₺201.798.356 − maliyet ₺111.268.555 (III-A) − geliştirici payı ₺30.269.753 · sonuç, beyan edilen emsalle hesaplanan değerin %55&#x27;i ile bölgede tipik emsal (1,20) üzerinden hesaplananın harmanı</p>
-      <ul class="sample-factors"><li><strong>Büyüklük</strong><span>4.683 m² parsel</span></li><li><strong>Tapu</strong><span>Müstakil tapu</span></li><li><strong>Yol cephesi</strong><span>Yola cephesi var</span></li><li><strong>Elektrik ve su</strong><span>Elektrik ve su var</span></li><li><strong>Manzara</strong><span>Manzara yok</span></li></ul>
-    </section>
-    <footer class="sample-note">
-      <p>Bu sayfa tarihli bir ön tahmindir. Lisanslı değerleme raporu yerine geçmez ve resmî işlemlerde dayanak olarak kullanılamaz.</p>
-      <p>Bu örnek, depodaki konut fiyatı kopyası ve yukarıdaki varsayımlarla üretildi.
-        Yeni bir sorgunun sonucu, fiyat kaynağına, veri dönemine, verdiğiniz
-        yanıtlara ve kullanılabilen çevre verilerine göre değişebilir.</p>
-      <a href="harita.html?lat=40.369137&amp;lng=28.89647&amp;mahalle=39428&amp;ada=1503&amp;parsel=17">Güncel sorgu için parseli haritada aç</a>
-    </footer>
-  </main>
-
-  <footer class="site-footer">
-    <nav class="footer-baglantilar" aria-label="Hukuki metinler ve yardım">
-      <a href="./">Ana sayfa</a>
-      <a href="harita.html">Haritayı aç</a>
-      <a href="sss.html">Sıkça sorulan sorular</a>
-      <a href="abonelik.html">Abonelik</a>
-      <a href="kvkk.html">KVKK aydınlatma metni</a>
-      <a href="gizlilik.html">Gizlilik</a>
-      <a href="kosullar.html">Kullanım koşulları</a>
-      <a href="#" data-cerez-ayar>Çerez tercihleri</a>
-    </nav>
-    <p class="footer-not">Değerix lisanslı değerleme raporu üretmez; çıktısı bilgilendirme
-      amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
-      Hukuki metinler taslak hâlindedir.</p>
-  </footer>
-  <script src="tema.js"></script>
-  <script src="cerez.js"></script>
+<body>
+  <a href="index.html#ornek">Ana sayfadaki örnek rapora git</a>
 </body>
 </html>
