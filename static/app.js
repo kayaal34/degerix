@@ -224,7 +224,13 @@ function setMapStatus(text, tone = "loading") {
 
 /* ---------- Harita ---------- */
 
-const map = L.map("map", { zoomControl: false, minZoom: 5, maxBounds: TURKEY.pad(0.2) });
+const map = L.map("map", {
+  zoomControl: false,
+  minZoom: 5,
+  maxBounds: TURKEY.pad(0.2),
+  fadeAnimation: !REDUCED_MOTION.matches,
+  zoomAnimation: !REDUCED_MOTION.matches,
+});
 map.fitBounds(TURKEY);
 L.control.zoom({ position: "bottomright" }).addTo(map);
 
@@ -1493,7 +1499,8 @@ function goTo(place, returnFocus = false) {
   hideResults();
   searchInput.value = place.name.split(",")[0];
   if (returnFocus) searchInput.focus({ preventScroll: true });
-  map.flyTo([place.lat, place.lng], 17, { duration: 1.2 });
+  if (REDUCED_MOTION.matches) map.setView([place.lat, place.lng], 17, { animate: false });
+  else map.flyTo([place.lat, place.lng], 17, { duration: 1.2 });
   setMapStatus("Şimdi arsanın üzerine tıklayın", "info");
 }
 
