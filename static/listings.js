@@ -60,7 +60,6 @@
         state.comparables.push({label, price_tl:item.last_price, area_m2:item.area, kind:"ilan"});
         saveComparables();
         renderComparables();
-        runEstimate();
         status.textContent = "İlan emsallere eklendi.";
       };
       box.querySelector(".archive-actions").append(add);

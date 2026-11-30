@@ -1,0 +1,40 @@
+@media screen {
+  .map-page .panel {
+    background: color-mix(in srgb, var(--surface) 94%, var(--brand-soft));
+    gap: 16px;
+  }
+
+  .map-page .brand h1 { font: 700 22px/1.08 var(--font); letter-spacing: -.04em; }
+  .map-page .brand p { margin-top: 3px; }
+  .map-page .tabs { padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; }
+  .map-page .tab { position: relative; min-height: 44px; border-radius: 0; }
+  .map-page .tab.is-active { background: transparent; color: var(--brand); font-weight: 700; box-shadow: none; }
+  .map-page .tab::after {
+    position: absolute;
+    right: 8px;
+    bottom: -1px;
+    left: 8px;
+    height: 2px;
+    background: var(--brand);
+    content: "";
+    transform: scaleX(0);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .map-page .tab.is-active::after { transform: scaleX(1); }
+  .map-page .parcel h2 { font-size: clamp(21px, 3vw, 29px); line-height: 1.1; letter-spacing: -.035em; }
+  .map-page .parcel-meta { gap: 0 12px; }
+  .map-page .parcel-meta div {
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+  .map-page #mapLocation { border-radius: 5px; box-shadow: var(--shadow-sm); }
+  .map-page #mapUnavailable h2 { margin-block: 0 .4em; }
+}
+
+@media print {
+  .map-page #resultOutput:not([hidden]) { display: contents; }
+  .map-page .result:has(> #resultOutput[hidden]) > #comparables { display: none; }
+}

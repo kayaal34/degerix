@@ -48,9 +48,8 @@ const state = {
   zonedUsages: new Set(),   // emsal ve köşe parsel sorulan (imarlı) imar durumları
   analysisProvince: null,   // bölge analizi gösterilen il
   basemapChosen: false,     // kullanıcı altlığı kendisi seçtiyse parsel seçiminde değiştirilmez
-  calculated: false,
-  comparables: [],          // kullanıcının girdiği emsaller; yalnızca tarayıcıda saklanır        // "Değeri hesapla"ya basıldı mı; basılana kadar fiyat istenmez
-  prewarmedParcel: null,    // çevre ölçümleri arka planda hazırlanan parsel
+  estimatePending: false,
+  comparables: [],          // kullanıcının girdiği emsaller; yalnızca tarayıcıda saklanır
   lastResult: null,         // ekrandaki son tahmin; rapor ve karşılaştırma bunu kullanır
   presetAnswers: null,      // paylaşılan bağlantıdan gelen yanıtlar; parsel yüklenince uygulanır
   lookupSeq: 0,             // geç gelen eski yanıtların yenisini ezmesini önler
@@ -365,8 +364,6 @@ function lookupPoint(lat, lng) {
 }
 
 function showParcel(parcel, point, fit) {
-  // Önceki parselin uçuştaki hesabı bu parsele yazılmasın
-  if (state.parcel !== parcel) invalidateEstimate();
   state.parcel = parcel;
   document.dispatchEvent(new CustomEvent("parcel-selected", { detail: parcel }));
   $("#mapLocation").textContent = ["Türkiye", parcel.province, parcel.district, parcel.neighborhood,
@@ -410,20 +407,17 @@ function showParcel(parcel, point, fit) {
     $("#selUsage").value = "tarla";
     document.querySelector('#questions input[name="irrigation"][value="' + irrigation[1] + '"]').checked = true;
   }
-  if (state.presetAnswers) {
-    // Paylaşılan bağlantı: yanıtlar yerine konur; bağlantı hesaplanmış bir sonucu gösteriyorsa hemen hesaplanır
+  const sharedAnswers = state.presetAnswers !== null;
+  if (sharedAnswers) {
     applyAnswers(state.presetAnswers);
-    state.calculated = state.presetAnswers.get("hesapla") === "1";
     state.presetAnswers = null;
   }
   updateQuestions();
-  showOutput(state.calculated);
 
   $("#emptyState").hidden = true;
   $("#mapHint").hidden = true;
   $("#result").hidden = false;
-  updateShareUrl();
-  runEstimate();
+  updateShareUrl(sharedAnswers);
   // Gösterilen ile eşit olsa bile yükle: B'ye geçip A'ya dönüldüğünde
   // state.analysisProvince hâlâ A'yı gösterirken B'nin uçuştaki yanıtı
   // seq eşleştiği için A'nın ekranına yazılabiliyordu. Yeni istek açmak
@@ -442,10 +436,7 @@ function showParcel(parcel, point, fit) {
 
 function resetQuestions() {
   // Yeni parselde önce bilgiler tamamlanır, sonra fiyat hesaplanır
-  state.calculated = false;
-  state.lastResult = null;
-  showOutput(false);
-  setResultActions(false);
+  invalidateEstimate();
   $("#inpKaks").value = "";
   $("#inpShare").value = "";
   document.querySelectorAll('#questions input[value="bilinmiyor"]').forEach((radio) => (radio.checked = true));
@@ -583,29 +574,17 @@ function applyAnswers(params) {
 
 /* ---------- Değer tahmini ---------- */
 
-let estimateTimer;
-function scheduleEstimate() {
-  // Bekleme sırasında ekrandaki rakam artık girdilere ait değil; düğmeleri
-  // hemen kapat ki 350 ms içinde "PDF" denip eski tutarın raporu alınmasın.
+function inputsChanged() {
+  updateQuestions();
   invalidateEstimate();
-  clearTimeout(estimateTimer);
-  estimateTimer = setTimeout(runEstimate, 350);
 }
 
 ["#inpArea", "#inpKaks", "#inpShare"].forEach((selector) =>
-  $(selector).addEventListener("input", () => {
-    updateQuestions();
-    scheduleEstimate();
-  }),
+  $(selector).addEventListener("input", inputsChanged),
 );
-$("#selUsage").addEventListener("change", () => {
-  updateQuestions();
-  runEstimate();
-});
+$("#selUsage").addEventListener("change", inputsChanged);
 $("#questions").addEventListener("change", (event) => {
-  if (event.target.type !== "radio") return;
-  updateQuestions();
-  runEstimate();
+  if (event.target.type === "radio") inputsChanged();
 });
 
 function showOutput(visible) {
@@ -621,28 +600,16 @@ function showOutput(visible) {
 function setResultActions(enabled) {
   $("#btnPrint").disabled = !enabled;
   $("#btnCompare").disabled = !enabled;
+  $("#btnShare").disabled = !enabled;
 }
 
-/* Ekrandaki sonuç artık geçerli değil.
- *
- * Sıra numarasını yalnızca yeni istek açarken artırmak yetmiyordu: kullanıcı
- * A parseli hesaplanırken haritada B'ye tıkladığında showParcel ->
- * resetQuestions, state.calculated'ı false yapıyor ve runEstimate sıra
- * numarasına dokunmadan erken dönüyordu. A'nın yanıtı geldiğinde
- * seq === state.estimateSeq olduğu için B'nin ekranına A'nın tutarı
- * yazılıyordu — üstelik PDF ve paylaşım düğmeleri açık, yani kullanıcı
- * yanlış parselin raporunu alabiliyordu.
- *
- * Artık sonucu geçersiz kılan her yol burayı çağırıyor: uçuştaki yanıt
- * dönüşte sahipsiz kalır ve atılır.
- */
 function invalidateEstimate() {
   state.estimateSeq++;
+  state.lastResult = null;
   setResultActions(false);
-  // Düğmeleri kapatmak yetmiyor: ekrandaki rakam duruyor ve güncel görünüyor.
-  // Aynı sınıf hesap sürerken de kullanılıyor; anlamı "bu sayı şu an geçerli
-  // değil" ve ikisi için de doğru.
-  $("#valueCard").classList.add("is-loading");
+  $("#comparableSummary").hidden = true;
+  $("#comparableWarning").hidden = true;
+  showOutput(false);
 }
 
 function postEstimate(parcel, inputs) {
@@ -670,46 +637,35 @@ function postEstimate(parcel, inputs) {
   });
 }
 
-$("#btnCalculate").addEventListener("click", () => {
-  state.calculated = true;
-  showOutput(true);
-  runEstimate();
-  $("#resultOutput").scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" });
-});
+$("#btnCalculate").addEventListener("click", calculateEstimate);
 
-async function runEstimate() {
+async function calculateEstimate() {
   const parcel = state.parcel;
-  if (!parcel) return;
+  if (!parcel || state.estimatePending || state.lastResult) return;
 
   document.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
   const inputs = readInputs();
-  if (!state.calculated) {
-    // Kullanıcı soruları yanıtlarken ilçe sınırı ve çevre ölçümleri sunucuda hazırlansın
-    // Üyelik açıkken ön ısıtma yapılmaz: /api/estimate kotadan düşer ve
-    // kullanıcı daha "Hesapla"ya basmadan hakkı yanar.
-    if (!inputs.error && state.prewarmedParcel !== parcel && !window.Hesap?.hak?.()?.uyelik) {
-      state.prewarmedParcel = parcel;
-      postEstimate(parcel, inputs).catch(() => {});
-    }
-    return;
-  }
   if (inputs.error) {
     inputs.field.classList.add("is-invalid");
-    renderInvalid(inputs.error);
+    showAlert(inputs.error);
+    inputs.field.focus();
     return;
   }
 
   const seq = ++state.estimateSeq;
-  $("#valueCard").classList.add("is-loading");
-  setResultActions(false);
+  const button = $("#btnCalculate");
+  hideAlert();
+  state.estimatePending = true;
+  button.disabled = true;
+  button.textContent = "Hesaplanıyor…";
   try {
     const result = await postEstimate(parcel, inputs);
-    // Sıra numarasının yanında kimlik kontrolü: gözden kaçan bir yol sırayı
-    // artırmayı unutursa bile başka parselin ekranına yazılmasın.
+    window.Hesap?.hakYenile?.();
     if (seq !== state.estimateSeq || state.parcel !== parcel) return;
-    hideAlert();
     renderEstimate(result, parcel);
-    window.Hesap?.hakYenile?.();      // kalan sorgu rozeti tazelensin
+    updateShareUrl(true);
+    showOutput(true);
+    $("#resultOutput").scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" });
   } catch (error) {
     if (seq !== state.estimateSeq) {
       // başka bir hesap devraldı
@@ -722,17 +678,15 @@ async function runEstimate() {
       showAlert(error.message);
     }
   } finally {
-    if (seq === state.estimateSeq) $("#valueCard").classList.remove("is-loading");
+    state.estimatePending = false;
+    button.disabled = false;
+    button.textContent = "Değeri hesapla";
   }
 }
 
 let lastRenderedUnitPrice = null;
 function renderEstimate(result, parcel) {
   state.lastResult = result;
-  // Sonuç her çizildiğinde sayaç da tazelensin. showOutput'a bağlamak
-  // yetmedi: adres çubuğundan gelen otomatik hesap o yoldan geçmiyor ve
-  // sayaç ilk kullanıcı değişikliğine kadar boş kalıyordu.
-  yanitSayaciniGuncelle();
   $("#valTotal").textContent = money.format(result.total);
   $("#valRange").textContent = `Model aralığı: ${shortRange(result.low, result.high)}`;
   // Aralığı yazıyla söylemek yetmiyor: tek rakam sanılan şeyin aslında bir
@@ -852,23 +806,6 @@ function factorRow(title, detail, value, tone = "", carpan = null) {
   }
   row.append(text, deger);
   return row;
-}
-
-function renderInvalid(message) {
-  state.estimateSeq++; // yoldaki isteğin sonucunu yok say
-  state.lastResult = null;
-  setResultActions(false);
-  $("#valueCard").classList.remove("is-loading");
-  $("#valTotal").textContent = "—";
-  $("#valRange").textContent = message;
-  $("#valueCard").classList.remove("has-bar");   // aralık yoksa şerit de olmasın
-  $("#valUnit").textContent = "—";
-  $("#valConfidence").textContent = "";
-  $("#valShare").hidden = true;
-  $("#settlementNote").hidden = true;
-  $("#comparableWarning").hidden = true;
-  $("#scenarioList").replaceChildren();
-  $("#factorList").replaceChildren();
 }
 
 /* ---------- Yazdırılabilir rapor ---------- */
@@ -1178,6 +1115,7 @@ function readComparableStore() {
 
 function saveComparables() {
   if (!state.parcel) return;
+  invalidateEstimate();
   const key = comparableKey(state.parcel);
   const comparables = state.comparables.slice();
   sessionComparables.set(key, comparables);
@@ -1216,7 +1154,6 @@ function renderComparables() {
         state.comparables.splice(index, 1);
         saveComparables();
         renderComparables();
-        runEstimate();
       });
       item.append(text, remove);
       return item;
@@ -1267,7 +1204,6 @@ $("#comparableForm").addEventListener("submit", (event) => {
   $("#cmpPrice").value = "";
   $("#cmpArea").value = "";
   hideAlert();
-  runEstimate();
 });
 
 // Kalibrasyon betiğinin beklediği sütunlarla dışa aktarır
@@ -1290,8 +1226,8 @@ $("#btnComparableCsv").addEventListener("click", () => {
 
 /* ---------- Paylaşım ---------- */
 
-// Hesaplanmış sonuçta bağlantı yanıtları da taşır; açan kişi aynı sonucu görür
-function updateShareUrl() {
+// Bağlantı parseli ve yanıtları taşır. Değerleme kullanıcı isteğiyle başlar.
+function updateShareUrl(includeAnswers = false) {
   const [lat, lng] = state.sharePoint;
   const params = new URLSearchParams({ lat: lat.toFixed(6), lng: lng.toFixed(6) });
   const parcel = state.parcel;
@@ -1300,9 +1236,10 @@ function updateShareUrl() {
     params.set("ada", parcel.ada);
     params.set("parsel", parcel.parsel);
   }
-  if (state.calculated) {
-    for (const [key, value] of answerParams()) params.set(key, value);
-    params.set("hesapla", "1");
+  if (includeAnswers) {
+    for (const [key, value] of answerParams()) {
+      if (value) params.set(key, value);
+    }
   }
   const url = new URL(location.href);
   url.search = params.toString();

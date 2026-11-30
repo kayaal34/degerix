@@ -24,6 +24,7 @@ function setup(consent, stored = initial) {
   const context = vm.createContext({
     state,
     renderComparables() {},
+    invalidateEstimate() {},
     localStorage: {
       getItem(name) { reads++; return values.get(name); },
       setItem(name, value) { writes++; values.set(name, value); },

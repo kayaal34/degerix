@@ -29,6 +29,8 @@ jobs:
         run: node tests/js/comparable_storage.test.js
       - name: Oturum yenileme ve çıkış yarışı
         run: node tests/js/account_refresh.test.js
+      - name: Açık değerleme isteği ve eski sonuçlar
+        run: node tests/js/estimate_intent.test.js
       - run: pytest
       - name: 81 ilde model taraması
         run: python tools/province_sweep.py
