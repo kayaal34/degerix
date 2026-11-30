@@ -36,7 +36,6 @@ async function durumuCiz() {
   if (!girisli) return null;
 
   $("#kimlikEposta").textContent = h.eposta ?? "—";
-  $("#kimlikTelefon").textContent = h.telefon ?? "Kayıtlı değil";
 
   const satırlar = [
     ["Ücretsiz hak", `${h.ucretsiz_kalan} / ${h.ucretsiz_hak} sorgu kaldı`],

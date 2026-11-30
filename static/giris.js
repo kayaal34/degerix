@@ -89,16 +89,15 @@ async function kur() {
 $("#gFormKod").addEventListener("submit", async (olay) => {
   olay.preventDefault();
   hata("");
-  const telefon = $("#gTelefon").value.trim();
   const eposta = $("#gEposta").value.trim();
-  if (!telefon || !eposta) {
-    hata("Telefon ve e-posta gerekli.");
+  if (!eposta) {
+    hata("E-posta adresinizi girin.");
     return;
   }
   const düğme = $("#btnKodGonder");
   meşgul(düğme, true, "Kod gönderiliyor…");
   try {
-    await Hesap.kodGonder({ telefon, eposta });
+    await Hesap.kodGonder({ eposta });
     $("#kodBilgi").textContent = `${eposta} adresine altı haneli bir kod gönderdik. ` +
       "Gelmezse istenmeyen klasörüne bakın.";
     doğrulamaAdımı(true);
@@ -122,7 +121,6 @@ $("#gFormDogrula").addEventListener("submit", async (olay) => {
   meşgul(düğme, true, "Kod doğrulanıyor…");
   try {
     await Hesap.kodDogrula({
-      telefon: $("#gTelefon").value.trim(),
       eposta: $("#gEposta").value.trim(),
       kod,
     });
