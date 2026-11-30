@@ -242,3 +242,20 @@
   .map-page .panel { order: 1; }
   .mobile-map-collapsed .map-wrap { position: absolute; inset-inline: 0; visibility: hidden; pointer-events: none; }
 }
+
+@media screen {
+  .map-page #mapLocation, .map-page .basemap-toggle {
+    background: var(--surface);
+    box-shadow: 0 5px 16px rgb(8 27 18 / 14%);
+  }
+  .map-page .mobile-map-toolbar button:hover { background: var(--brand-soft); }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (prefers-reduced-transparency: no-preference) {
+      .map-page #mapLocation, .map-page .basemap-toggle {
+        background: color-mix(in srgb, var(--surface) 89%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+    }
+  }
+}

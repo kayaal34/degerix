@@ -63,7 +63,7 @@ def render(generated: date, revision: str) -> str:
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500..700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="degerix-ui.css">
+  <link rel="stylesheet" href="degerix-ui.css?v=1">
   <link rel="stylesheet" href="ornek-rapor.css">
 </head>
 <body class="ornek-rapor-govde">
