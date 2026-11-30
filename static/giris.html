@@ -7,21 +7,6 @@
        koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
     try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <script>
-    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
-       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
-       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
-       CSS yalnızca bu sınıf varken gösteriyor. */
-    (function () {
-      try {
-        if (location.hash) return;
-        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
-        sessionStorage.setItem("degerix.acilis-goruldu", "1");
-        document.documentElement.classList.add("acilis-acik");
-      } catch (e) {}
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Giriş yap</title>
   <meta name="description" content="Değerix hesabınıza girin ya da yeni hesap açın. İlk üç değerleme ücretsiz; doğrulama kodu e-postanıza gelir, SMS gerekmez.">
@@ -32,75 +17,61 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="degerix-ui.css">
   <link rel="stylesheet" href="giris.css">
 </head>
 <body class="giris-govde">
-  <div class="acilis" aria-hidden="true">
-    <div class="acilis-ic">
-      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
-        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
-        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
-        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
-        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
-      </svg>
-      <span class="acilis-ad">Değerix</span>
-    </div>
-  </div>
   <a class="atla" href="#icerik">İçeriğe atla</a>
 
-  <header class="site-header">
-    <a class="site-brand" href="./">
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" fill="currentColor"/>
-        <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-      </svg>
-      Değerix
-    </a>
-    <nav class="site-nav" aria-label="Sayfa bölümleri">
-      <button class="tema-dugmesi" id="temaDugmesi" type="button"
-              aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-      <a class="btn btn-ghost" href="./">Ana sayfa</a>
-      <a href="#" data-cerez-ayar>Çerez tercihleri</a>
-    </nav>
+  <header class="site-header dx-header">
+    <div class="dx-header-inner">
+      <a class="site-brand" href="./">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
+          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
+          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
+        </svg>
+        Değerix
+      </a>
+      <nav class="dx-nav" aria-label="Ana menü">
+        <a href="harita.html#harita">Harita</a>
+        <a href="harita.html#turkiye">Bölge keşfi</a>
+        <a href="ornek-rapor.html">Örnek rapor</a>
+        <a href="abonelik.html">Planlar</a>
+      </nav>
+      <div class="dx-header-actions">
+        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+        <a class="btn" href="hesabim.html">Hesabım</a>
+      </div>
+    </div>
   </header>
   <main class="giris" id="icerik" tabindex="-1">
-    <!-- Sol sütun: neden hesap açıyorum sorusunun cevabı. Boş bir giriş
-         ekranı kullanıcıya "bedelini bilmediğim bir şeye kaydoluyorum"
-         hissi veriyor. -->
-    <section class="giris-anlat">
-      <h1>Arsanızın değerini görmek için hesap yeterli</h1>
-      <ul class="giris-liste">
-        <li><b>İlk üç değerleme ücretsiz</b><span>Kart istemiyoruz, otomatik ücretlendirme yok.</span></li>
-        <li><b>Doğrulama e-postayla</b><span>SMS yok. Telefonunuz yalnızca hesabınıza kaydedilir.</span></li>
-        <li><b>Verileriniz sizde</b><span>Hesabım sayfasından tek düğmeyle indirir ya da silersiniz.</span></li>
-      </ul>
-      <p class="giris-alt">
-        Hesap açarak <a href="kosullar.html">kullanım koşullarını</a> kabul etmiş,
-        <a href="kvkk.html">aydınlatma metnini</a> okumuş olursunuz.
-      </p>
+    <section class="giris-anlat" aria-labelledby="girisBaslikSayfa">
+      <h1 id="girisBaslikSayfa">Değerix hesabınıza giriş yapın</h1>
+      <p class="giris-giris">Parsel değerlemelerinize ve sorgu geçmişinize erişin. İlk üç değerleme ücretsiz.</p>
+      <a class="giris-ornek" href="ornek-rapor.html">Örnek raporu incele <span aria-hidden="true">↗</span></a>
     </section>
 
-    <!-- Sağ sütun: işin kendisi -->
-    <section class="giris-kutu" aria-labelledby="gBaslik">
+    <section class="giris-kutu" aria-label="Hesap doğrulama">
+      <p class="giris-not" id="gBekleniyor" role="status">Giriş durumu kontrol ediliyor…</p>
       <div id="uyelikKapali" hidden>
         <h2>Üyelik bu kurulumda kapalı</h2>
         <p class="giris-not">Bu sunucuda üyelik tanımlı değil; değerleme üyeliksiz ve
           sınırsız çalışıyor. Giriş ekranı yalnızca üyelik açıkken iş görür.</p>
-        <a class="btn btn-primary" href="harita.html">Haritaya git</a>
+        <a class="btn btn-primary" href="harita.html#harita">Haritaya git</a>
       </div>
 
       <div id="gIcerik" hidden>
-        <h2 id="gBaslik">Giriş yap</h2>
-        <p class="giris-not" id="gUstNot">Hesabınız yoksa aynı adımlarla açılır.
-          Ayrı bir kayıt formu yok.</p>
+        <h2 id="gBaslik">E-posta koduyla giriş</h2>
+        <p class="giris-not" id="gUstNot">Telefonunuzu ve e-postanızı girin. Kod e-posta adresinize gelir.</p>
 
         <form id="gFormKod" novalidate>
           <div id="adim1">
             <label class="field"><span>Telefon</span>
               <input id="gTelefon" type="tel" inputmode="tel" autocomplete="tel"
-                     placeholder="05xx xxx xx xx" required>
+                     placeholder="05xx xxx xx xx" aria-describedby="gTelefonNot" required>
+              <small id="gTelefonNot">Telefon numaranız hesabınıza kaydedilir.</small>
             </label>
             <label class="field"><span>E-posta</span>
               <input id="gEposta" type="email" inputmode="email" autocomplete="email"
@@ -115,7 +86,7 @@
             <p class="giris-not" id="kodBilgi" role="status"></p>
             <label class="field"><span>Doğrulama kodu</span>
               <input id="gKod" type="text" inputmode="numeric" autocomplete="one-time-code"
-                     maxlength="6" placeholder="------">
+                     maxlength="6" placeholder="000000" aria-describedby="kodBilgi">
             </label>
             <button class="btn btn-primary btn-lg" id="btnDogrula" type="submit">Doğrula ve gir</button>
             <button class="link-button" id="btnGeri" type="button">E-postayı değiştir</button>
@@ -123,6 +94,8 @@
         </form>
 
         <p class="giris-hata" id="gHata" role="alert" hidden></p>
+        <p class="giris-alt">Yeni hesap açarken <a href="kosullar.html">kullanım koşullarını</a> ve
+          <a href="kvkk.html">KVKK aydınlatma metnini</a> inceleyin.</p>
       </div>
 
       <div id="girisliyiz" hidden>
@@ -152,7 +125,6 @@
   </footer>
 
   <script type="module" src="giris.js"></script>
-  <script src="acilis.js"></script>
   <script src="tema.js"></script>
   <script src="cerez.js"></script>
 </body>

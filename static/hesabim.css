@@ -167,7 +167,6 @@
   .hak .btn { width: 100%; }
   .ikili { grid-template-columns: 1fr; gap: var(--sp-1) 0; }
   .ikili dd { margin-bottom: var(--sp-2); }
-  .sayfa-govde .site-nav .btn { min-height: var(--tap); }
   .sayfa-govde .tema-dugmesi { width: var(--tap); height: var(--tap); }
 }
 
@@ -226,4 +225,32 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dort-yol li:hover { transform: none; }
+}
+.hesap-page .sayfa {
+  max-width: 1120px;
+  padding: clamp(32px, 6vw, 72px) clamp(20px, 4vw, 42px) clamp(40px, 7vw, 80px);
+}
+
+.hesap-baslik { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.hesap-baslik h1 { font: 550 clamp(38px, 5vw, 62px) / 1.05 var(--font-display); letter-spacing: -.035em; }
+.hesap-baslik p { margin: 9px 0 0; color: var(--muted); }
+.hesap-page .sayfa > *, .hesap-page #hesapIcerik > * { animation: none; }
+.hesap-page #hesapIcerik { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.hesap-page .kutu { min-width: 0; overflow: visible; align-content: start; padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-md); box-shadow: none; }
+.hesap-page .kutu::before { content: none; }
+.hesap-page .kutu h2 { font: 600 clamp(22px, 2.8vw, 29px) / 1.15 var(--font-display); letter-spacing: -.015em; }
+.hesap-page .hesap-haklar { background: var(--brand-soft); }
+.hesap-page .hesap-gecmis, .hesap-page .hesap-gizlilik { grid-column: 1 / -1; }
+.hesap-page .ikili { grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); }
+.hesap-page .kucuk { font-size: 13px; }
+.hesap-page .tablo-kaydir:focus-visible { outline-offset: 4px; }
+.hesap-page .hak { padding-block: 14px 4px; }
+.hesap-page .hak-tehlikeli { padding: 15px; border-color: var(--line); }
+.hesap-page .hak p { max-width: 60ch; }
+
+@media (max-width: 700px) {
+  .hesap-page #hesapIcerik { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .hesap-baslik > .btn, .hesap-page .hak > .btn { width: 100%; }
 }

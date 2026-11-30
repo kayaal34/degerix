@@ -7,21 +7,6 @@
        koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
     try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <script>
-    /* Açılış perdesi kararı, ilk boyamadan ÖNCE. Perdeyi JavaScript ile
-       sonradan eklemek sayfanın bir an görünüp sonra örtülmesine yol
-       açıyordu; karar burada veriliyor, işaret HTML'de hazır duruyor ve
-       CSS yalnızca bu sınıf varken gösteriyor. */
-    (function () {
-      try {
-        if (location.hash) return;
-        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (sessionStorage.getItem("degerix.acilis-goruldu")) return;
-        sessionStorage.setItem("degerix.acilis-goruldu", "1");
-        document.documentElement.classList.add("acilis-acik");
-      } catch (e) {}
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Hesabım</title>
   <meta name="description" content="Abonelik durumunuz, sorgu geçmişiniz ve kişisel verileriniz üzerindeki haklarınız: verinizi indirin, geçmişinizi temizleyin, hesabınızı silin.">
@@ -32,41 +17,43 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="degerix-ui.css">
   <link rel="stylesheet" href="hesabim.css">
 </head>
-<body class="sayfa-govde">
-  <div class="acilis" aria-hidden="true">
-    <div class="acilis-ic">
-      <svg class="acilis-mark" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true" focusable="false">
-        <rect class="acilis-kutu" width="32" height="32" rx="8"/>
-        <path class="acilis-p1" d="M8 8h4.2v16H8z"/>
-        <path class="acilis-p2" d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z"/>
-        <path class="acilis-p3" d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z"/>
-      </svg>
-      <span class="acilis-ad">Değerix</span>
-    </div>
-  </div>
+<body class="sayfa-govde hesap-page">
   <a class="atla" href="#icerik">İçeriğe atla</a>
-  <header class="site-header">
-    <a class="site-brand" href="./">
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" fill="currentColor"/>
-        <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
-        <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
-        <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
-      </svg>
-      Değerix
-    </a>
-    <nav class="site-nav" aria-label="Sayfa bölümleri">
-      <button class="tema-dugmesi" id="temaDugmesi" type="button"
-              aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
-      <a href="abonelik.html">Abonelik</a>
-      <a class="btn btn-primary" href="harita.html">Haritayı aç</a>
-    </nav>
+  <header class="site-header dx-header">
+    <div class="dx-header-inner">
+      <a class="site-brand" href="./">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M8 8h4.2v16H8z" fill="#fff" fill-opacity=".62"/>
+          <path d="M13.2 8H16.8a7.6 7.6 0 0 1 7.6 7.6H13.2Z" fill="#fff"/>
+          <path d="M13.2 16.4H24.4A7.6 7.6 0 0 1 16.8 24H13.2Z" fill="#fff" fill-opacity=".62"/>
+        </svg>
+        Değerix
+      </a>
+      <nav class="dx-nav" aria-label="Ana menü">
+        <a href="harita.html#harita">Harita</a>
+        <a href="harita.html#turkiye">Bölge keşfi</a>
+        <a href="ornek-rapor.html">Örnek rapor</a>
+        <a href="abonelik.html">Planlar</a>
+      </nav>
+      <div class="dx-header-actions">
+        <button class="tema-dugmesi" id="temaDugmesi" type="button" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+        <a class="btn" href="harita.html#harita">Parsel ara</a>
+      </div>
+    </div>
   </header>
 
   <main class="sayfa" id="icerik" tabindex="-1">
-    <h1>Hesabım</h1>
+    <header class="hesap-baslik">
+      <div>
+        <h1>Hesabım</h1>
+        <p>Sorgu haklarınızı, geçmişinizi ve hesap bilgilerinizi yönetin.</p>
+      </div>
+      <a class="btn btn-primary" href="harita.html#ada-parsel">Yeni parsel sorgula</a>
+    </header>
 
     <p class="sayfa-mesaj" id="hesapMesaj" role="status" hidden></p>
 
@@ -88,24 +75,24 @@
     </section>
 
     <div id="hesapIcerik" hidden>
-      <section class="kutu">
-        <h2>Hesap</h2>
+      <section class="kutu hesap-haklar">
+        <h2>Sorgu hakları</h2>
+        <dl class="ikili" id="planListe"></dl>
+        <a class="btn btn-ghost" href="abonelik.html">Planları incele</a>
+      </section>
+
+      <section class="kutu hesap-kimlik">
+        <h2>Hesap bilgileri</h2>
         <dl class="ikili">
           <dt>E-posta</dt><dd id="kimlikEposta">—</dd>
           <dt>Telefon</dt><dd id="kimlikTelefon">—</dd>
         </dl>
       </section>
 
-      <section class="kutu">
-        <h2>Sorgu hakkınız</h2>
-        <dl class="ikili" id="planListe"></dl>
-        <a class="btn btn-ghost" href="abonelik.html">Planlara bak</a>
-      </section>
-
-      <section class="kutu">
-        <h2>Sorgu geçmişi</h2>
+      <section class="kutu hesap-gecmis" aria-labelledby="gecmisBaslik">
+        <h2 id="gecmisBaslik">Sorgu geçmişi</h2>
         <p id="gecmisBos" hidden>Henüz değerleme yapmadınız.</p>
-        <div class="tablo-kaydir" id="gecmisTablo" hidden>
+        <div class="tablo-kaydir" id="gecmisTablo" role="region" aria-labelledby="gecmisBaslik" tabindex="0" hidden>
           <table class="gecmis">
             <thead>
               <tr><th scope="col">Tarih</th><th scope="col">Parsel</th><th scope="col">Alan</th><th scope="col">Değer</th><th scope="col">Hak</th></tr>
@@ -113,14 +100,12 @@
             <tbody id="gecmisGovde"></tbody>
           </table>
         </div>
-        <p class="kucuk">Son 50 sorgu gösterilir.</p>
+        <p class="kucuk">En son 50 sorgu bu listede yer alır.</p>
       </section>
 
-      <section class="kutu kutu-haklar">
+      <section class="kutu kutu-haklar hesap-gizlilik">
         <h2>Kişisel verileriniz</h2>
-        <p>6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi size
-          verilerinize erişme ve onları sildirme hakkı verir. Bu haklar aşağıdaki
-          düğmelerle, başvuru beklemeden, anında işler.
+        <p>Hesap verilerinizi indirebilir, sorgu geçmişinizi temizleyebilir veya hesabınızı silebilirsiniz.
           <a href="kvkk.html">Aydınlatma metni</a> ·
           <a href="gizlilik.html">Gizlilik politikası</a></p>
 
@@ -135,8 +120,7 @@
         <div class="hak">
           <div>
             <b>Sorgu geçmişimi temizle</b>
-            <p>Hangi parseli sorduğunuz silinir. Kullandığınız sorgu sayısı korunur —
-              aksi hâlde kota tek düğmeyle sıfırlanırdı.</p>
+            <p>Parsel bilgileri silinir. Kullanılmış sorgular kotanızda kayıtlı kalır.</p>
           </div>
           <button class="btn btn-ghost" id="btnGecmisTemizle" type="button">Geçmişi temizle</button>
         </div>
@@ -205,7 +189,6 @@
   </div>
 
   <script type="module" src="hesabim.js"></script>
-  <script src="acilis.js"></script>
   <script src="tema.js"></script>
   <script src="cerez.js"></script>
 </body>

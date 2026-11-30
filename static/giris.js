@@ -1,8 +1,8 @@
 /* Ayrı giriş ekranı.
  *
  * Haritadaki pencereyle aynı akışı kullanır ama kendi sayfasında: paylaşılan
- * bir bağlantı doğrudan buraya düşebilsin, tarayıcı parolayı kaydedebilsin ve
- * kullanıcı "ne için kaydoluyorum" sorusunun cevabını yanında görsün.
+ * bir bağlantı doğrudan buraya düşebilsin ve kullanıcı e-posta koduyla
+ * doğrulama adımlarını tek ekranda tamamlayabilsin.
  *
  * hesap.js'in dışa açtığı işlevleri çağırır, kendi ağ kodunu yazmaz:
  * doğrulama akışı tek yerde kalsın, iki kopya birbirinden ayrı düşmesin.
@@ -19,6 +19,7 @@ const kutular = {
 };
 
 function göster(hangi) {
+  $("#gBekleniyor").hidden = true;
   for (const [ad, kutu] of Object.entries(kutular)) {
     if (kutu) kutu.hidden = ad !== hangi;
   }
@@ -69,7 +70,6 @@ async function kur() {
     return;
   }
   göster("giris");
-  $("#gTelefon").focus();
 }
 
 $("#gFormKod").addEventListener("submit", async (olay) => {
