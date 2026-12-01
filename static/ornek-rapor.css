@@ -26,7 +26,8 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.sample-summary p + p { color: var(--inverse-muted); font-size: .92rem; }
+.sample-summary p { color: var(--inverse-muted); }
+.sample-summary p + p { font-size: .92rem; }
 .sample-summary p:first-of-type { margin-top: 16px; font-size: 1.05rem; }
 .sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .sample-card { background: var(--report-panel); }
