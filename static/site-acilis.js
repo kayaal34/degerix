@@ -11,27 +11,47 @@
     return;
   }
   const root = document.documentElement;
+  const listeners = new AbortController();
+  const { signal } = listeners;
   root.dataset.siteOpening = "loading";
   const limit = setTimeout(closeOpening, 1500);
+  let exitTimer;
 
-  function closeOpening() {
+  function closeOpening(immediate = false) {
+    if (immediate || motion.matches) {
+      finishOpening();
+      return;
+    }
     if (root.dataset.siteOpening !== "loading") return;
     clearTimeout(limit);
-    window.removeEventListener("pointerdown", closeOpening, true);
-    window.removeEventListener("keydown", closeOpening, true);
     root.dataset.siteOpening = "closing";
-    setTimeout(() => { delete root.dataset.siteOpening; }, motion.matches ? 0 : 180);
+    exitTimer = setTimeout(finishOpening, 180);
   }
 
-  window.addEventListener("pointerdown", closeOpening, { capture: true, once: true });
-  window.addEventListener("keydown", closeOpening, { capture: true, once: true });
+  function finishOpening() {
+    clearTimeout(limit);
+    clearTimeout(exitTimer);
+    listeners.abort();
+    delete root.dataset.siteOpening;
+  }
+
+  function dismissOpening() {
+    closeOpening(true);
+  }
+
+  for (const event of ["pointerdown", "keydown", "focusin"]) {
+    window.addEventListener(event, dismissOpening, { capture: true, signal });
+  }
   window.addEventListener("pageshow", event => {
-    if (event.persisted) closeOpening();
-  });
+    if (event.persisted) dismissOpening();
+  }, { signal });
+  motion.addEventListener("change", event => {
+    if (event.matches) dismissOpening();
+  }, { signal });
 
   document.addEventListener("DOMContentLoaded", () => {
     const heroImage = document.querySelector(".home-visual-image");
     const assetReady = heroImage?.decode?.().catch(() => {});
-    Promise.resolve(assetReady).then(closeOpening);
-  }, { once: true });
+    Promise.resolve(assetReady).then(() => closeOpening());
+  }, { once: true, signal });
 })();
