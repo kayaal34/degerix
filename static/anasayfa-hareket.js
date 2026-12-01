@@ -1,6 +1,16 @@
 "use strict";
 
 (() => {
+  const rapor = document.querySelector(".report-sample");
+  function paylasilanRaporuAc() {
+    const hedef = document.getElementById(location.hash.slice(1));
+    if (!rapor || !hedef || !(hedef.id === "ornek" || rapor.contains(hedef))) return;
+    rapor.open = true;
+    if (hedef.id !== "ornek") requestAnimationFrame(() => hedef.scrollIntoView());
+  }
+  paylasilanRaporuAc();
+  window.addEventListener("hashchange", paylasilanRaporuAc);
+
   const tercih = matchMedia("(prefers-reduced-motion: reduce)");
   if (tercih.matches || !("IntersectionObserver" in window)) return;
 
