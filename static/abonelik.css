@@ -33,18 +33,18 @@
   gap: 24px;
   padding: clamp(22px, 4vw, 42px);
   border-radius: var(--radius-lg);
-  background: #135640;
-  color: #fff;
+  background: var(--inverse-panel);
+  color: var(--inverse-ink);
 }
 .plan-free-metin h2, .plan-section h2, .plan-disclosure h2 {
   margin: 0;
   font: 600 clamp(24px, 3.4vw, 36px) / 1.16 var(--font-display);
   letter-spacing: -.02em;
 }
-.plan-free p { max-width: 49ch; margin: 9px 0 0; color: #e0eee7; line-height: 1.6; }
-.plan-free .btn { flex: none; min-height: 46px; background: #fff; color: #12251f; }
-.plan-free .btn:hover { background: #e0eee7; }
-.plan-free .btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.plan-free p { max-width: 49ch; margin: 9px 0 0; color: var(--inverse-muted); line-height: 1.6; }
+.plan-free .btn { flex: none; min-height: 46px; background: var(--inverse-ink); color: var(--inverse-action-ink); }
+.plan-free .btn:hover { background: var(--inverse-muted); }
+.plan-free .btn:focus-visible { outline: 2px solid var(--inverse-ink); outline-offset: 4px; }
 
 .plan-section { margin-top: clamp(34px, 6vw, 64px); }
 .plan-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

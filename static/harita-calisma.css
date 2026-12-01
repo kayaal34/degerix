@@ -144,13 +144,13 @@
     padding: clamp(16px, 2vw, 22px);
     border-radius: 14px;
     background: var(--brand-deep);
-    color: #fff;
+    color: var(--inverse-ink);
     box-shadow: none;
   }
   .map-page .value::before { display: none; }
   .map-page .value-label { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; }
   .map-page .value-total { font: 750 clamp(29px, 3vw, 39px)/1.12 var(--font); letter-spacing: -.055em; }
-  .map-page .value-bar-mark { background: #a0d4b6; }
+  .map-page .value-bar-mark { background: var(--inverse-action); }
   .map-page .accuracy,
   .map-page .scenarios,
   .map-page .breakdown,
@@ -246,7 +246,7 @@
 @media screen {
   .map-page #mapLocation, .map-page .basemap-toggle {
     background: var(--surface);
-    box-shadow: 0 5px 16px rgb(8 27 18 / 14%);
+    box-shadow: var(--shadow);
   }
   .map-page .mobile-map-toolbar button:hover { background: var(--brand-soft); }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {

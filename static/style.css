@@ -121,6 +121,34 @@
   --paper: #ffffff;
   --parcel: #e8590c;               /* app.js MAP_COLORS.parcel ile aynı tut */
 
+  /* Fotoğraf üstündeki metin ve ters renkli paneller. */
+  --on-photo: #f4faf6;
+  --on-photo-muted: #d2e1d8;
+  --on-photo-accent: #cef1de;
+  --on-photo-error: #ffd5c8;
+  --photo-shadow: #081910;
+  --photo-bg: #122c23;
+  --photo-panel: #20352d;
+  --photo-picker: #1a3026;
+  --photo-selection: #304e3d;
+  --photo-atlas: #1c362d;
+  --photo-control: #193b31;
+  --photo-control-hover: #2d5144;
+  --photo-control-disabled: #a8bdb0;
+  --photo-tooltip: #172d25;
+  --photo-overlay-start: color-mix(in srgb, var(--photo-shadow) 82%, transparent);
+  --photo-overlay-center: color-mix(in srgb, var(--photo-bg) 52%, transparent);
+  --photo-overlay-end: color-mix(in srgb, var(--photo-shadow) 32%, transparent);
+  --photo-overlay-mobile: color-mix(in srgb, var(--photo-shadow) 66%, transparent);
+  --photo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23d9eee1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --inverse-panel: var(--brand-deep);
+  --inverse-ink: var(--on-photo);
+  --inverse-muted: var(--on-photo-muted);
+  --inverse-action: var(--on-photo-accent);
+  --inverse-action-ink: var(--photo-bg);
+  --opening-bg: #101b17;
+  --atlas-estimated-outline: var(--on-photo);
+
   /* --- Boşluk ölçeği --- */
   /* Dörtlü taban. Gözle seçilmiş px değerleri yerine ölçek: aynı sayfada
      13px ile 14px boşluğun yan yana durması, tek tek bakınca fark
@@ -267,19 +295,8 @@
     --map-label: #dfe8e3;
     --map-halo: #0e1512;
     --paper: #141b18;
-  --cam: rgb(20 27 24 / 82%);
-  --cam-hafif: rgb(14 21 18 / 78%);
-  --perde: rgb(4 8 6 / 68%);
-  --isaretci-halka: rgb(0 0 0 / 55%);
-  /* Koyu zeminde açık temanın soluk yeşilleri parlayan bir leke oluyor:
-     ölçek aşağı çekiliyor ve çizgiler beyaz değil koyu. */
-  --il-0: #1d2320;
-  --il-1: #203029;
-  --il-2: #2b4a3a;
-  --il-3: #3c6d52;
-  --il-4: #52936e;
-  --il-5: #7bc096;
-  --il-cizgi: #0e1512;
+    --photo-panel: #1b3026;
+    --photo-picker: #172a22;
     --cam: rgb(20 27 24 / 82%);
     --cam-hafif: rgb(14 21 18 / 78%);
     --perde: rgb(4 8 6 / 68%);
@@ -348,6 +365,8 @@
   --map-label: #dfe8e3;
   --map-halo: #0e1512;
   --paper: #141b18;
+  --photo-panel: #1b3026;
+  --photo-picker: #172a22;
   --cam: rgb(20 27 24 / 82%);
   --cam-hafif: rgb(14 21 18 / 78%);
   --perde: rgb(4 8 6 / 68%);
@@ -1628,9 +1647,8 @@ h1, h2, .sayfa h1, .kutu h2 {
 .tema-dugmesi:active { transform: scale(.92); }
 .tema-dugmesi svg { display: block; }
 
-.giris-ust { display: flex; justify-content: flex-end; padding: var(--sp-4) var(--sp-4) 0; }
 
-@media print { .tema-dugmesi, .giris-ust { display: none !important; } }
+@media print { .tema-dugmesi { display: none !important; } }
 
 /* Tema değişince renkler zıplamasın, aksın. Yalnızca renk özellikleri:
    her şeye geçiş vermek sayfayı ağırlaştırır ve yerleşimi oynatır. */
@@ -1734,12 +1752,12 @@ h1, h2, .sayfa h1, .kutu h2 {
 /* --- Kartlar --- */
 /* Tıklanabilir kart kalkar, bilgi kartı kalkmaz. Kalkan ama tıklanmayan
    kart kullanıcıya yalan söylüyor. */
-.archive-item, .saved-list > *, .kaynak-seridi li {
+.archive-item, .saved-list > * {
   transition: transform var(--dur-2) var(--ease-out),
               border-color var(--dur-2) var(--ease-out),
               box-shadow var(--dur-2) var(--ease-out);
 }
-.archive-item:hover, .kaynak-seridi li:hover {
+.archive-item:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
@@ -1779,7 +1797,6 @@ h1, h2, .sayfa h1, .kutu h2 {
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
   .archive-item:hover,
-  .kaynak-seridi li:hover,
   .tema-dugmesi:active { transform: none; }
   .is-invalid, .tab.is-active,
   .value.is-loading .value-total,
@@ -1920,7 +1937,7 @@ body {
 }
 
 /* ======================================================================
-   DÜĞMELER: gradyan ve parlama
+   DÜĞMELER
    ====================================================================== */
 
 .btn-primary {
@@ -1929,23 +1946,7 @@ body {
   background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 55%, var(--brand-hover) 100%);
   border: 0;
 }
-/* Üstünden geçen ışık. Yalnızca imleç üstündeyken ve bir kez: sürekli
-   parlayan düğme reklam panosu gibi duruyor. */
-.btn-primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-130%) skewX(-18deg);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 26%), transparent);
-  pointer-events: none;
-}
-.btn-primary:hover::after { animation: parlama 760ms var(--ease-out); }
-@keyframes parlama { to { transform: translateX(130%) skewX(-18deg); } }
 .btn-primary:hover { background: linear-gradient(180deg, var(--brand) 0%, var(--brand-hover) 60%, var(--brand-deep) 100%); }
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary:hover::after { animation: none; }
-}
 
 /* Ekran okuyucu ve yazdırma doğrudan son tutarı alır. */
 .value-total { position: relative; font-variant-numeric: tabular-nums; }

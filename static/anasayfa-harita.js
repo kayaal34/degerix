@@ -11,7 +11,7 @@
   const legend = document.querySelector("#heroMapLegend");
   const amounts = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
   const thresholds = [25000, 35000, 50000, 75000, Infinity];
-  const colors = ["#395a4e", "#537565", "#7b9580", "#a7ad89", "#e9d5a8"];
+  const colors = thresholds.map((_, i) => `var(--il-${i + 1})`);
   const provinceUrl = (province) => "harita.html?" + new URLSearchParams({ il: province }) + "#turkiye";
   let map;
 
@@ -99,11 +99,11 @@
       style(feature) {
         const name = feature.properties.text;
         const price = prices.iller[name];
-        const fill = price ? colors[thresholds.findIndex(max => price <= max)] : "#294d40";
+        const fill = price ? colors[thresholds.findIndex(max => price <= max)] : "var(--il-0)";
         return {
           fillColor: fill,
           fillOpacity: 1,
-          color: estimated.has(name) ? "#f2faef" : "#19392e",
+          color: estimated.has(name) ? "var(--atlas-estimated-outline)" : "var(--il-cizgi)",
           dashArray: estimated.has(name) ? "3 3" : null,
           weight: 1,
         };
@@ -118,7 +118,7 @@
         if (estimated.has(name)) label.append(document.createElement("br"), "Komşu illerden tahmin");
         shape.bindTooltip(label, { sticky: true, className: "il-ipucu" });
         shape.on({
-          mouseover: () => shape.setStyle({ weight: 2.5, color: "#f2faef" }),
+          mouseover: () => shape.setStyle({ weight: 2.5, color: "var(--accent-bright)" }),
           mouseout: () => layer.resetStyle(shape),
           click: () => { location.href = provinceUrl(name); },
         });

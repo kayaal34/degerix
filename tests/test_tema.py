@@ -16,6 +16,20 @@ import pytest
 STYLE = Path(__file__).resolve().parent.parent / "static" / "style.css"
 
 
+def test_bilesen_dosyalari_sabit_renk_tanimlamaz():
+    sabit_renk = re.compile(r"(?<![\w-])#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(", re.I)
+    ihlaller = {}
+    for yol in sorted(STYLE.parent.glob("*.css")):
+        if yol == STYLE:
+            continue
+        css = re.sub(r"/\*.*?\*/", "", yol.read_text(encoding="utf-8"), flags=re.S)
+        degerler = re.findall(r"(?:^|[;{])\s*[\w-]+\s*:\s*([^;{}]+)", css, flags=re.M)
+        renkler = {renk.group() for deger in degerler for renk in sabit_renk.finditer(deger)}
+        if renkler:
+            ihlaller[yol.name] = sorted(renkler)
+    assert not ihlaller, f"Renkleri style.css içinde anlam belirteci olarak tanımlayın: {ihlaller}"
+
+
 def _bildirimler(govde: str) -> dict[str, str]:
     """CSS gövdesinden --degisken: deger çiftleri."""
     govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)

@@ -1,23 +1,14 @@
 /* Help, policy and recovery pages share readable type and document navigation. */
 .sayfa-govde {
-  --doc-bg: #f5f7f3;
-  --doc-panel: #fff;
-  --doc-ink: #12251f;
-  --doc-muted: #455a50;
-  --doc-accent: #135640;
-  --doc-line: #dce5de;
-  --doc-soft: #eaf1ec;
+  --doc-bg: var(--bg);
+  --doc-panel: var(--surface);
+  --doc-ink: var(--ink);
+  --doc-muted: var(--muted);
+  --doc-accent: var(--brand);
+  --doc-line: var(--line);
+  --doc-soft: var(--brand-soft);
   background: var(--doc-bg);
   color: var(--doc-ink);
-}
-[data-theme="dark"] .sayfa-govde {
-  --doc-bg: #0e1914;
-  --doc-panel: #15241d;
-  --doc-ink: #eef3ef;
-  --doc-muted: #bdccc2;
-  --doc-accent: #a8ddc5;
-  --doc-line: #354940;
-  --doc-soft: #1e3329;
 }
 .sayfa {
   width: min(1120px, calc(100% - 48px));

@@ -1,4 +1,4 @@
-/* Hesabım ve 404 sayfaları. style.css'in değişkenlerini kullanır, kendi rengini uydurmaz. */
+/* Hesabım sayfası ortak tasarım belirteçlerini kullanır. */
 
 /* Arka planı burada TANIMLAMIYORUZ: `background` kısayolu style.css'teki
    atmosfer gradyanlarını siliyor ve sayfa düz bir renge dönüyor. */
@@ -12,21 +12,6 @@
   gap: var(--sp-5);
 }
 .sayfa h1 { margin: 0; font-size: var(--fs-h1); }
-
-/* ---------- Açılış koreografisi: 90 ms arayla ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .sayfa > *, #hesapIcerik > * { animation: sayfa-sirayla-gel 420ms var(--ease-out) backwards; }
-  .sayfa > :nth-child(1) { animation-delay: 60ms; }
-  .sayfa > :nth-child(2) { animation-delay: 150ms; }
-  .sayfa > :nth-child(3) { animation-delay: 240ms; }
-  .sayfa > :nth-child(4) { animation-delay: 330ms; }
-  #hesapIcerik > :nth-child(1) { animation-delay: 150ms; }
-  #hesapIcerik > :nth-child(2) { animation-delay: 240ms; }
-  #hesapIcerik > :nth-child(3) { animation-delay: 330ms; }
-  #hesapIcerik > :nth-child(4) { animation-delay: 420ms; }
-  #hesapIcerik { animation: none; }
-}
-@keyframes sayfa-sirayla-gel { from { opacity: 0; transform: translateY(var(--sp-4)); } }
 
 .sayfa-mesaj {
   margin: 0;
@@ -170,62 +155,6 @@
   .sayfa-govde .tema-dugmesi { width: var(--tap); height: var(--tap); }
 }
 
-/* ---------- 404 ---------- */
-.yok-sayfa { gap: var(--sp-6); }
-.yok-ust { display: grid; gap: var(--sp-3); justify-items: start; }
-.yok-sayi {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(96px, 22vw, 200px);
-  font-weight: 700;
-  line-height: .9;
-  letter-spacing: -0.04em;
-  background: linear-gradient(100deg, var(--brand) 10%, var(--accent) 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  user-select: none;
-}
-@supports not (background-clip: text) { .yok-sayi { color: var(--brand); } }
-.yok-giris { margin: 0; color: var(--muted); font-size: var(--fs-base); line-height: 1.55; max-width: 52ch; }
-
-.dort-yol {
-  margin: 0; padding: 0; list-style: none;
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4);
-}
-.dort-yol li {
-  position: relative;
-  overflow: hidden;
-  display: grid; gap: var(--sp-1); align-content: start;
-  padding: var(--sp-4);
-  min-height: var(--tap);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  font-size: var(--fs-md); color: var(--muted); line-height: 1.5;
-  transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-}
-.dort-yol li::before {
-  content: "";
-  position: absolute; inset: 0 0 auto; height: calc(var(--sp-1) / 2);
-  background: linear-gradient(90deg, transparent, var(--accent) 24%, var(--accent) 76%, transparent);
-  opacity: .55;
-}
-.dort-yol li:hover { transform: translateY(calc(var(--sp-1) * -1)); border-color: var(--line-strong); box-shadow: var(--shadow); }
-.dort-yol a { font-weight: 600; font-size: var(--fs-lg); color: var(--ink); }
-/* Kartın tamamı tıklanır */
-.dort-yol a::after { content: ""; position: absolute; inset: 0; }
-.dort-yol a:focus-visible { outline: none; }
-.dort-yol li:has(a:focus-visible) { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft), 0 0 0 1px var(--brand); }
-
-@media (max-width: 640px) {
-  .dort-yol { grid-template-columns: 1fr; }
-  .dort-yol li { min-height: calc(var(--sp-12) + var(--sp-4)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dort-yol li:hover { transform: none; }
-}
 .hesap-page .sayfa {
   max-width: 1120px;
   padding: clamp(32px, 6vw, 72px) clamp(20px, 4vw, 42px) clamp(40px, 7vw, 80px);
@@ -234,7 +163,6 @@
 .hesap-baslik { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .hesap-baslik h1 { font: 550 clamp(38px, 5vw, 62px) / 1.05 var(--font-display); letter-spacing: -.035em; }
 .hesap-baslik p { margin: 9px 0 0; color: var(--muted); }
-.hesap-page .sayfa > *, .hesap-page #hesapIcerik > * { animation: none; }
 .hesap-page #hesapIcerik { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
 .hesap-page .kutu { min-width: 0; overflow: visible; align-content: start; padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-md); box-shadow: none; }
 .hesap-page .kutu::before { content: none; }
