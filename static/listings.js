@@ -11,13 +11,13 @@
   let nextPage = null;
   let enabled = null;
   const seen = new Set();
-  const markers = L.layerGroup();
+  const markers = map ? L.layerGroup() : null;
 
   function reset() {
     revision++;
     nextPage = null;
     seen.clear();
-    markers.clearLayers();
+    markers?.clearLayers();
     rows.replaceChildren();
     more.hidden = true;
     more.disabled = false;
@@ -83,7 +83,7 @@
       for (const item of data.items) {
         if (seen.has(item.id)) continue;
         rows.append(card(item));
-        if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+        if (markers && Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
           const title = item.last_price ? "İlan · " + money.format(item.last_price) : "Arsa ilanı";
           L.circleMarker([item.lat, item.lng], {radius: 7, color: MAP_COLORS.feed, fillOpacity: 0.8,
             bubblingMouseEvents: false}).bindTooltip(el("span", "", title)).addTo(markers);
@@ -106,8 +106,8 @@
   }
 
   panel.addEventListener("toggle", async () => {
-    if (!panel.open) { markers.remove(); return; }
-    markers.addTo(map);
+    if (!panel.open) { markers?.remove(); return; }
+    markers?.addTo(map);
     if (enabled !== null) return;
     try {
       enabled = (await api("/api/health")).listing_feed;

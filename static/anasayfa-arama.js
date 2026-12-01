@@ -10,11 +10,9 @@
   const input = document.querySelector("#homePlaceInput");
   const status = document.querySelector("#homePlaceStatus");
   const results = document.querySelector("#homePlaceResults");
-  let timer;
   let request;
 
   function clearSearch() {
-    clearTimeout(timer);
     request?.abort();
     results.hidden = true;
     results.replaceChildren();
@@ -68,11 +66,7 @@
     }
   }
 
-  input.addEventListener("input", () => {
-    clearSearch();
-    const query = input.value.trim();
-    if (query.length >= 3) timer = setTimeout(() => searchPlaces(query), 380);
-  });
+  input.addEventListener("input", clearSearch);
   form.addEventListener("submit", event => {
     event.preventDefault();
     const query = input.value.trim();

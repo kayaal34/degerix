@@ -608,6 +608,13 @@ a:hover { color: var(--brand-hover); }
 /* ---------- Arama ---------- */
 
 .search { position: relative; }
+.workspace-search-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-2);
+}
+.workspace-search-row input { min-width: 0; }
 .search-icon {
   position: absolute;
   top: 50%;

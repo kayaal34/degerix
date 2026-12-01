@@ -41,13 +41,13 @@
   }
 
   .workspace-nav { display: flex; align-items: center; gap: 16px; margin-left: auto; }
-  .workspace-nav a, #emptyState a {
+  .workspace-nav a, .mobile-workspace-nav a, #emptyState a {
     color: var(--brand);
     font-size: 13px;
     font-weight: 650;
     text-decoration: none;
   }
-  .workspace-nav a:hover, #emptyState a:hover { text-decoration: underline; }
+  .workspace-nav a:hover, .mobile-workspace-nav a:hover, #emptyState a:hover { text-decoration: underline; }
   .map-page .workspace-header .tema-dugmesi { flex: none; margin-left: 0; }
   .map-page .workspace-header .hesap-bar { flex: none; margin-left: 0; }
 
@@ -58,6 +58,11 @@
     gap: 14px;
     background: var(--workspace-pane);
     border-color: var(--workspace-border);
+  }
+  .map-page.map-unavailable .app { grid-template-columns: minmax(0, 1fr); }
+  .map-page.map-unavailable .panel {
+    width: min(100%, 760px);
+    margin-inline: auto;
   }
 
   .map-page .tabs {
@@ -200,10 +205,25 @@
   .map-page #mapUnavailable h2 { margin-block: 0 .4em; }
 }
 
+.mobile-workspace-nav { display: none; }
+
 @media screen and (max-width: 860px) {
-  .map-page .workspace-header { order: -2; }
+  .map-page .workspace-header { order: -2; flex-wrap: wrap; row-gap: 4px; }
   .map-page .workspace-header .tema-dugmesi { margin-left: auto; }
   .workspace-nav { display: none; }
+  .mobile-workspace-nav {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    border-top: 1px solid var(--workspace-border);
+  }
+  .mobile-workspace-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
   .map-page .map-wrap { border-bottom: 1px solid var(--workspace-border); }
   .map-page .panel { padding: 14px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left)); }
   .map-page .field input, .map-page .field select, #tab-map .search input { font-size: 16px; }
@@ -229,7 +249,6 @@
   .map-page .sparkline-line { stroke-dasharray: 1; animation: endeks-cizgisi .55s var(--ease-out) both; }
 }
 @media screen and (max-width: 420px) {
-  .map-page .workspace-header:has(#btnHesabim:not([hidden])) { flex-wrap: wrap; }
   .map-page .workspace-header .hesap-bar:has(#btnHesabim:not([hidden])) { flex: 1 0 100%; }
 }
 

@@ -3,7 +3,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 
-const TURKEY = L.latLngBounds([35.8, 25.6], [42.2, 44.9]);
+const TURKEY = window.L?.latLngBounds([35.8, 25.6], [42.2, 44.9]);
 const MAX_AREA = 10_000_000;
 const MOBILE = window.matchMedia("(max-width: 860px)");
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -224,18 +224,21 @@ function setMapStatus(text, tone = "loading") {
 
 /* ---------- Harita ---------- */
 
-const map = L.map("map", {
+const map = TURKEY ? L.map("map", {
   zoomControl: false,
   minZoom: 5,
   maxBounds: TURKEY.pad(0.2),
   fadeAnimation: !REDUCED_MOTION.matches,
   zoomAnimation: !REDUCED_MOTION.matches,
-});
-map.fitBounds(TURKEY);
-L.control.zoom({ position: "bottomright" }).addTo(map);
+}) : null;
+
+if (map) {
+  map.fitBounds(TURKEY);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+}
 
 // Mobilde harita yüksekliği CSS ile değişir (yapışkan harita); Leaflet'in karoları eksik kalmasın
-if (typeof ResizeObserver !== "undefined") {
+if (map && typeof ResizeObserver !== "undefined") {
   new ResizeObserver(() => map.invalidateSize()).observe($("#map"));
 }
 
@@ -252,7 +255,7 @@ if (typeof ResizeObserver !== "undefined") {
 // bir sayfanın ortasındaki bembeyaz haritadan iyi. Filtre style.css'te,
 // yalnızca sokak katmanına uygulanıyor: uydu görüntüsü gerçek bir
 // fotoğraf, ters çevrilince anlamını kaybeder.
-const basemaps = {
+const basemaps = map ? {
   streets: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
@@ -261,7 +264,7 @@ const basemaps = {
     maxZoom: 19,
     attribution: "Görüntü &copy; Esri, Maxar, Earthstar Geographics",
   }),
-};
+} : {};
 
 const basemapNotice = $("#basemapNotice");
 for (const layer of Object.values(basemaps)) {
@@ -284,7 +287,7 @@ function setBasemap(name) {
   });
 }
 
-const BasemapToggle = L.Control.extend({
+const BasemapToggle = map ? L.Control.extend({
   onAdd() {
     const container = L.DomUtil.create("div", "basemap-toggle");
     container.setAttribute("role", "group");
@@ -308,8 +311,7 @@ const BasemapToggle = L.Control.extend({
     L.DomEvent.disableClickPropagation(container); // düğmeye basmak parsel sorgulamasın
     return container;
   },
-});
-new BasemapToggle({ position: "topright" }).addTo(map);
+}) : null;
 
 let storedBasemap = null;
 try {
@@ -317,10 +319,12 @@ try {
 } catch {
   // depolamaya erişilemiyor
 }
-state.basemapChosen = storedBasemap in basemaps;
-setBasemap(state.basemapChosen ? storedBasemap : "streets");
-
-map.on("click", (event) => lookupPoint(event.latlng.lat, event.latlng.lng));
+if (map) {
+  new BasemapToggle({ position: "topright" }).addTo(map);
+  state.basemapChosen = Object.hasOwn(basemaps, storedBasemap);
+  setBasemap(state.basemapChosen ? storedBasemap : "streets");
+  map.on("click", (event) => lookupPoint(event.latlng.lat, event.latlng.lng));
+}
 
 function clearLayer(key) {
   if (state[key]) {
@@ -330,6 +334,7 @@ function clearLayer(key) {
 }
 
 function drawSelection(parcel, point, fit) {
+  if (!map) return;
   clearLayer("selection");
   if (parcel.geometry) {
     // Arsaya bakan çoğu kişi uyduyu görmek ister; kullanıcı tercih yaptıysa ona dokunulmaz
@@ -340,11 +345,13 @@ function drawSelection(parcel, point, fit) {
       L.geoJSON(parcel.geometry, { style: PARCEL_STYLE, interactive: false }),
     ]).addTo(map);
     const bounds = state.selection.getBounds();
-    if (fit || !map.getBounds().contains(bounds)) map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18 });
+    if (fit || !map.getBounds().contains(bounds)) {
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18, animate: !REDUCED_MOTION.matches });
+    }
   } else {
     const latlng = point ?? [parcel.lat, parcel.lng];
     state.selection = L.circleMarker(latlng, POINT_STYLE).addTo(map);
-    if (fit) map.setView(latlng, Math.max(map.getZoom(), 16));
+    if (fit) map.setView(latlng, Math.max(map.getZoom(), 16), { animate: !REDUCED_MOTION.matches });
   }
 }
 
@@ -354,25 +361,33 @@ async function lookup(url, { point = null, fit = false } = {}) {
   const seq = ++state.lookupSeq;
   hideAlert();
   clearLayer("pending");
-  if (point) state.pending = L.circleMarker(point, POINT_STYLE).addTo(map);
-  setMapStatus("Parsel sorgulanıyor…");
+  if (map && point) state.pending = L.circleMarker(point, POINT_STYLE).addTo(map);
+  const numberStatus = $("#numberStatus");
+  if (map) setMapStatus("Parsel sorgulanıyor…");
+  else {
+    numberStatus.textContent = "Parsel sorgulanıyor…";
+    numberStatus.hidden = false;
+  }
 
   try {
     const parcel = await api(url);
     if (seq !== state.lookupSeq) return;
-    setMapStatus(null);
+    if (map) setMapStatus(null);
     showParcel(parcel, point, fit);
   } catch (error) {
     if (seq !== state.lookupSeq) return;
     state.presetAnswers = null; // paylaşılan yanıtlar yanlış parsele uygulanmasın
     // Haritaya tıklayan kullanıcı panele değil haritaya bakıyor
-    if (point) setMapStatus(error.message, "error");
+    if (map && point) setMapStatus(error.message, "error");
     else {
-      setMapStatus(null);
+      if (map) setMapStatus(null);
       showAlert(error.message);
     }
   } finally {
-    if (seq === state.lookupSeq) clearLayer("pending");
+    if (seq === state.lookupSeq) {
+      clearLayer("pending");
+      numberStatus.hidden = true;
+    }
   }
 }
 
@@ -399,7 +414,11 @@ function showParcel(parcel, point, fit) {
   const badge = $("#parcelSource");
   badge.textContent = parcel.source === "tkgm" ? "TKGM kaydı" : "Yaklaşık konum";
   badge.dataset.source = parcel.source;
-  $("#parcelNote").hidden = parcel.source === "tkgm";
+  const note = $("#parcelNote");
+  note.hidden = parcel.source === "tkgm";
+  note.textContent = note.hidden ? "" : parcel.parcel_lookup === "unavailable"
+    ? "TKGM kaydı şu anda alınamadı. Gösterilen adres OpenStreetMap’ten gelir. Değerleme için alanı kendiniz girin."
+    : "Bu noktada TKGM parsel kaydı bulunamadı. Gösterilen adres OpenStreetMap’ten gelir. Değerleme için alanı kendiniz girin.";
 
   const meta = [
     ["Tapu alanı", parcel.area_m2 ? `${upToTwoDecimals.format(parcel.area_m2)} m²` : "—"],
@@ -1031,7 +1050,7 @@ function renderComparisons() {
       show.type = "button";
       show.addEventListener("click", () => {
         state.presetAnswers = new URLSearchParams(item.query ?? "");
-        map.setView(item.point, 17);
+        map?.setView(item.point, 17, { animate: !REDUCED_MOTION.matches });
         lookupPoint(...item.point);
       });
       const remove = el("button", "link-button", "Çıkar");
@@ -1305,6 +1324,7 @@ $("#btnShare").addEventListener("click", async () => {
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => selectTab(tab.dataset.tab)));
 
 function selectTab(name) {
+  if (!map) name = "number";
   document.querySelectorAll(".tab").forEach((tab) => {
     const active = tab.dataset.tab === name;
     tab.classList.toggle("is-active", active);
@@ -1397,9 +1417,18 @@ let provincesRequested = false;
 async function loadProvinces() {
   if (provincesRequested) return;
   provincesRequested = true;
+  $("#retryProvinces").hidden = true;
   await loadInto($("#selProvince"), "/api/provinces", "İl seçin", () => true);
-  if ($("#selProvince").disabled) provincesRequested = false; // sekmeye dönünce tekrar dene
+  if ($("#selProvince").disabled) {
+    provincesRequested = false;
+    $("#retryProvinces").hidden = false;
+  }
 }
+
+$("#retryProvinces").addEventListener("click", () => {
+  hideAlert();
+  loadProvinces();
+});
 
 $("#selProvince").addEventListener("change", () => {
   const id = $("#selProvince").value;
@@ -1428,19 +1457,20 @@ $("#numberForm").addEventListener("submit", (event) => {
 
 /* ---------- Yer arama ---------- */
 
-let searchTimer;
 const searchInput = $("#searchInput");
+const searchStatus = $("#workspaceSearchStatus");
 
 function searchButtons() {
   const results = $("#searchResults");
   return results.hidden ? [] : [...results.querySelectorAll("button")];
 }
 
-searchInput.addEventListener("input", () => {
-  hideResults();
+searchInput.addEventListener("input", hideResults);
+$("#workspaceSearch").addEventListener("submit", (event) => {
+  event.preventDefault();
   const query = searchInput.value.trim();
-  if (query.length < 3) return;
-  searchTimer = setTimeout(() => runSearch(query), 450);
+  if (query.length >= 3) runSearch(query);
+  else renderResults([], "En az üç karakter girin.");
 });
 
 searchInput.addEventListener("keydown", (event) => {
@@ -1451,15 +1481,6 @@ searchInput.addEventListener("keydown", (event) => {
     if (button) {
       event.preventDefault();
       button.focus();
-    }
-  }
-  if (event.key === "Enter") {
-    event.preventDefault();
-    const first = searchButtons()[0];
-    if (first && !$("#searchResults").hidden) first.click();
-    else if (searchInput.value.trim().length >= 3) {
-      clearTimeout(searchTimer);
-      runSearch(searchInput.value.trim());
     }
   }
 });
@@ -1484,7 +1505,9 @@ document.addEventListener("click", (event) => {
 });
 
 async function runSearch(query) {
+  hideResults();
   const seq = ++state.searchSeq;
+  searchStatus.textContent = "Yerler aranıyor…";
   try {
     const places = await api(`/api/search?q=${encodeURIComponent(query)}`);
     if (seq === state.searchSeq) renderResults(places);
@@ -1495,6 +1518,7 @@ async function runSearch(query) {
 
 function renderResults(places, message) {
   const list = $("#searchResults");
+  searchStatus.textContent = places.length ? places.length + " yer bulundu." : message || "Sonuç bulunamadı.";
   if (places.length === 0) {
     list.replaceChildren(el("li", "search-empty", message || "Sonuç bulunamadı"));
   } else {
@@ -1513,9 +1537,9 @@ function renderResults(places, message) {
 }
 
 function hideResults() {
-  clearTimeout(searchTimer);
   state.searchSeq++;
   $("#searchResults").hidden = true;
+  searchStatus.textContent = "";
 }
 
 function goTo(place, returnFocus = false) {
@@ -1556,6 +1580,7 @@ $("#btnLocate").addEventListener("click", () => {
 const mobileMapButton = $("#mobileMapMode");
 
 function setMobileMap(expanded) {
+  if (!map) return;
   document.documentElement.classList.toggle("mobile-map-collapsed", !expanded);
   $("#mapWorkspace").inert = !expanded;
   mobileMapButton.setAttribute("aria-expanded", String(expanded));
@@ -1576,6 +1601,8 @@ $("#btnBackToMap").addEventListener("click", () => {
 /* ---------- Başlangıç ---------- */
 
 async function init() {
+  if (!map || tabFromHash() === "number") selectTab("number");
+
   try {
     const usages = await api("/api/usages");
     $("#selUsage").replaceChildren(new Option("Kullanım türü seçin", ""), ...usages.map((usage) => new Option(usage.label, usage.key)));
@@ -1583,8 +1610,6 @@ async function init() {
   } catch (error) {
     showAlert(error.message);
   }
-
-  if (tabFromHash() === "number") selectTab("number"); // tanıtım sayfasındaki "Ada / parsel ile ara"
 
   const params = new URLSearchParams(location.search);
   const parcelKey = ["mahalle", "ada", "parsel"].map(name => params.get(name) || "");
@@ -1596,7 +1621,7 @@ async function init() {
 
   const lat = Number.parseFloat(params.get("lat"));
   const lng = Number.parseFloat(params.get("lng"));
-  if (Number.isFinite(lat) && Number.isFinite(lng) && TURKEY.contains([lat, lng])) {
+  if (map && Number.isFinite(lat) && Number.isFinite(lng) && TURKEY.contains([lat, lng])) {
     map.setView([lat, lng], 17);
     if (params.get("konum") === "1") {
       selectTab("map");

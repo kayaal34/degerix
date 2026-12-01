@@ -3,9 +3,10 @@
 (() => {
   function unavailable() {
     document.querySelector("#mapUnavailable").hidden = false;
-    for (const selector of [".tabs", "#tab-map", "#tab-number", "#tab-explore", "#emptyState", ".map-wrap", ".mobile-map-toolbar"]) {
+    for (const selector of [".tabs", "#tab-map", "#tab-explore", ".map-wrap", ".mobile-map-toolbar", "#btnBackToMap"]) {
       document.querySelector(selector).hidden = true;
     }
+    document.documentElement.classList.add("map-unavailable");
   }
 
   function load(source) {
@@ -23,10 +24,16 @@
   async function start() {
     if (!window.L) {
       unavailable();
+      await load("app.js");
+      await load("listings.js");
       return;
     }
     await Promise.all(["app.js", "explore.js", "listings.js"].map(load));
   }
 
-  start().catch(unavailable);
+  start().catch(() => {
+    unavailable();
+    document.querySelector("#mapUnavailableMessage").textContent =
+      "Çalışma alanı yüklenemedi. Sayfayı yenileyin veya TKGM’nin parsel sorgusunu açın.";
+  });
 })();

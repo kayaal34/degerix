@@ -46,6 +46,10 @@
         <a class="btn btn-ghost btn-sm" id="btnHesabim" href="hesabim.html" hidden>Hesabım</a>
         <button class="btn btn-ghost btn-sm" id="btnCikis" type="button" hidden>Çıkış</button>
       </div>
+      <nav class="mobile-workspace-nav" aria-label="Çalışma alanı yardımı">
+        <a href="hakkimizda.html">Hakkımızda</a>
+        <a href="sss.html">Yardım</a>
+      </nav>
     </header>
     <div class="mobile-map-toolbar"><button class="btn btn-ghost" id="mobileMapMode" type="button" aria-controls="mapWorkspace" aria-expanded="true">Haritayı gizle</button></div>
     <aside class="panel" id="icerik" tabindex="-1">
@@ -66,9 +70,8 @@
       </div>
       <section id="mapUnavailable" class="empty" aria-labelledby="mapUnavailableTitle" hidden>
         <h2 id="mapUnavailableTitle">Harita yüklenemedi</h2>
-        <p>Sayfayı yenileyin veya ada ve parsel numaranızı TKGM’nin resmî ekranından sorgulayın.</p>
-        <p><a class="btn btn-primary" href="https://parselsorgu.tkgm.gov.tr/">TKGM Parsel Sorgu</a></p>
-        <p><a href="index.html#ornek">Örnek değerleme raporunu incele</a></p>
+        <p id="mapUnavailableMessage">Ada ve parsel numarasıyla aşağıdan sorgu yapabilir ve değerlemeye devam edebilirsiniz.</p>
+        <p><a href="https://parselsorgu.tkgm.gov.tr/">TKGM’nin resmî sorgu ekranı</a></p>
       </section>
       <noscript>
         <p class="note">Değerix haritası için JavaScript’i etkinleştirin. <a href="https://parselsorgu.tkgm.gov.tr/">TKGM Parsel Sorgu</a></p>
@@ -113,11 +116,15 @@
       <section class="tab-panel" id="tab-map" role="tabpanel" aria-labelledby="tabbtn-map">
         <h2>Konum ara</h2>
         <p class="workspace-intro">İlçe veya mahalleyi bulun, ardından haritada parsele dokunun.</p>
-        <div class="search">
-          <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 14 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="searchInput" type="search" placeholder="Ör. Yalıkavak, Bodrum" autocomplete="off" aria-label="Yer arayın" aria-controls="searchResults">
-          <ul class="search-results" id="searchResults" hidden></ul>
-        </div>
+        <form class="search" id="workspaceSearch" role="search">
+          <div class="workspace-search-row">
+            <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 14 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Ör. Yalıkavak, Bodrum" autocomplete="off" aria-label="Yer arayın" aria-controls="searchResults" required minlength="3" maxlength="120">
+            <button class="btn btn-primary" type="submit">Ara</button>
+          </div>
+          <ul class="search-results" id="searchResults" aria-label="Yer arama sonuçları" hidden></ul>
+          <p id="workspaceSearchStatus" class="gorsel-gizli" role="status"></p>
+        </form>
         <button class="btn btn-ghost btn-locate" id="btnLocate" type="button">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="2" fill="currentColor"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           Bulunduğum yeri seç
@@ -144,6 +151,8 @@
             <input id="inpParsel" inputmode="numeric" autocomplete="off" placeholder="6">
           </label>
           <button class="btn btn-primary span-2" type="submit">Parseli bul</button>
+          <button class="btn btn-ghost span-2" type="button" id="retryProvinces" hidden>İl listesini yeniden yükle</button>
+          <p class="hint span-2" id="numberStatus" role="status" hidden></p>
         </form>
       </section>
 
@@ -165,7 +174,7 @@
             <span class="badge" id="parcelSource"></span>
           </div>
           <dl class="parcel-meta" id="parcelMeta"></dl>
-          <p class="note" id="parcelNote" hidden>Bu noktada tapu kaydı bulunamadı; il ve ilçe OpenStreetMap'ten alındı. Arsanın alanını kendiniz girin.</p>
+          <p class="note" id="parcelNote" hidden></p>
           <button type="button" id="saveParcel" class="btn btn-ghost" hidden>Favorilere ekle</button>
           <div id="parcelArchive" class="archive-list" hidden></div>
           <details id="nearbyFeed" class="nearby-feed disclosure">

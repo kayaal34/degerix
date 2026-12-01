@@ -1,6 +1,5 @@
-// "Bursa" yazılıp hemen ardından "Balıkesir" yazılınca, Bursa'nın yanıtı 450 ms'lik
-// bekleme içinde dönerse sonuç listesi açılmamalı. static/app.js'e dokunmadan, yer
-// arama bölümünü kaynaktan kesip en küçük sahte DOM ile vm içinde çalıştırır.
+// Yer araması yalnızca form gönderildiğinde çalışır. Önceki sorgunun geç
+// yanıtı, kullanıcı yeni bir yer yazdıysa veya listeyi kapattıysa açılmamalı.
 // Çalıştırma: node tests/js/search_race.test.js  (bağımlılık yok)
 "use strict";
 const assert = require("node:assert/strict");
@@ -25,7 +24,6 @@ function makeEnv() {
   });
   nodes["#searchResults"] = { ...node("#searchResults"), querySelectorAll() { return this.children.flatMap(item => item.children); } };
   const selected = [];
-  const timers = [];
   const pending = []; // uçuştaki api() çağrıları
   const ctx = {
     console,
@@ -35,8 +33,6 @@ function makeEnv() {
     goTo: place => selected.push(place),
     api: (url) => new Promise((resolve, reject) => pending.push({ url, resolve, reject })),
     document: { addEventListener() {} },
-    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = null; },
   };
   vm.createContext(ctx);
   vm.runInContext(section, ctx);
@@ -47,7 +43,7 @@ function makeEnv() {
       (listeners["#searchInput:input"] || []).forEach((fn) => fn({}));
     },
     key(k) { (listeners["#searchInput:keydown"] || []).forEach((fn) => fn({ key: k, preventDefault() {} })); },
-    fireTimers() { timers.splice(0).forEach((t) => t.fn && t.fn()); },
+    submit() { (listeners["#workspaceSearch:submit"] || []).forEach((fn) => fn({ preventDefault() {} })); },
     pending,
     selected,
   };
@@ -82,13 +78,14 @@ async function openMap(search) {
 const tick = () => new Promise((r) => setImmediate(r));
 
 (async () => {
-  // 1) Asıl senaryo: Bursa uçuşta, kullanıcı Balıkesir yazdı, Bursa yanıtı bekleme içinde döner.
+  // Bursa uçuşta, kullanıcı henüz göndermediği yeni bir arama yazdı.
   {
     const env = makeEnv();
     env.type("Bursa");
-    env.fireTimers();
+    assert.equal(env.pending.length, 0, "Yalnızca yazmak dış isteği başlatmamalı");
+    env.submit();
     assert.equal(env.pending.length, 1, "Bursa isteği çıkmalı");
-    env.type("Balıkesir"); // henüz yeni istek yok: 450 ms bekleme sürüyor
+    env.type("Balıkesir");
     env.pending[0].resolve([{ name: "Bursa, Türkiye" }]);
     await tick();
     assert.equal(env.results.hidden, true, "Bursa'nın geç yanıtı listeyi açmamalı");
@@ -97,9 +94,9 @@ const tick = () => new Promise((r) => setImmediate(r));
   {
     const env = makeEnv();
     env.type("Bursa");
-    env.fireTimers();
+    env.submit();
     env.type("Balıkesir");
-    env.fireTimers();
+    env.submit();
     assert.equal(env.pending.length, 2);
     env.pending[0].resolve([{ name: "Bursa, Türkiye" }]);
     await tick();
@@ -112,7 +109,7 @@ const tick = () => new Promise((r) => setImmediate(r));
   {
     const env = makeEnv();
     env.type("Bursa");
-    env.fireTimers();
+    env.submit();
     env.key("Escape");
     env.pending[0].resolve([{ name: "Bursa, Türkiye" }]);
     await tick();
@@ -121,15 +118,14 @@ const tick = () => new Promise((r) => setImmediate(r));
   {
     const env = makeEnv();
     env.type("Bursa");
-    env.fireTimers();
+    env.submit();
     env.pending[0].resolve([{ name: "Bursa, Türkiye" }]);
     await tick();
     assert.equal(env.results.hidden, false);
     env.type("Balıkesir");
-    env.key("Enter");
-    env.fireTimers();
+    env.submit();
     assert.equal(env.results.hidden, true);
-    assert.equal(env.pending.length, 2, "Enter aynı sorgunun zamanlayıcısını iptal etmeli");
+    assert.equal(env.pending.length, 2, "Her form gönderimi tek arama başlatmalı");
     assert.match(env.pending[1].url, /Bal%C4%B1kesir/);
     assert.equal(env.selected.length, 0, "Önceki sorgunun sonucu seçilmemeli");
   }
@@ -137,8 +133,7 @@ const tick = () => new Promise((r) => setImmediate(r));
     const env = makeEnv();
     env.type("Bursa");
     env.key("Escape");
-    env.fireTimers();
-    assert.equal(env.pending.length, 0, "Escape bekleyen aramayı iptal etmeli");
+    assert.equal(env.pending.length, 0, "Form gönderilmeden arama yapılmamalı");
   }
   const fromHome = await openMap("?lat=40&lng=29&konum=1&yer=Mudanya%2C+Bursa");
   assert.deepEqual(fromHome.calls, [["map", 40, 29, 17]]);
