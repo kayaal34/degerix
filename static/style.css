@@ -104,10 +104,9 @@
   --map-label: #122f26;
   --map-halo: #ffffff;
   --map-tiles: none;               /* koyu temada karolara filtre uygulanır */
-  /* Camlaşan yüzeyler (üst çubuk, harita atıfı). Koyu temada beyaz bir
+  /* Camlaşan yüzeyler (üst çubuk). Koyu temada beyaz bir
      örtü yerine koyu bir örtü olmalı, yoksa çubuk sayfadan AÇIK kalıyor. */
   --cam: rgb(255 255 255 / 82%);
-  --cam-hafif: rgb(255 255 255 / 78%);
   --perde: rgb(14 22 18 / 52%);
   --isaretci-halka: rgb(10 51 35 / 55%);
   /* Türkiye haritasının il renkleri: beş kademe, JS buradan okuyor */
@@ -298,7 +297,6 @@
     --photo-panel: #1b3026;
     --photo-picker: #172a22;
     --cam: rgb(20 27 24 / 82%);
-    --cam-hafif: rgb(14 21 18 / 78%);
     --perde: rgb(4 8 6 / 68%);
     --isaretci-halka: rgb(0 0 0 / 55%);
     /* Koyu zeminde açık temanın soluk yeşilleri parlayan bir leke oluyor:
@@ -368,7 +366,6 @@
   --photo-panel: #1b3026;
   --photo-picker: #172a22;
   --cam: rgb(20 27 24 / 82%);
-  --cam-hafif: rgb(14 21 18 / 78%);
   --perde: rgb(4 8 6 / 68%);
   --isaretci-halka: rgb(0 0 0 / 55%);
   /* Koyu zeminde açık temanın soluk yeşilleri parlayan bir leke oluyor:
@@ -1066,18 +1063,17 @@ a:hover { color: var(--brand-hover); }
 .leaflet-bar a:hover { background: var(--brand-soft); }
 .leaflet-bar a.leaflet-disabled { background: var(--surface-2); color: var(--line-strong); }
 
-/* Atıf şart, ama sayfanın en sesli öğesi olmasın. */
-.leaflet-control-attribution {
-  padding: 2px 8px;
-  background: var(--cam-hafif);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+/* Karo rengi değiştikçe atıf yazısının okunabilirliği değişmesin. */
+.leaflet-container .leaflet-control-attribution {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm) 0 0 0;
-  color: var(--muted);
-  font-size: 10.5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
 }
-.leaflet-control-attribution a { color: var(--muted); text-decoration: none; }
-.leaflet-control-attribution a:hover { color: var(--ink); text-decoration: underline; }
+.leaflet-container .leaflet-control-attribution a { color: var(--ink); text-decoration: underline; }
+.leaflet-container .leaflet-control-attribution a:hover { color: var(--brand); }
 
 .leaflet-popup-content-wrapper {
   padding: 4px;
