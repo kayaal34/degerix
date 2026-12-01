@@ -65,7 +65,7 @@
     </nav>
     <section class="kutu" id="ozet">
       <h2>Özet</h2>
-      <p>Değerix’te reklam çerezi, izleme çerezi, analiz aracı ya da sosyal medya eklentisi yoktur. Sizi siteler arasında takip eden hiçbir şey kullanmıyoruz. Bu yüzden “kabul et / reddet” düğmesi de yok: onay istenecek bir şey olmadığı için onay istemek, olmayan bir izlemeyi varmış gibi göstermek olurdu.</p>
+      <p>Değerix reklam veya izleme çerezi kullanmaz. Çerez tercihleri ekranı, tema ve harita ayarı gibi işlevsel kayıtları tarayıcınızda tutup tutmamayı seçmenizi sağlar.</p>
       <p>Sitenin çalışması için tarayıcınızın yerel depolamasına (<code>localStorage</code>) birkaç zorunlu ya da işlevsel kayıt yazılır. Bunlar sunucuya otomatik gönderilmez ve tarayıcı ayarlarınızdan silinebilir.</p>
     </section>
     <section class="kutu" id="kayitlar">
@@ -75,15 +75,17 @@
           <thead><tr><th scope="col">Anahtar</th><th scope="col">Ne işe yarar</th><th scope="col">Tür</th></tr></thead>
           <tbody>
             <tr><td><code>degerix.oturum</code></td><td>Giriş yaptıysanız oturum jetonunuz; her sayfada yeniden giriş yapmanızı önler.</td><td>Zorunlu</td></tr>
+            <tr><td><code>degerix.tema</code></td><td>Seçtiğiniz açık veya koyu tema.</td><td>İşlevsel (tercih)</td></tr>
             <tr><td><code>degerix-compare</code></td><td>Haritada karşılaştırma listesine eklediğiniz parseller.</td><td>İşlevsel</td></tr>
             <tr><td><code>degerix-comparables</code></td><td>Emsal olarak girdiğiniz ilan ve satış bilgileri.</td><td>İşlevsel</td></tr>
             <tr><td><code>degerix-basemap</code></td><td>Seçtiğiniz harita altlığı.</td><td>İşlevsel (tercih)</td></tr>
             <tr><td><code>degerix-parsel-gecmisi-v1</code></td><td>Son baktığınız parsellerin tarayıcıdaki listesi.</td><td>İşlevsel</td></tr>
-            <tr><td><code>degerix.cerez-onayi</code></td><td>Bu bildirimi kapattığınızı hatırlar; tekrar göstermez.</td><td>Tercih</td></tr>
+            <tr><td><code>degerix.cerez-onayi</code></td><td>İşlevsel kayıt seçiminizi, tercih sürümünü ve seçim zamanını saklar.</td><td>Zorunlu</td></tr>
+            <tr><td><code>degerix.acilis</code></td><td>Açılış animasyonunun aynı tarayıcı sekmesinde tekrar gösterilmesini önler.</td><td>Oturumluk</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Bu kayıtlar kalıcıdır; siz silene kadar tarayıcıda durur. Hiçbiri reklam veya izleme amacıyla kullanılmaz.</p>
+      <p>Oturumluk açılış kaydı tarayıcı sekmesi kapanana kadar tutulur. Diğer kayıtlar tarayıcınızın yerel depolamasındadır ve tarayıcı ayarlarından silinebilir.</p>
     </section>
     <section class="kutu" id="ucuncu">
       <h2>Üçüncü taraf kaynaklar</h2>
