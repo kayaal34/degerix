@@ -219,7 +219,7 @@ tahminin bir miktar altında kalması beklenir.
 | Yerleşim: yoğun kentsel küme | × 0,85 → ₺69.947 |
 | Yeni konut primi | × 1,20 → ₺83.936 |
 | Geliştirme: 561 m² inşaat hakkı (III-B) | hasılat ₺37,7M − maliyet ₺11,8M − pay ₺5,7M = ₺20,2M |
-| **Sonuç** | **₺20.300.000** (₺43.400/m²) · güven yüksek |
+| **Sonuç** | **₺20.300.000** (₺43.400/m²) |
 
 ### Modelin hassas noktası
 
