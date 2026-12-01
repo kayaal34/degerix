@@ -14,7 +14,9 @@ istek sınırına takılabilir. Bu yüzden idari listeler bir gün, parseller bi
 bellekte tutulur.
 """
 
+import math
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -67,12 +69,14 @@ async def _fetch(path: str) -> Any:
         raise UpstreamError("TKGM parsel servisinden geçersiz yanıt alındı.") from exc
 
 
-async def _cached(path: str, ttl_s: float) -> Any:
+async def _cached(path: str, ttl_s: float, *, validate: Callable[[Any], Any] | None = None) -> Any:
     now = time.monotonic()
     hit = _cache.get(path)
     if hit is not None and hit[0] > now:
         return hit[1]
     data = await _fetch(path)
+    if validate is not None:
+        data = validate(data)
     if len(_cache) >= MAX_CACHE_ENTRIES:
         _cache.clear()
     _cache[path] = (now + ttl_s, data)
@@ -116,26 +120,56 @@ async def list_neighborhoods(district_id: int) -> list[dict[str, Any]]:
     return _places(await _cached(f"/idariYapi/mahalleListe/{district_id}", ADMIN_TTL_S))
 
 
+def _valid_position(position: Any) -> bool:
+    if not isinstance(position, list) or len(position) < 2:
+        return False
+    if not all(type(value) is int or (type(value) is float and math.isfinite(value)) for value in position):
+        return False
+    lng, lat = position[:2]
+    return -180 <= lng <= 180 and -90 <= lat <= 90
+
+
+def _valid_polygon(polygon: Any) -> bool:
+    return isinstance(polygon, list) and bool(polygon) and all(
+        isinstance(ring, list)
+        and len(ring) >= 3
+        and all(_valid_position(position) for position in ring)
+        and len({(position[0], position[1]) for position in ring}) >= 3
+        for ring in polygon
+    )
+
+
 def _parcel_feature(data: Any) -> dict[str, Any]:
-    if isinstance(data, dict) and isinstance(data.get("properties"), dict) and isinstance(data.get("geometry"), dict):
-        return data
-    raise NotFound("TKGM'de bu kayıt bulunamadı.")
+    if not isinstance(data, dict) or not isinstance(data.get("properties"), dict):
+        raise UpstreamError("TKGM parsel servisinden geçersiz kayıt alındı.")
+
+    geometry = data.get("geometry")
+    if isinstance(geometry, dict):
+        coordinates = geometry.get("coordinates")
+        if geometry.get("type") == "Polygon" and _valid_polygon(coordinates):
+            return data
+        if (
+            geometry.get("type") == "MultiPolygon"
+            and isinstance(coordinates, list)
+            and coordinates
+            and all(_valid_polygon(polygon) for polygon in coordinates)
+        ):
+            return data
+    raise UpstreamError("TKGM parsel servisinden geçersiz parsel geometrisi alındı.")
 
 
 async def parcel_at(lat: float, lng: float) -> dict[str, Any]:
     try:
-        data = await _cached(f"/parsel/{lat:.6f}/{lng:.6f}/", PARCEL_TTL_S)
+        return await _cached(f"/parsel/{lat:.6f}/{lng:.6f}/", PARCEL_TTL_S, validate=_parcel_feature)
     except NotFound as exc:
         raise NotFound("Bu noktada kayıtlı parsel yok.") from exc
-    return _parcel_feature(data)
 
 
 async def parcel_by_number(neighborhood_id: int, ada: str, parsel: str) -> dict[str, Any]:
     try:
-        data = await _cached(f"/parsel/{neighborhood_id}/{ada}/{parsel}", PARCEL_TTL_S)
+        return await _cached(f"/parsel/{neighborhood_id}/{ada}/{parsel}", PARCEL_TTL_S, validate=_parcel_feature)
     except NotFound as exc:
         raise NotFound(f"{ada} ada {parsel} parsel bu mahallede bulunamadı.") from exc
-    return _parcel_feature(data)
 
 
 async def official_names(props: dict[str, Any]) -> tuple[str, str, str | None]:

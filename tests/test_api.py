@@ -27,6 +27,7 @@ def test_parcel_at_returns_tkgm_record_with_fixed_names(client):
     parcel = response.json()
 
     assert parcel["source"] == "tkgm"
+    assert parcel["parcel_lookup"] is None
     assert (parcel["province"], parcel["district"], parcel["neighborhood"]) == ("Muğla", "Bodrum", "Yeniköy")
     assert (parcel["ada"], parcel["parsel"]) == ("1108", "6")
     assert parcel["area_m2"] == 467.87
@@ -36,15 +37,46 @@ def test_parcel_at_returns_tkgm_record_with_fixed_names(client):
 
 
 def test_parcel_at_falls_back_to_address_when_no_parcel(client):
-    parcel = client.get("/api/parcels/at", params={"lat": 37.2, "lng": 27.5}).json()
+    response = client.get("/api/parcels/at", params={"lat": 37.2, "lng": 27.5})
+    assert response.status_code == 200
+    parcel = response.json()
     assert parcel["source"] == "osm"
+    assert parcel["parcel_lookup"] == "not_found"
     assert parcel["district"] == "Bodrum"
     assert parcel["area_m2"] is None and parcel["geometry"] is None
 
 
 def test_parcel_at_falls_back_when_tkgm_is_down(client, fake_tkgm):
     fake_tkgm["/parsel/37.038500/27.419000/"] = UpstreamError("TKGM kapalı")
-    assert client.get("/api/parcels/at", params={"lat": 37.0385, "lng": 27.419}).json()["source"] == "osm"
+    response = client.get("/api/parcels/at", params={"lat": 37.0385, "lng": 27.419})
+    assert response.status_code == 200
+    assert response.json()["source"] == "osm"
+    assert response.json()["parcel_lookup"] == "unavailable"
+
+
+def test_parcel_at_retries_invalid_geometry_on_next_lookup(client, fake_tkgm):
+    feature = fake_tkgm["/parsel/37.038500/27.419000/"]
+    original_geometry = feature["geometry"]
+    feature["geometry"] = {"type": "Polygon", "coordinates": []}
+    params = {"lat": 37.0385, "lng": 27.419}
+
+    fallback = client.get("/api/parcels/at", params=params)
+    assert fallback.status_code == 200
+    assert fallback.json()["source"] == "osm"
+    assert fallback.json()["parcel_lookup"] == "unavailable"
+    assert fallback.json()["geometry"] is None
+
+    feature["geometry"] = original_geometry
+    recovered = client.get("/api/parcels/at", params=params)
+    assert recovered.status_code == 200
+    assert recovered.json()["source"] == "tkgm"
+
+
+def test_parcel_at_returns_502_when_tkgm_is_down_and_no_address_exists(client, fake_tkgm):
+    fake_tkgm["/parsel/36.500000/27.500000/"] = UpstreamError("TKGM kapalı")
+    response = client.get("/api/parcels/at", params={"lat": 36.5, "lng": 27.5})
+    assert response.status_code == 502
+    assert response.json()["detail"] == "TKGM kapalı"
 
 
 def test_parcel_at_sea_returns_404_with_message(client):
@@ -57,16 +89,34 @@ def test_parcel_at_rejects_points_outside_turkey(client):
     assert client.get("/api/parcels/at", params={"lat": 48.85, "lng": 2.35}).status_code == 422
 
 
-def test_parcel_by_number(client):
+@pytest.mark.parametrize("geometry_type", ["Polygon", "MultiPolygon"])
+def test_parcel_by_number(client, fake_tkgm, geometry_type):
+    if geometry_type == "MultiPolygon":
+        feature = fake_tkgm["/parsel/122420/1108/6"]
+        feature["geometry"] = {"type": "MultiPolygon", "coordinates": [feature["geometry"]["coordinates"]]}
     response = client.get("/api/parcels/122420/1108/6")
     assert response.status_code == 200
     assert response.json()["parsel"] == "6"
+    assert response.json()["geometry"]["type"] == geometry_type
 
 
 def test_parcel_by_number_not_found(client):
     response = client.get("/api/parcels/122420/1108/999")
     assert response.status_code == 404
     assert response.json()["detail"] == "1108 ada 999 parsel bu mahallede bulunamadı."
+
+
+@pytest.mark.parametrize("geometry", [
+    None,
+    {"type": "Polygon", "coordinates": [[["27.4", 37.0], [27.4, 37.1], [27.5, 37.0]]]},
+    {"type": "MultiPolygon", "coordinates": [[]]},
+    {"type": "Polygon", "coordinates": [[[27.4, float("nan")], [27.4, 37.1], [27.5, 37.0]]]},
+])
+def test_parcel_by_number_rejects_invalid_geometry(client, fake_tkgm, geometry):
+    fake_tkgm["/parsel/122420/1108/6"]["geometry"] = geometry
+    response = client.get("/api/parcels/122420/1108/6")
+    assert response.status_code == 502
+    assert "geçersiz parsel geometrisi" in response.json()["detail"]
 
 
 def test_parcel_by_number_rejects_non_numeric(client):

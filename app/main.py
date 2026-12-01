@@ -48,7 +48,11 @@ class Place(BaseModel):
 
 class Parcel(BaseModel):
     source: Literal["tkgm", "osm"] = Field(
-        description="tkgm: tapu kaydı bulundu · osm: parsel yok, yalnızca adres bulundu"
+        description="tkgm: tapu kaydı bulundu · osm: yalnızca yaklaşık adres bulundu"
+    )
+    parcel_lookup: Literal["not_found", "unavailable"] | None = Field(
+        default=None,
+        description="Yaklaşık adresin nedeni: TKGM kaydı bulunamadı veya TKGM sorgusu tamamlanamadı.",
     )
     province: str
     district: str
@@ -254,15 +258,21 @@ async def parcel_at(
 ) -> Parcel:
     """Koordinattaki parsel. TKGM'de kayıt yoksa ya da servise ulaşılamazsa
     OpenStreetMap'ten yalnızca il/ilçe/mahalle bilgisi döner (alanı kullanıcı girer)."""
+    tkgm_error: UpstreamError | None = None
     try:
         return await _parcel_from_feature(await tkgm.parcel_at(lat, lng))
-    except (NotFound, UpstreamError):
+    except NotFound:
         pass
+    except UpstreamError as exc:
+        tkgm_error = exc
 
     place = await nominatim.reverse(lat, lng)
     if place is None:
+        if tkgm_error is not None:
+            raise tkgm_error
         raise NotFound("Bu noktada parsel ya da adres bulunamadı. Kara üzerinde bir noktaya tıklayın.")
-    return Parcel(source="osm", usage="konut", lat=lat, lng=lng, **place)
+    lookup = "not_found" if tkgm_error is None else "unavailable"
+    return Parcel(source="osm", parcel_lookup=lookup, usage="konut", lat=lat, lng=lng, **place)
 
 
 @app.get("/api/parcels/{neighborhood_id}/{ada}/{parsel}", response_model=Parcel, tags=["parsel"])
