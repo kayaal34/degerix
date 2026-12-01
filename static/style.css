@@ -1846,12 +1846,6 @@ h1, h2, .sayfa h1, .kutu h2 {
   background-attachment: local, local, scroll, scroll;
 }
 
-/* Yazdırırken kaydırmayla beliren bölümler her zaman görünür olmalı:
-   kâğıtta kaydırma yok, IntersectionObserver hiç tetiklenmez. */
-@media print {
-  [data-beliren] { opacity: 1 !important; transform: none !important; }
-}
-
 /* ======================================================================
    ATMOSFER
    ======================================================================
@@ -1949,30 +1943,17 @@ body {
 @keyframes parlama { to { transform: translateX(130%) skewX(-18deg); } }
 .btn-primary:hover { background: linear-gradient(180deg, var(--brand) 0%, var(--brand-hover) 60%, var(--brand-deep) 100%); }
 
-/* ======================================================================
-   BELİREN BÖLÜMLER: daha görünür
-   ====================================================================== */
-/* 14px ve yalnız opaklık, kaydırırken fark edilmiyordu. 28px ve hafif
-   ölçek, "bu bölüm şimdi geldi" diyor. */
-.beliren-acik [data-beliren] {
-  opacity: 0;
-  transform: translateY(28px) scale(.985);
-  filter: blur(2px);
-}
-.beliren-acik [data-beliren].belirdi {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition:
-    opacity var(--dur-4) var(--ease-out) calc(var(--sira, 0) * var(--stagger)),
-    transform var(--dur-4) var(--ease-out) calc(var(--sira, 0) * var(--stagger)),
-    filter var(--dur-4) var(--ease-out) calc(var(--sira, 0) * var(--stagger));
-}
-
 @media (prefers-reduced-motion: reduce) {
   .btn-primary:hover::after { animation: none; }
-  .beliren-acik [data-beliren] { opacity: 1; transform: none; filter: none; }
 }
+
+/* Ekran okuyucu ve yazdırma doğrudan son tutarı alır. */
+.value-total { position: relative; font-variant-numeric: tabular-nums; }
+.value-count { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+@media screen {
+  .value-total:has(.value-count:not([hidden])) #valTotal { opacity: 0; }
+}
+@media print { .value-count { display: none !important; } }
 
 /* ---------- Panel: soru bölümü ---------- */
 /*

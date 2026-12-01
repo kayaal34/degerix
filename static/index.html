@@ -20,7 +20,7 @@
   <script src="site-acilis.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=2">
-  <link rel="stylesheet" href="landing.css?v=glass-3">
+  <link rel="stylesheet" href="landing.css?v=glass-4">
   <link rel="stylesheet" href="arama-temalari.css?v=2">
   <link rel="stylesheet" href="ornek-rapor.css">
   <script>
@@ -31,6 +31,7 @@
   <script src="anasayfa-parsel.js" defer></script>
   <script src="anasayfa-arama.js" defer></script>
   <script src="anasayfa-harita.js" defer></script>
+  <script src="anasayfa-hareket.js" defer></script>
   <script src="tema.js" defer></script>
   <script src="cerez.js" defer></script>
 </head>
@@ -186,7 +187,7 @@
     <!-- ORNEK RAPOR SONU -->
 
     <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title">
-      <div class="home-atlas-intro">
+      <div class="home-atlas-intro" data-beliren>
         <h2 id="atlas-title">Bölge keşfi</h2>
         <p>İllerin konut birim fiyatlarını karşılaştırın. Bölge ekranında ilçeleri, mahalleleri ve mevcut ilan kayıtlarını inceleyin.</p>
         <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
@@ -229,7 +230,7 @@
     </section>
 
     <section class="home-shell home-details">
-      <div id="nasil-calisir">
+      <div id="nasil-calisir" data-beliren>
         <h2>Nasıl çalışır?</h2>
         <ol class="home-steps">
           <li><b>Parseli seçin</b><p>Ada/parsel girin veya haritadan seçin. Sınır, alan ve nitelik tapu kaydından gelir.</p></li>
@@ -238,7 +239,7 @@
         </ol>
         <a class="home-detail-link" href="abonelik.html">İlk üç değerleme ücretsiz · Planları incele <span aria-hidden="true">↗</span></a>
       </div>
-      <div id="yontem">
+      <div id="yontem" data-beliren>
         <h2>Hesap nasıl yapılır?</h2>
         <p>Yöntem arazi tipine göre değişir. İmarlı arsa için geliştirme hesabı, beklenen konut hasılatından inşaat maliyetini ve geliştirici payını çıkarır.</p>
         <details id="kaynaklar" open>

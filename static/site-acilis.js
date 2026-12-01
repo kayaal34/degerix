@@ -2,10 +2,16 @@
 
 (() => {
   // Arama ve paylaşım bağlantılarının doğrudan hedeflerine ulaşmasını koru.
-  if (location.hash || location.search) return;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (location.hash || location.search || motion.matches) return;
+  try {
+    if (sessionStorage.getItem("degerix.acilis")) return;
+    sessionStorage.setItem("degerix.acilis", "1");
+  } catch {
+    return;
+  }
   const root = document.documentElement;
   root.dataset.siteOpening = "loading";
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const limit = setTimeout(closeOpening, 1500);
 
   function closeOpening() {
@@ -14,7 +20,6 @@
     window.removeEventListener("pointerdown", closeOpening, true);
     window.removeEventListener("keydown", closeOpening, true);
     root.dataset.siteOpening = "closing";
-    document.dispatchEvent(new Event("degerix:opening-ready"));
     setTimeout(() => { delete root.dataset.siteOpening; }, motion.matches ? 0 : 180);
   }
 
@@ -27,10 +32,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     const heroImage = document.querySelector(".home-visual-image");
     const assetReady = heroImage?.decode?.().catch(() => {});
-    const firstPaint = new Promise(resolve => requestAnimationFrame(() => {
-      if (motion.matches) resolve();
-      else setTimeout(resolve, 360);
-    }));
-    Promise.all([assetReady, firstPaint]).then(closeOpening);
+    Promise.resolve(assetReady).then(closeOpening);
   }, { once: true });
 })();

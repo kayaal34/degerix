@@ -700,9 +700,35 @@ async function calculateEstimate() {
 }
 
 let lastRenderedUnitPrice = null;
+let estimateAnimation;
+function renderTotal(value) {
+  const total = $("#valTotal");
+  const visual = $("#valCount");
+  const previous = Number(total.dataset.amount);
+  total.dataset.amount = value;
+  total.textContent = money.format(value);
+  cancelAnimationFrame(estimateAnimation);
+  visual.hidden = true;
+  if (REDUCED_MOTION.matches || previous === value) return;
+
+  const start = Number.isFinite(previous) ? previous : value * 0.9;
+  const started = performance.now();
+  function frame(now) {
+    const progress = Math.min(1, (now - started) / 360);
+    if (progress === 1 || REDUCED_MOTION.matches || document.hidden) {
+      visual.hidden = true;
+      return;
+    }
+    visual.textContent = money.format(start + (value - start) * (1 - (1 - progress) ** 3));
+    visual.hidden = false;
+    estimateAnimation = requestAnimationFrame(frame);
+  }
+  estimateAnimation = requestAnimationFrame(frame);
+}
+
 function renderEstimate(result, parcel) {
   state.lastResult = result;
-  $("#valTotal").textContent = money.format(result.total);
+  renderTotal(result.total);
   $("#valRange").textContent = `Model aralığı: ${shortRange(result.low, result.high)}`;
   // Aralığı yazıyla söylemek yetmiyor: tek rakam sanılan şeyin aslında bir
   // bant olduğunu şerit bir bakışta anlatıyor. İşaretçi yanıt değişince kayar.
