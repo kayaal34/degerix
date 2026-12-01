@@ -178,13 +178,19 @@ export function hak() {
 
 /* ---------- arayüz ---------- */
 
+const planAdlari = new Map([["aylik", "Aylık plan"], ["yillik", "Yıllık plan"], ["paket", "Sorgu paketi"]]);
+
+export function planAdi(plan) {
+  return planAdlari.get(plan) ?? "Abonelik";
+}
+
 function kalanMetni() {
   const h = durum.hak;
   if (!h?.oturum) return null;
   if (h.abonelik) {
     return h.abonelik.kalan == null
-      ? `${h.abonelik.plan} · sınırsız`
-      : `${h.abonelik.plan} · ${h.abonelik.kalan} sorgu`;
+      ? `${planAdi(h.abonelik.plan)} · sınırsız`
+      : `${planAdi(h.abonelik.plan)} · ${h.abonelik.kalan} sorgu`;
   }
   const kalan = h.ucretsiz_kalan ?? 0;
   return kalan > 0 ? `${kalan} ücretsiz sorgu` : "Ücretsiz hak doldu";
@@ -352,9 +358,11 @@ function baglantilariKur() {
   });
 }
 
-export async function kur() {
-  const yanıt = await fetch("/api/account").catch(() => null);
-  const veri = yanıt && yanıt.ok ? await yanıt.json().catch(() => null) : null;
+export async function kur(veri) {
+  if (veri === undefined) {
+    const yanıt = await fetch("/api/account").catch(() => null);
+    veri = yanıt && yanıt.ok ? await yanıt.json().catch(() => null) : null;
+  }
   if (!veri?.uyelik) {
     ciz();                       // üyelik kapalı: çubuk gizli kalır
     return false;
@@ -363,7 +371,9 @@ export async function kur() {
   durum.url = (veri.supabase_url || "").replace(/\/$/, "");
   durum.anonKey = veri.supabase_anon_key || "";
   durum.oturum = oturumuOku();
+  durum.hak = veri;
   baglantilariKur();
-  await hakYenile();
+  ciz();
+  if (durum.oturum) await hakYenile();
   return true;
 }

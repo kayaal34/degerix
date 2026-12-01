@@ -28,8 +28,7 @@ function bilgi(mesaj, tür = "bilgi") {
 
 /* ---------- durum ---------- */
 
-async function durumuCiz() {
-  const h = await hesap.hakYenile();
+function durumuCiz(h) {
   const girisli = Boolean(h?.oturum);
   bölüm("#girisGerek", !girisli);
   bölüm("#hesapIcerik", girisli);
@@ -42,7 +41,7 @@ async function durumuCiz() {
     ["Ücretsiz hak", `${h.ucretsiz_kalan} / ${h.ucretsiz_hak} sorgu kaldı`],
   ];
   if (h.abonelik) {
-    satırlar.push(["Plan", h.abonelik.plan]);
+    satırlar.push(["Plan", hesap.planAdi(h.abonelik.plan)]);
     satırlar.push(["Kalan sorgu", h.abonelik.kalan == null ? "Sınırsız" : `${h.abonelik.kalan}`]);
     if (h.abonelik.bitis) satırlar.push(["Bitiş", tarih.format(new Date(h.abonelik.bitis))]);
   } else {
@@ -62,15 +61,21 @@ async function durumuCiz() {
 
 async function gecmisiCiz() {
   const jeton = await hesap.jeton();
-  if (!jeton || !ayarlar.url) return;
+  bölüm("#gecmisHata", false);
   let kayıtlar = [];
   try {
+    if (!jeton || !ayarlar.url) throw new Error("Oturum yok.");
     const yanıt = await fetch(
       `${ayarlar.url}/rest/v1/degerix_queries?select=created_at,province,district,parcel,area_m2,usage,unit_price,total,source&order=created_at.desc&limit=50`,
       { headers: { apikey: ayarlar.anonKey, Authorization: `Bearer ${jeton}` } });
-    if (yanıt.ok) kayıtlar = await yanıt.json();
+    if (!yanıt.ok) throw new Error("Geçmiş alınamadı.");
+    kayıtlar = await yanıt.json();
+    if (!Array.isArray(kayıtlar)) throw new Error("Geçmiş yanıtı geçersiz.");
   } catch {
-    /* geçmiş okunamadı: sayfanın geri kalanı yine çalışsın */
+    bölüm("#gecmisHata", true);
+    bölüm("#gecmisBos", false);
+    bölüm("#gecmisTablo", false);
+    return;
   }
 
   const gövde = $("#gecmisGovde");
@@ -163,14 +168,23 @@ async function hesabiSil() {
 async function baslat() {
   const yanıt = await fetch("/api/account").catch(() => null);
   const veri = yanıt && yanıt.ok ? await yanıt.json().catch(() => null) : null;
-  if (!veri?.uyelik) {
+  if (veri?.uyelik === false) {
     bölüm("#uyelikKapali", true);
     bölüm("#girisGerek", false);
     bölüm("#hesapIcerik", false);
     return;
   }
+  if (veri?.uyelik !== true) {
+    bölüm("#hesapBaglantiHatasi", true);
+    return;
+  }
   ayarlar = { url: (veri.supabase_url || "").replace(/\/$/, ""), anonKey: veri.supabase_anon_key || "" };
-  await hesap.kur();
+  await hesap.kur(veri);
+  const hak = hesap.hak();
+  if (!hak) {
+    bölüm("#hesapBaglantiHatasi", true);
+    return;
+  }
   // Burada pencere açmak yerine giriş ekranına gidiyoruz: kullanıcı zaten
   // "giriş yapın" diyen boş bir sayfaya bakıyor, araya bir katman daha
   // koymanın anlamı yok. Dönüş adresi korunuyor.
@@ -180,7 +194,8 @@ async function baslat() {
   $("#btnVeriIndir")?.addEventListener("click", veriIndir);
   $("#btnGecmisTemizle")?.addEventListener("click", gecmisiTemizle);
   $("#btnHesapSil")?.addEventListener("click", hesabiSil);
-  if (await durumuCiz()) await gecmisiCiz();
+  $("#btnGecmisDene").addEventListener("click", gecmisiCiz);
+  if (durumuCiz(hak)) await gecmisiCiz();
 }
 
 baslat();

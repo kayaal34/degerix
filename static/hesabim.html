@@ -57,6 +57,12 @@
 
     <p class="sayfa-mesaj" id="hesapMesaj" role="status" hidden></p>
 
+    <section class="kutu" id="hesapBaglantiHatasi" hidden>
+      <h2>Hesap servisine erişilemedi</h2>
+      <p>Biraz sonra hesabınızı yeniden açmayı deneyin.</p>
+      <a class="btn btn-primary" href="hesabim.html">Yeniden dene</a>
+    </section>
+
     <section id="uyelikKapali" hidden>
       <div class="kutu">
         <h2>Üyelik bu kurulumda kapalı</h2>
@@ -92,6 +98,10 @@
       <section class="kutu hesap-gecmis" aria-labelledby="gecmisBaslik">
         <h2 id="gecmisBaslik">Sorgu geçmişi</h2>
         <p id="gecmisBos" hidden>Henüz değerleme yapmadınız.</p>
+        <div id="gecmisHata" hidden>
+          <p role="status">Sorgu geçmişi şu anda yüklenemedi.</p>
+          <button class="btn btn-ghost" id="btnGecmisDene" type="button">Yeniden dene</button>
+        </div>
         <div class="tablo-kaydir" id="gecmisTablo" role="region" aria-labelledby="gecmisBaslik" tabindex="0" hidden>
           <table class="gecmis">
             <thead>
@@ -154,39 +164,6 @@
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
-
-  <div class="pencere" id="girisPenceresi" role="dialog" aria-modal="true" aria-labelledby="girisBaslik" hidden>
-    <div class="pencere-ic">
-      <button class="pencere-kapat" type="button" data-kapat="girisPenceresi" aria-label="Kapat">&times;</button>
-      <h2 id="girisBaslik">Giriş yap</h2>
-      <p class="pencere-alt">İlk üç değerleme ücretsiz. Kayıt için telefonunuz ve kodun gönderileceği bir e-posta yeterli.</p>
-
-      <form id="formKod" class="pencere-form" novalidate>
-        <div id="girisAdim1">
-          <label class="field"><span>Telefon</span>
-            <input id="girisTelefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required>
-          </label>
-          <label class="field"><span>E-posta</span>
-            <input id="girisEposta" type="email" inputmode="email" autocomplete="email" placeholder="ad@ornek.com" required>
-          </label>
-          <p class="pencere-not">Doğrulama kodu şimdilik e-postayla gönderiliyor; telefonunuz hesabınıza kaydedilir.</p>
-          <button class="btn btn-primary" id="btnKodGonder" type="submit">Kod gönder</button>
-        </div>
-      </form>
-
-      <form id="formDogrula" class="pencere-form" novalidate>
-        <div id="girisAdim2" hidden>
-          <p class="pencere-not" id="girisKodBilgi"></p>
-          <label class="field"><span>Doğrulama kodu</span>
-            <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
-          </label>
-          <button class="btn btn-primary" id="btnDogrula" type="submit">Doğrula ve gir</button>
-        </div>
-      </form>
-
-      <p class="pencere-hata" id="girisHata" hidden></p>
-    </div>
-  </div>
 
   <script type="module" src="hesabim.js"></script>
   <script src="tema.js"></script>

@@ -126,7 +126,6 @@
   <script type="module">
     import * as hesap from "./hesap.js";
 
-    const planNames = { aylik: "Aylık plan", yillik: "Yıllık plan", paket: "Sorgu paketi" };
     const count = new Intl.NumberFormat("tr-TR");
     const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "Europe/Istanbul" });
 
@@ -148,7 +147,7 @@
           }
           const subscription = account.abonelik;
           if (subscription) {
-            parts.push(planNames[subscription.plan] ?? "Abonelik");
+            parts.push(hesap.planAdi(subscription.plan));
             if (subscription.kalan === null) parts.push("Sınırsız sorgu");
             else if (Number.isFinite(subscription.kalan)) parts.push(count.format(subscription.kalan) + " ücretli sorgu kaldı");
             if (subscription.bitis) {
