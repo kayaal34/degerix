@@ -21,11 +21,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=2">
   <link rel="stylesheet" href="landing.css?v=glass-4">
-  <link rel="stylesheet" href="arama-temalari.css?v=2">
   <link rel="stylesheet" href="ornek-rapor.css">
   <script>
-    var design = new URLSearchParams(location.search).get("tasarim");
-    if (["inci", "gece"].includes(design)) document.documentElement.dataset.searchDesign = design;
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
   <script src="anasayfa-parsel.js" defer></script>

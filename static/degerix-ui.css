@@ -85,14 +85,6 @@
     --dx-picker-active: #304e3d;
     --dx-picker-mark: var(--glass-accent);
   }
-  :root[data-search-design="inci"] .home-search select {
-    --dx-picker-bg: #f6faf4;
-    --dx-picker-active: #dfece0;
-  }
-  :root[data-search-design="gece"] .home-search select {
-    --dx-picker-bg: #252d3d;
-    --dx-picker-active: #37445a;
-  }
   :is(.parcel-quick, .hero-map-picker) select {
     appearance: none;
     padding-inline-end: 32px;
@@ -107,7 +99,6 @@
     background-position: right 12px center;
     background-size: 12px 8px;
   }
-  :root[data-search-design="inci"] .home-search .parcel-quick select { background-image: var(--icon-chevron); }
 
   @supports (appearance: base-select) and selector(::picker(select)) {
     :is(.home-search .parcel-quick, .hero-map-picker, .field) select {
@@ -116,7 +107,6 @@
       background-image: none;
       align-items: center;
     }
-    :root[data-search-design] .home-search .parcel-quick select { background-image: none; }
     :is(.home-search .parcel-quick, .hero-map-picker, .field) select::picker(select) {
       appearance: base-select;
       min-inline-size: min(13rem, calc(100vw - 24px));
