@@ -350,7 +350,7 @@ async def estimate_value(request: EstimateRequest,
         if grant is None:
             raise HTTPException(status_code=402, detail={
                 "kod": "hak_bitti",
-                "mesaj": "Ücretsiz sorgu hakkınız doldu. Devam etmek için abone olun."})
+                "mesaj": "Kullanılabilir değerleme hakkınız kalmadı. Ücretli planlar henüz satışa açık değil."})
 
     try:
         result = await _estimate(request)
