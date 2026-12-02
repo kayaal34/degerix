@@ -14,6 +14,7 @@ const tamsayı = new Intl.NumberFormat("tr-TR");
 
 let ayarlar = { url: "", anonKey: "" };
 let profilKimligi = "";
+let geçmişİstekSırası = 0;
 
 function bölüm(ad, görünür) {
   const kutu = $(ad);
@@ -37,12 +38,16 @@ function durumuCiz(h) {
 
   $("#kimlikEposta").textContent = h.eposta ?? "—";
 
-  const satırlar = [
-    ["Ücretsiz hak", `${h.ucretsiz_kalan} / ${h.ucretsiz_hak} sorgu kaldı`],
-  ];
+  const toplam = Math.max(0, Number(h.ucretsiz_hak) || 0);
+  const kalan = Math.max(0, Math.min(toplam, Number(h.ucretsiz_kalan) || 0));
+  $("#kotaGrafik").style.setProperty("--kota-oran", toplam ? `${100 * kalan / toplam}%` : "0%");
+  $("#kotaSayi").textContent = tamsayı.format(kalan);
+  $("#kotaEtiket").textContent = `${tamsayı.format(toplam)} ücretsiz sorgunun ${tamsayı.format(kalan)} tanesi kaldı`;
+
+  const satırlar = [];
   if (h.abonelik) {
     satırlar.push(["Plan", hesap.planAdi(h.abonelik.plan)]);
-    satırlar.push(["Kalan sorgu", h.abonelik.kalan == null ? "Sınırsız" : `${h.abonelik.kalan}`]);
+    satırlar.push(["Plan hakkı", h.abonelik.kalan == null ? "Sınırsız" : `${h.abonelik.kalan} sorgu`]);
     if (h.abonelik.bitis) satırlar.push(["Bitiş", tarih.format(new Date(h.abonelik.bitis))]);
   } else {
     satırlar.push(["Plan", "Abonelik yok"]);
@@ -114,10 +119,15 @@ async function profilKaydet(olay) {
 /* ---------- geçmiş ---------- */
 
 async function gecmisiCiz() {
-  const jeton = await hesap.jeton();
+  const sıra = ++geçmişİstekSırası;
+  bölüm("#gecmisYukleniyor", true);
   bölüm("#gecmisHata", false);
+  bölüm("#gecmisBos", false);
+  bölüm("#gecmisTablo", false);
+  bölüm("#gecmisBilgi", false);
   let kayıtlar = [];
   try {
+    const jeton = await hesap.jeton();
     if (!jeton || !ayarlar.url) throw new Error("Oturum yok.");
     const yanıt = await fetch(
       `${ayarlar.url}/rest/v1/degerix_queries?select=created_at,province,district,parcel,area_m2,usage,unit_price,total,source&completed_at=not.is.null&history_cleared_at=is.null&order=created_at.desc&limit=50`,
@@ -126,11 +136,12 @@ async function gecmisiCiz() {
     kayıtlar = await yanıt.json();
     if (!Array.isArray(kayıtlar)) throw new Error("Geçmiş yanıtı geçersiz.");
   } catch {
-    bölüm("#gecmisHata", true);
-    bölüm("#gecmisBos", false);
-    bölüm("#gecmisTablo", false);
+    if (sıra === geçmişİstekSırası) bölüm("#gecmisHata", true);
     return;
+  } finally {
+    if (sıra === geçmişİstekSırası) bölüm("#gecmisYukleniyor", false);
   }
+  if (sıra !== geçmişİstekSırası) return;
 
   const gövde = $("#gecmisGovde");
   if (!kayıtlar.length) {
@@ -141,14 +152,15 @@ async function gecmisiCiz() {
   }
   bölüm("#gecmisBos", false);
   bölüm("#gecmisTablo", true);
+  bölüm("#gecmisBilgi", kayıtlar.length === 50);
   gövde.replaceChildren(...kayıtlar.map((k) => {
     const tr = document.createElement("tr");
     const yer = [k.province, k.district].filter(Boolean).join(" / ") || "—";
     const hücreler = [
       tarih.format(new Date(k.created_at)),
       k.parcel ? `${yer} · ${k.parcel}` : yer,
-      k.area_m2 ? `${tamsayı.format(k.area_m2)} m²` : "—",
-      k.total ? para.format(k.total) : "—",
+      k.area_m2 == null ? "—" : `${tamsayı.format(k.area_m2)} m²`,
+      k.total == null ? "—" : para.format(k.total),
       k.source === "free" ? "Ücretsiz" : "Abonelik",
     ];
     for (const metin of hücreler) {
@@ -164,6 +176,7 @@ async function gecmisiCiz() {
 
 async function istek(yol, ayar = {}) {
   const jeton = await hesap.jeton();
+  if (!jeton) throw new Error("Bu işlem için yeniden giriş yapın.");
   const yanıt = await fetch(yol, {
     ...ayar,
     headers: { ...(ayar.headers ?? {}), Authorization: `Bearer ${jeton}` },
@@ -188,25 +201,53 @@ async function veriIndir() {
   }
 }
 
+const onayPenceresi = $("#hesapOnay");
+const onayYazi = $("#onayYazi");
+const onayEylem = $("#onayEylem");
+onayYazi.addEventListener("input", () => {
+  onayEylem.disabled = onayYazi.value.trim().toLocaleUpperCase("tr-TR") !== "SİL";
+});
+onayPenceresi.querySelector("form").addEventListener("submit", (olay) => {
+  if (olay.submitter === onayEylem && onayEylem.disabled) olay.preventDefault();
+});
+
+function onayAl(başlık, açıklama, eylem, yazılıOnay = false) {
+  $("#onayBaslik").textContent = başlık;
+  $("#onayAciklama").textContent = açıklama;
+  bölüm("#onayYaziAlan", yazılıOnay);
+  onayYazi.value = "";
+  onayEylem.textContent = eylem;
+  onayEylem.disabled = yazılıOnay;
+  onayPenceresi.returnValue = "";
+  return new Promise((resolve) => {
+    onayPenceresi.addEventListener("close", () => resolve(onayPenceresi.returnValue === "onay"), { once: true });
+    onayPenceresi.showModal();
+  });
+}
+
 async function gecmisiTemizle() {
-  if (!confirm("Sorgu geçmişinizin künyesi silinecek: hangi parseli sorduğunuz kaydı kalmayacak. "
-    + "Kullandığınız sorgu sayısı korunur. Devam edilsin mi?")) return;
+  const düğme = $("#btnGecmisTemizle");
+  if (!(await onayAl("Sorgu geçmişi temizlensin mi?",
+    "Parsel ve değerleme bilgileri silinir. Daha önce kullandığınız sorgu hakları kotanızda kayıtlı kalır.",
+    "Geçmişi temizle"))) return;
+  düğme.disabled = true;
   try {
     const sonuç = await (await istek("/api/account/history", { method: "DELETE" })).json();
     bilgi(`${sonuç.temizlenen ?? 0} kaydın künyesi silindi.`);
     await gecmisiCiz();
   } catch (sorun) {
     bilgi(sorun.message, "hata");
+  } finally {
+    düğme.disabled = false;
   }
 }
 
 async function hesabiSil() {
-  const onay = prompt('Hesabınız ve bütün kayıtlarınız kalıcı olarak silinecek. '
-    + 'Bu işlem geri alınamaz. Onaylamak için SİL yazın:');
-  if ((onay ?? "").trim().toLocaleUpperCase("tr-TR") !== "SİL") {
-    bilgi("Silme iptal edildi.");
-    return;
-  }
+  const düğme = $("#btnHesapSil");
+  if (!(await onayAl("Hesabınız silinsin mi?",
+    "Hesabınız, aboneliğiniz ve bütün sorgu kayıtlarınız kalıcı olarak silinir.",
+    "Hesabı sil", true))) return;
+  düğme.disabled = true;
   try {
     await istek("/api/account", { method: "DELETE" });
     hesap.cikis();
@@ -214,6 +255,7 @@ async function hesabiSil() {
     setTimeout(() => { location.href = "./"; }, 2500);
   } catch (sorun) {
     bilgi(sorun.message, "hata");
+    düğme.disabled = false;
   }
 }
 
@@ -239,10 +281,8 @@ async function baslat() {
     bölüm("#hesapBaglantiHatasi", true);
     return;
   }
-  // Burada pencere açmak yerine giriş ekranına gidiyoruz: kullanıcı zaten
-  // "giriş yapın" diyen boş bir sayfaya bakıyor, araya bir katman daha
-  // koymanın anlamı yok. Dönüş adresi korunuyor.
-  $("#btnGirisYap")?.addEventListener("click", () => {
+  $("#hesapCikis").addEventListener("click", () => {
+    hesap.cikis();
     window.location.href = "giris.html?devam=hesabim.html";
   });
   $("#btnVeriIndir")?.addEventListener("click", veriIndir);
@@ -253,4 +293,5 @@ async function baslat() {
   if (durumuCiz(hak)) await Promise.all([profiliCiz(), gecmisiCiz()]);
 }
 
-baslat();
+baslat().catch(() => bölüm("#hesapBaglantiHatasi", true))
+  .finally(() => bölüm("#hesapYukleniyor", false));

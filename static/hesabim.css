@@ -1,184 +1,176 @@
-/* Hesabım sayfası ortak tasarım belirteçlerini kullanır. */
+.hesap-page { --tap: 44px; }
 
-/* Arka planı burada TANIMLAMIYORUZ: `background` kısayolu style.css'teki
-   atmosfer gradyanlarını siliyor ve sayfa düz bir renge dönüyor. */
-.sayfa-govde { color: var(--ink); --tap: calc(var(--sp-10) + var(--sp-1)); /* 44px */ }
-
-.sayfa {
-  max-width: var(--kolon-metin);
+.hesap-page .sayfa {
+  width: min(100% - 40px, 1120px);
   margin: 0 auto;
-  padding: var(--sp-8) var(--sp-4) var(--sp-16);
+  padding-block: clamp(30px, 6vw, 70px) clamp(42px, 8vw, 90px);
   display: grid;
-  gap: var(--sp-5);
-}
-.sayfa h1 { margin: 0; font-size: var(--fs-h1); }
-
-.sayfa-mesaj {
-  margin: 0;
-  padding: var(--sp-3);
-  border-radius: var(--radius-md);
-  font-size: var(--fs-md);
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-.sayfa-mesaj[data-tur="hata"] {
-  background: var(--error-bg);
-  color: var(--error-ink);
+  gap: clamp(14px, 2.2vw, 24px);
 }
 
-#hesapIcerik { display: grid; gap: var(--sp-5); }
-
-.kutu {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--sp-5);
-  display: grid;
-  gap: var(--sp-3);
-}
-/* Üst kenarda ince pirinç ışık */
-.kutu::before {
-  content: "";
-  position: absolute; inset: 0 0 auto; height: calc(var(--sp-1) / 2);
-  background: linear-gradient(90deg, transparent, var(--accent) 24%, var(--accent) 76%, transparent);
-  opacity: .55;
-  pointer-events: none;
-}
-.kutu h2 { margin: 0; font-size: var(--fs-xl); }
-.kutu p { margin: 0; font-size: var(--fs-md); color: var(--muted); line-height: 1.55; }
-.kutu .btn { justify-self: start; min-height: var(--tap); }
-.kucuk { font-size: var(--fs-xs); }
-
-.ikili {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(calc(var(--sp-16) * 2), auto) 1fr;
-  gap: var(--sp-2) var(--sp-4);
-  font-size: var(--fs-md);
-}
-.ikili dt { color: var(--muted); }
-.ikili dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-
-/* ---------- Sorgu geçmişi tablosu ---------- */
-.tablo-kaydir {
-  overflow: auto;
-  max-height: 60vh;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-.gecmis { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); }
-.gecmis th, .gecmis td {
-  text-align: left;
-  padding: var(--sp-3);
+.hesap-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
-  white-space: nowrap;
 }
-.gecmis th {
-  position: sticky; top: 0; z-index: 1;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.gecmis tbody tr { transition: background-color var(--dur-1) var(--ease-out); }
-.gecmis tbody tr:hover { background: var(--brand-soft); }
-.gecmis tbody tr:last-child td { border-bottom: 0; }
+.hesap-baslik h1 { margin: 0; font: 550 clamp(38px, 5vw, 62px)/1.05 var(--font-display); letter-spacing: -.035em; }
+.hesap-baslik p { margin: 7px 0 0; color: var(--muted); }
+.hesap-page .sayfa .btn { min-height: var(--tap); justify-self: start; }
+#hesapIcerik { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 
-@media (max-width: 640px) {
+.hesap-page .kutu {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 15px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.hesap-page .kutu h2 { margin: 0; font: 600 clamp(23px, 3vw, 30px)/1.15 var(--font-display); letter-spacing: -.02em; }
+.hesap-page .kutu p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.hesap-page .kutu .kucuk { font-size: 13px; }
+
+.hesap-page .hesap-haklar {
+  background: radial-gradient(ellipse at 28% 44%, var(--surface-2), transparent 72%), var(--brand-soft);
+}
+.hesap-kota { display: flex; align-items: center; gap: clamp(11px, 2.8vw, 23px); margin-block: 3px 8px; }
+.hesap-kota-grafik {
+  --kota-oran: 0%;
+  width: clamp(78px, 11vw, 112px);
+  aspect-ratio: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand) var(--kota-oran), var(--line-strong) 0);
+}
+.hesap-kota-grafik span {
+  display: grid;
+  place-items: center;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--brand);
+  font: 650 clamp(25px, 4vw, 39px)/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.hesap-page .kutu .hesap-kota-etiket { color: var(--ink); font-size: 16px; font-weight: 650; }
+.ikili { margin: 6px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; font-size: 13px; }
+.ikili dt, .hesap-eposta dt { color: var(--muted); }
+.ikili dd, .hesap-eposta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.hesap-eposta { margin: 0; font-size: 14px; }
+.hesap-eposta dt { margin-bottom: 3px; font-size: 13px; }
+#profilFormu { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+#profilFormu .field { flex: 1 1 170px; min-width: 0; }
+#profilFormu input { min-height: var(--tap); font-size: 16px; }
+.hesap-cikis { min-height: var(--tap); justify-self: start; }
+
+.hesap-durum, .hesap-bos {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 14px 17px;
+  color: var(--muted);
+}
+.hesap-durum-nokta {
+  display: inline-block;
+  width: .6em;
+  height: .6em;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.hesap-page .hesap-gecmis, .hesap-page .hesap-gizlilik { grid-column: 1 / -1; }
+.hesap-page .hesap-bos { margin: 0; }
+.hesap-bos > :is(a, button) { display: inline-flex; align-items: center; margin-top: 5px; min-height: var(--tap); font-weight: 650; }
+.tablo-kaydir { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 10px; }
+.tablo-kaydir:focus-visible { outline-offset: 4px; }
+.gecmis { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.gecmis th, .gecmis td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.gecmis th { position: sticky; top: 0; background: var(--surface-2); color: var(--muted); font-size: 12px; }
+.gecmis td:first-child, .gecmis td:nth-child(3), .gecmis td:nth-child(4) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gecmis td:nth-child(4) { font-weight: 650; }
+.gecmis tr:last-child td { border-bottom: 0; }
+.gecmis tbody tr:hover { background: var(--brand-soft); }
+
+.hesap-gizlilik summary {
+  position: relative;
+  min-height: 44px;
+  padding: 8px 30px 8px 0;
+  cursor: pointer;
+  list-style: none;
+  font: 600 clamp(21px, 2.5vw, 26px)/1.18 var(--font-display);
+}
+.hesap-gizlilik-icerik { display: grid; gap: 14px; padding-top: 3px; }
+.hak { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.hak b { display: block; margin-bottom: 3px; font-size: 14px; }
+.hak p { max-width: 64ch; }
+.hak-tehlikeli { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--error-bg); }
+.hak-tehlikeli b, .hesap-page .kutu .hak-tehlikeli p { color: var(--error-ink); }
+.hesap-page .kutu .sayfa-mesaj { padding: 9px 12px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
+.hesap-page .kutu .sayfa-mesaj[data-tur="hata"] { background: var(--error-bg); color: var(--error-ink); }
+
+.hesap-onay {
+  width: min(100% - 32px, 460px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.hesap-onay::backdrop { background: var(--perde); }
+.hesap-onay h2 { margin: 0; font: 600 28px/1.2 var(--font-display); }
+.hesap-onay p { color: var(--muted); }
+.hesap-onay input { min-height: var(--tap); font-size: 16px; }
+.hesap-onay-eylemler { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; margin-top: 18px; }
+.hesap-onay-eylemler .btn { min-height: var(--tap); }
+.hesap-page .btn-tehlike { border-color: var(--error-ink); color: var(--error-ink); background: var(--surface); }
+.hesap-page .btn-tehlike:hover:not(:disabled) { background: var(--error-bg); }
+
+@keyframes hesap-goster { from { opacity: 0; transform: translateY(5px); } }
+@media (prefers-reduced-motion: no-preference) {
+  #hesapIcerik:not([hidden]), .hesap-onay[open] { animation: hesap-goster .22s var(--ease-out) both; }
+}
+
+@media (max-width: 740px) {
+  #hesapIcerik { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 580px) {
+  .hesap-page .sayfa { width: calc(100% - 32px); }
   .tablo-kaydir { max-height: none; border: 0; overflow: visible; }
   .gecmis, .gecmis tbody, .gecmis tr, .gecmis td { display: block; }
   .gecmis thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .gecmis tbody { display: grid; gap: var(--sp-3); }
-  .gecmis tbody tr {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-    padding: var(--sp-1) var(--sp-3);
-  }
-  .gecmis td {
-    display: flex; justify-content: space-between; gap: var(--sp-4);
-    padding: var(--sp-2) 0;
+  .gecmis tbody { display: grid; gap: 10px; }
+  .gecmis tbody tr { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 3px 11px; }
+  .gecmis tr td {
+    display: flex;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: right;
   }
-  .gecmis td::before { color: var(--muted); font-size: var(--fs-xs); text-align: left; flex: none; }
+  .gecmis tr td:last-child { border-bottom: 0; }
+  .gecmis td::before { color: var(--muted); font-size: 12px; font-weight: 500; text-align: left; flex: none; }
   .gecmis td:nth-child(1)::before { content: "Tarih"; }
   .gecmis td:nth-child(2)::before { content: "Parsel"; }
   .gecmis td:nth-child(3)::before { content: "Alan"; }
   .gecmis td:nth-child(4)::before { content: "Değer"; }
   .gecmis td:nth-child(5)::before { content: "Hak"; }
 }
-
-/* ---------- Haklar ---------- */
-.hak {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.hak b { display: block; font-size: var(--fs-md); margin-bottom: var(--sp-1); }
-.hak p { max-width: 46ch; }
-.hak .btn { flex: 0 0 auto; min-height: var(--tap); }
-
-/* Tehlikeli eylem: kendi kırmızı bölgesi */
-.hak-tehlikeli {
-  padding: var(--sp-4);
-  margin-top: var(--sp-2);
-  border: 1px solid var(--error-ink);
-  border-radius: var(--radius-md);
-  background: var(--error-bg);
-}
-.hak-tehlikeli b { color: var(--error-ink); }
-.kutu .hak-tehlikeli p { color: var(--error-ink); }
-.btn-tehlike {
-  border: 1px solid var(--error-ink);
-  color: var(--error-ink);
-  background: var(--surface);
-  font-weight: 600;
-}
-.btn-tehlike:hover { background: var(--error-ink); color: var(--surface); }
-.btn-tehlike:focus-visible { box-shadow: 0 0 0 3px var(--error-bg), 0 0 0 1px var(--error-ink); }
-
-@media (max-width: 520px) {
-  .hak { align-items: flex-start; }
-  .hak .btn { width: 100%; }
-  .ikili { grid-template-columns: 1fr; gap: var(--sp-1) 0; }
-  .ikili dd { margin-bottom: var(--sp-2); }
-  .sayfa-govde .tema-dugmesi { width: var(--tap); height: var(--tap); }
-}
-
-.hesap-page .sayfa {
-  max-width: 1120px;
-  padding: clamp(32px, 6vw, 72px) clamp(20px, 4vw, 42px) clamp(40px, 7vw, 80px);
-}
-
-.hesap-baslik { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.hesap-baslik h1 { font: 550 clamp(38px, 5vw, 62px) / 1.05 var(--font-display); letter-spacing: -.035em; }
-.hesap-baslik p { margin: 9px 0 0; color: var(--muted); }
-.hesap-page #hesapIcerik { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
-.hesap-page .kutu { min-width: 0; overflow: visible; align-content: start; padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-md); box-shadow: none; }
-.hesap-page .kutu::before { content: none; }
-.hesap-page .kutu h2 { font: 600 clamp(22px, 2.8vw, 29px) / 1.15 var(--font-display); letter-spacing: -.015em; }
-.hesap-page .hesap-haklar { background: var(--brand-soft); }
-.hesap-page .hesap-gecmis, .hesap-page .hesap-gizlilik { grid-column: 1 / -1; }
-.hesap-page .ikili { grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); }
-.hesap-page .kucuk { font-size: 13px; }
-.hesap-page .tablo-kaydir:focus-visible { outline-offset: 4px; }
-.hesap-page .hak { padding-block: 14px 4px; }
-.hesap-page .hak-tehlikeli { padding: 15px; border-color: var(--line); }
-.hesap-page .hak p { max-width: 60ch; }
-
-@media (max-width: 700px) {
-  .hesap-page #hesapIcerik { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 420px) {
-  .hesap-baslik > .btn, .hesap-page .hak > .btn { width: 100%; }
+@media (max-width: 390px) {
+  .hesap-baslik > .btn, .hak > .btn { width: 100%; }
 }
