@@ -98,7 +98,7 @@ $("#gFormKod").addEventListener("submit", async (olay) => {
   meşgul(düğme, true, "Kod gönderiliyor…");
   try {
     await Hesap.kodGonder({ eposta });
-    $("#kodBilgi").textContent = `${eposta} adresine altı haneli bir kod gönderdik. ` +
+    $("#kodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderdik. ` +
       "Gelmezse istenmeyen klasörüne bakın.";
     doğrulamaAdımı(true);
     $("#gKod").focus();

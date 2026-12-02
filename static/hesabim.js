@@ -13,6 +13,7 @@ const para = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY"
 const tamsayı = new Intl.NumberFormat("tr-TR");
 
 let ayarlar = { url: "", anonKey: "" };
+let profilKimligi = "";
 
 function bölüm(ad, görünür) {
   const kutu = $(ad);
@@ -57,6 +58,60 @@ async function durumuCiz() {
   return h;
 }
 
+/* ---------- profil ---------- */
+
+function profilBilgi(mesaj) {
+  const alan = $("#profilMesaj");
+  alan.textContent = mesaj;
+  alan.hidden = !mesaj;
+}
+
+async function profilIste(ayar = {}) {
+  const jeton = await hesap.jeton();
+  if (!jeton) throw new Error("Profilinizi düzenlemek için tekrar giriş yapın.");
+  const sorgu = new URLSearchParams({ select: "id,full_name" });
+  if (profilKimligi) sorgu.set("id", `eq.${profilKimligi}`);
+  const yanıt = await fetch(`${ayarlar.url}/rest/v1/degerix_profiles?${sorgu}`, {
+    ...ayar,
+    headers: { ...ayar.headers, apikey: ayarlar.anonKey, Authorization: `Bearer ${jeton}` },
+  });
+  if (!yanıt.ok) throw new Error("Profil bilgileri alınamadı. Birazdan tekrar deneyin.");
+  const profiller = await yanıt.json();
+  if (profiller.length !== 1) throw new Error("Profil kaydı bulunamadı.");
+  return profiller[0];
+}
+
+async function profiliCiz() {
+  try {
+    const profil = await profilIste();
+    profilKimligi = profil.id;
+    $("#profilAd").value = profil.full_name ?? "";
+    bölüm("#profilFormu", true);
+  } catch (sorun) {
+    profilBilgi(sorun.message);
+  }
+}
+
+async function profilKaydet(olay) {
+  olay.preventDefault();
+  const düğme = $("#btnProfilKaydet");
+  if (düğme.disabled) return;
+  düğme.disabled = true;
+  profilBilgi("");
+  try {
+    await profilIste({
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({ full_name: $("#profilAd").value.trim() || null }),
+    });
+    profilBilgi("Profiliniz kaydedildi.");
+  } catch (sorun) {
+    profilBilgi(sorun.message);
+  } finally {
+    düğme.disabled = false;
+  }
+}
+
 /* ---------- geçmiş ---------- */
 
 async function gecmisiCiz() {
@@ -65,7 +120,7 @@ async function gecmisiCiz() {
   let kayıtlar = [];
   try {
     const yanıt = await fetch(
-      `${ayarlar.url}/rest/v1/degerix_queries?select=created_at,province,district,parcel,area_m2,usage,unit_price,total,source&order=created_at.desc&limit=50`,
+      `${ayarlar.url}/rest/v1/degerix_queries?select=created_at,province,district,parcel,area_m2,usage,unit_price,total,source&completed_at=not.is.null&history_cleared_at=is.null&order=created_at.desc&limit=50`,
       { headers: { apikey: ayarlar.anonKey, Authorization: `Bearer ${jeton}` } });
     if (yanıt.ok) kayıtlar = await yanıt.json();
   } catch {
@@ -83,7 +138,7 @@ async function gecmisiCiz() {
   bölüm("#gecmisTablo", true);
   gövde.replaceChildren(...kayıtlar.map((k) => {
     const tr = document.createElement("tr");
-    const yer = [k.province, k.district].filter(Boolean).join(" / ") || "Künyesi temizlendi";
+    const yer = [k.province, k.district].filter(Boolean).join(" / ") || "—";
     const hücreler = [
       tarih.format(new Date(k.created_at)),
       k.parcel ? `${yer} · ${k.parcel}` : yer,
@@ -179,7 +234,8 @@ async function baslat() {
   $("#btnVeriIndir")?.addEventListener("click", veriIndir);
   $("#btnGecmisTemizle")?.addEventListener("click", gecmisiTemizle);
   $("#btnHesapSil")?.addEventListener("click", hesabiSil);
-  if (await durumuCiz()) await gecmisiCiz();
+  $("#profilFormu").addEventListener("submit", profilKaydet);
+  if (await durumuCiz()) await Promise.all([profiliCiz(), gecmisiCiz()]);
 }
 
 baslat();

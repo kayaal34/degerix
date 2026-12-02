@@ -9,7 +9,7 @@
  */
 
 const OTURUM_ANAHTARI = "degerix.oturum";
-const KOD_UZUNLUGU = 6;
+const GECERLI_KOD = /^[0-9]{6,8}$/;
 
 const durum = {
   acik: false,        // üyelik sunucuda tanımlı mı
@@ -289,7 +289,7 @@ function baglantilariKur() {
       await kodGonder({ eposta });
       $("#girisAdim1").hidden = true;
       $("#girisAdim2").hidden = false;
-      $("#girisKodBilgi").textContent = `${eposta} adresine ${KOD_UZUNLUGU} haneli kod gönderildi.`;
+      $("#girisKodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderildi.`;
       $("#girisKod").focus();
     } catch (sorun) {
       hata(sorun.message);
@@ -301,7 +301,7 @@ function baglantilariKur() {
   $("#formDogrula")?.addEventListener("submit", async (olay) => {
     olay.preventDefault();
     const kod = $("#girisKod").value.trim();
-    if (kod.length < KOD_UZUNLUGU) return hata("Kodu eksiksiz girin.");
+    if (!GECERLI_KOD.test(kod)) return hata("E-postadaki rakamların tamamını girin.");
     $("#girisHata").hidden = true;
     $("#btnDogrula").disabled = true;
     try {

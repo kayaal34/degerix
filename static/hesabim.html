@@ -86,6 +86,13 @@
         <dl class="ikili">
           <dt>E-posta</dt><dd id="kimlikEposta">—</dd>
         </dl>
+        <form id="profilFormu" hidden>
+          <label class="field"><span>Ad soyad (isteğe bağlı)</span>
+            <input id="profilAd" type="text" autocomplete="name" maxlength="100">
+          </label>
+          <button class="btn btn-ghost" id="btnProfilKaydet" type="submit">Adı kaydet</button>
+        </form>
+        <p id="profilMesaj" class="kucuk" role="status" hidden></p>
       </section>
 
       <section class="kutu hesap-gecmis" aria-labelledby="gecmisBaslik">
@@ -173,7 +180,8 @@
         <div id="girisAdim2" hidden>
           <p class="pencere-not" id="girisKodBilgi"></p>
           <label class="field"><span>Doğrulama kodu</span>
-            <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+            <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   minlength="6" maxlength="8" pattern="[0-9]{6,8}" required>
           </label>
           <button class="btn btn-primary" id="btnDogrula" type="submit">Doğrula ve gir</button>
         </div>
