@@ -19,7 +19,7 @@ function setup(session) {
       setItem: (key, value) => storage.set(key, value),
       removeItem: (key) => storage.delete(key),
     },
-    fetch: (url) => new Promise((resolve) => pending.push({ url, resolve })),
+    fetch: (url, options) => new Promise((resolve) => pending.push({ url, options, resolve })),
   });
   vm.runInContext(source + "\nObject.assign(globalThis, { durum, oturumuYaz });", ctx);
   ctx.durum.acik = true;
@@ -87,6 +87,23 @@ async function run() {
   status.pending[2].resolve(response({ oturum: true, ucretsiz_kalan: 1 }));
   assert.equal(await duringStatus, null);
   assert.equal(status.ctx.hak(), null, "Geç hesap yanıtı çıkıştan sonra hesabı göstermemeli");
+
+  const signup = setup(null);
+  const eposta = "degerix@example.invalid";
+  const sent = signup.ctx.kodGonder({ eposta });
+  assert.match(signup.pending[0].url, /\/auth\/v1\/otp$/);
+  assert.deepEqual(JSON.parse(signup.pending[0].options.body), { email: eposta, create_user: true });
+  signup.pending[0].resolve(response({}));
+  await sent;
+
+  const verified = signup.ctx.kodDogrula({ eposta, kod: "123456" });
+  assert.match(signup.pending[1].url, /\/auth\/v1\/verify$/);
+  assert.deepEqual(JSON.parse(signup.pending[1].options.body), { email: eposta, token: "123456", type: "email" });
+  signup.pending[1].resolve(response(fresh));
+  await new Promise(setImmediate);
+  assert.equal(signup.pending[2].url, "/api/account");
+  signup.pending[2].resolve(response({ oturum: true, ucretsiz_kalan: 3 }));
+  assert.equal((await verified).access_token, "new");
 
   console.log("account_refresh: eşzamanlı tazeleme, çıkış ve hak güncellemeleri geçti");
 }

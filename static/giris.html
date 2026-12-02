@@ -66,7 +66,7 @@
       </div>
 
       <div id="gIcerik" hidden>
-        <ol class="giris-adimlar" aria-label="Giriş adımları"><li id="gAdimBilgi" aria-current="step">Hesap bilgileri</li><li id="gAdimKod">Doğrulama kodu</li></ol>
+        <ol class="giris-adimlar" aria-label="Giriş adımları"><li id="gAdimBilgi" aria-current="step">E-posta</li><li id="gAdimKod">Doğrulama kodu</li></ol>
         <p class="giris-not" id="gUstNot">Giriş veya yeni hesap için e-postanıza tek kullanımlık kod gönderelim.</p>
 
         <form id="gFormKod">
@@ -74,11 +74,6 @@
             <label class="field"><span>E-posta</span>
               <input id="gEposta" type="email" inputmode="email" autocomplete="email"
                      placeholder="ad@ornek.com" required>
-            </label>
-            <label class="field"><span>Telefon</span>
-              <input id="gTelefon" type="tel" inputmode="tel" autocomplete="tel"
-                     placeholder="05xx xxx xx xx" aria-describedby="gTelefonNot" required>
-              <small id="gTelefonNot">Hesap kaydı için kullanılır. Doğrulama kodu e-postaya gelir.</small>
             </label>
             <button class="btn btn-primary btn-lg giris-submit" id="btnKodGonder" type="submit"><span class="giris-button-icon" aria-hidden="true"></span><span class="giris-button-label">E-posta kodu gönder</span></button>
           </div>
@@ -89,7 +84,7 @@
             <p class="giris-not" id="kodBilgi" role="status"></p>
             <label class="field"><span>Doğrulama kodu</span>
               <input id="gKod" type="text" inputmode="numeric" autocomplete="one-time-code"
-                     maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-describedby="kodBilgi" required>
+                     minlength="6" maxlength="8" pattern="[0-9]{6,8}" aria-describedby="kodBilgi" required>
             </label>
             <button class="btn btn-primary btn-lg giris-submit" id="btnDogrula" type="submit"><span class="giris-button-icon" aria-hidden="true"></span><span class="giris-button-label">Doğrula ve gir</span></button>
             <button class="link-button" id="btnGeri" type="button">E-postayı değiştir</button>

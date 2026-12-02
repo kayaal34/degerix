@@ -91,8 +91,14 @@
         <h2>Hesap bilgileri</h2>
         <dl class="ikili">
           <dt>E-posta</dt><dd id="kimlikEposta">—</dd>
-          <dt>Telefon</dt><dd id="kimlikTelefon">—</dd>
         </dl>
+        <form id="profilFormu" hidden>
+          <label class="field"><span>Ad soyad (isteğe bağlı)</span>
+            <input id="profilAd" type="text" autocomplete="name" maxlength="100">
+          </label>
+          <button class="btn btn-ghost" id="btnProfilKaydet" type="submit">Adı kaydet</button>
+        </form>
+        <p id="profilMesaj" class="kucuk" role="status" hidden></p>
       </section>
 
       <section class="kutu hesap-gecmis" aria-labelledby="gecmisBaslik">

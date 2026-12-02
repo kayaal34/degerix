@@ -434,17 +434,13 @@
     <div class="pencere-ic">
       <button class="pencere-kapat" type="button" data-kapat="girisPenceresi" aria-label="Kapat">&times;</button>
       <h2 id="girisBaslik">Giriş yap</h2>
-      <p class="pencere-alt">İlk üç değerleme ücretsiz. Kayıt için telefonunuz ve kodun gönderileceği bir e-posta yeterli.</p>
+      <p class="pencere-alt">İlk üç değerleme ücretsiz. Giriş veya kayıt için e-postanıza kod gönderelim.</p>
 
-      <form id="formKod" class="pencere-form" novalidate>
+      <form id="formKod" class="pencere-form">
         <div id="girisAdim1">
-          <label class="field"><span>Telefon</span>
-            <input id="girisTelefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required>
-          </label>
           <label class="field"><span>E-posta</span>
             <input id="girisEposta" type="email" inputmode="email" autocomplete="email" placeholder="ad@ornek.com" required>
           </label>
-          <p class="pencere-not">Doğrulama kodu şimdilik e-postayla gönderiliyor; telefonunuz hesabınıza kaydedilir.</p>
           <button class="btn btn-primary" id="btnKodGonder" type="submit">Kod gönder</button>
         </div>
       </form>
@@ -453,7 +449,8 @@
         <div id="girisAdim2" hidden>
           <p class="pencere-not" id="girisKodBilgi"></p>
           <label class="field"><span>Doğrulama kodu</span>
-            <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+            <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   minlength="6" maxlength="8" pattern="[0-9]{6,8}" required>
           </label>
           <button class="btn btn-primary" id="btnDogrula" type="submit">Doğrula ve gir</button>
         </div>

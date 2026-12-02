@@ -1,111 +1,71 @@
 # Supabase kurulumu
 
-Üyelik ve sorgu hakları Supabase üzerinde çalışıyor. Bu dosya, sıfırdan
-çalışır hâle getirmenin tam adımlarını veriyor. Yaklaşık on beş dakika.
+Değerix için ayrı bir Supabase projesi kullanın. Uygulama, üyelik
+değişkenleri tanımlanana kadar misafir modunda çalışır.
 
-Kurulum yapılana kadar uygulama **üyeliksiz** çalışır: değerleme sınırsızdır,
-giriş ekranı "üyelik bu kurulumda kapalı" der. Yani yarım bırakılmış bir
-kurulum siteyi bozmaz.
+## 1. Proje ve şema
 
-## 0. Önce bilinmesi gerekenler
+1. Supabase üzerinde Değerix için ayrı bir proje açın.
+2. Türkiye'ye hizmet veren bu kurulum için Frankfurt bölgesini seçin.
+3. Data API açık, yeni tablolara otomatik API erişimi kapalı ve yeni
+   tablolarda otomatik satır güvenliği açık olsun.
+4. Boş projeye `supabase/migrations/` altındaki dört SQL dosyasını sıra
+   ile uygulayın. SQL Editor kullanıyorsanız dosyaları **tek bir işlem**
+   olarak çalıştırın. Bunun için dosyalardaki iç `begin;` ve `commit;`
+   satırlarını kaldırıp birleştirilmiş sorguyu bir `begin;` ve `commit;`
+   çiftiyle sarın. Hazır bir şemada uygulanmış dosyaları tekrar çalıştırmayın.
 
-- **Ayrı e-posta hesabı açmanıza gerek yok.** Supabase GitHub ile giriş kabul
-  ediyor; mevcut GitHub hesabınız yeterli.
-- **Ücretsiz plan yeter.** Sınır: iki ücretsiz proje. Zaten iki projeniz varsa
-  Supabase yenisini açtırmaz; önce kullanılmayan birini silmeniz gerekir.
-- **Kredi kartı istemiyor.**
-- Uygulamanın kullandığı tek anahtar `anon` (herkese açık) anahtardır.
-  `service_role` anahtarına ihtiyaç yok ve hiçbir yere konmamalı: o anahtar
-  bütün satır güvenliği kurallarını atlar, sunucuya koyulursa bir sızıntı
-  bütün kullanıcıların verisini açar.
+2 Aralık 2026 tarihinde Değerix projesinde
+(`pdupwhyffwflrxoabwpu`) bu şemanın son hâli SQL Editor üzerinden kuruldu.
+Supabase CLI migration geçmişi ayrı yönetilir. Bu projede doğrudan
+`db push` yapmadan önce elle kurulmuş geçişleri CLI geçmişiyle eşleştirin.
 
-## 1. Hesap ve proje
+## 2. E-posta doğrulaması
 
-1. <https://supabase.com> → **Start your project** → **Continue with GitHub**.
-2. **New project**:
-   - **Name:** `degerix`
-   - **Database password:** güçlü bir parola üretin ve **saklayın**
-     (bu parolayı uygulama kullanmıyor ama veritabanına doğrudan bağlanmak
-     gerekirse tek yol odur, kaybolursa sıfırlamak gerekir)
-   - **Region:** `Central EU (Frankfurt)` — kullanıcılar Türkiye'de, en yakın
-     bölge bu. KVKK metni de yurt dışı aktarımın AB'ye olduğunu yazıyor;
-     başka bölge seçerseniz o metni de güncelleyin.
-3. Proje kurulana kadar bir iki dakika bekleyin.
+**Authentication → Sign In / Providers → Email** altında e-posta doğrulaması
+ve e-posta OTP açık. Değerix projesi sekiz haneli kod ve 600 saniye
+geçerlilik kullanır. Telefon sağlayıcısı kapalıdır.
 
-## 2. Tabloları ve işlevleri kur
-
-**SQL Editor** → **New query**. Şu iki dosyanın içeriğini **sırayla** yapıştırıp
-çalıştırın:
-
-1. `supabase/migrations/0001_abonelik.sql` — profiller, abonelikler, sorgu
-   kayıtları, sorgu hakkı işlevleri, satır güvenliği kuralları.
-2. `supabase/migrations/0002_kvkk_haklari.sql` — veri indirme, geçmiş
-   temizleme, hesap silme işlevleri.
-
-Hata vermeden bitmeli. İkinciyi birinciden önce çalıştırırsanız hata alırsınız.
-
-## 3. Doğrulama kodu e-postayla gelsin
-
-**Bu adım atlanırsa giriş ekranı çalışmaz.** Supabase varsayılan olarak
-e-postaya *bağlantı* gönderir; uygulama ise altı haneli *kod* istiyor.
-
-**Authentication → Emails → Magic Link** şablonunda `{{ .ConfirmationURL }}`
+**Authentication → Emails → SMTP Settings** altında doğrulanmış
+göndericiye sahip bir SMTP hesabı gerekir. SMTP bağlandıktan sonra **Confirm
+sign up** ve **Magic link or OTP** şablonlarında `{{ .ConfirmationURL }}`
 yerine `{{ .Token }}` kullanın. Örnek:
 
 ```html
-<h2>Değerix giriş kodunuz</h2>
-<p>Kod: <b>{{ .Token }}</b></p>
-<p>Kodu istemediyseniz bu e-postayı yok sayın.</p>
+<h2>Değerix doğrulama kodunuz</h2>
+<p><strong>{{ .Token }}</strong></p>
+<p>Kod 10 dakika geçerlidir. Bu isteği siz yapmadıysanız e-postayı yok sayabilirsiniz.</p>
 ```
 
-**Authentication → Providers → Email** açık olmalı.
+[Supabase e-posta doğrulaması](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+ve [SMTP ayarları](https://supabase.com/docs/guides/auth/auth-smtp).
 
-> Ücretsiz planda Supabase'in kendi e-posta gönderimi saatte birkaç mesajla
-> sınırlıdır ve istenmeyen klasörüne düşebilir. Gerçek kullanıcı gelmeye
-> başlayınca **Authentication → Emails → SMTP Settings** altından kendi SMTP
-> sağlayıcınızı bağlayın. Test için varsayılan yeterli.
+## 3. Uygulama bağlantısı
 
-## 4. Anahtarları al
+`degerix_quota` rolü başlangıçta `NOLOGIN` olarak kurulur ve yalnızca üç
+kota fonksiyonunu çağırabilir. Test ortamı için bu role benzersiz bir parola
+verilerek `LOGIN` açılır. Bağlantıyı yalnız sunucunun gizli değişkenlerine ekleyin.
+Gösterge panelindeki **Connect** bağlantısından proje hostunu doğrulayın.
+Paylaşımlı Transaction Pooler kullanırsanız kullanıcı adı
+`degerix_quota.<project-ref>` biçimindedir. Parola URL içinde kullanılacaksa
+özel karakterlerini yüzde kodlamayla yazın.
 
-**Project Settings → API**:
-
-- **Project URL** → `SUPABASE_URL`
-- **anon public** → `SUPABASE_ANON_KEY`
-
-`service_role` anahtarını kopyalamayın.
-
-## 5. Uygulamaya ver
-
-Yerelde, depo kökündeki `.env` dosyasına:
-
-```
-SUPABASE_URL=https://xxxxxxxx.supabase.co
-SUPABASE_ANON_KEY=eyJ...
+```dotenv
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_QUOTA_DSN=postgresql://degerix_quota.<project-ref>:<parola>@<pooler-host>:6543/postgres
 ```
 
-Render'da: **Dashboard → degerix → Environment** → aynı iki değişken →
-**Save**, servis yeniden başlar.
+FastAPI, PostgreSQL sertifikasını ve sunucu adını doğrular. Açık anahtar
+ve adres giriş ekranına gider. PostgreSQL parolası sunucuda kalır.
+[Supabase bağlantı rehberi](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
-## 6. Çalıştığını doğrula
+## 4. Test
 
-1. `/api/account` → `{"uyelik": true, ...}` dönmeli. `false` dönüyorsa
-   değişkenler okunmuyor demektir.
-2. `/giris.html` → form görünmeli ("üyelik bu kurulumda kapalı" yazmamalı).
-3. Kendi e-postanızla kod isteyin, gelen kodla girin.
-4. `/hesabim.html` → plan, kalan hak ve boş sorgu geçmişi görünmeli.
-5. Bir değerleme yapın, `/hesabim.html`'e dönün: sorgu geçmişte görünmeli ve
-   kalan hak bir azalmalı.
-6. **Hesabım → Verilerimi indir** ve **Hesabı sil** düğmelerini kendi test
-   hesabınızda bir kez deneyin. KVKK metninde bu haklar vaat ediliyor;
-   çalıştığını görmeden yayına almayın.
-
-## Sorun giderme
-
-| Belirti | Sebebi |
-|---|---|
-| Giriş ekranı "üyelik kapalı" diyor | `SUPABASE_URL` / `SUPABASE_ANON_KEY` okunmuyor |
-| E-postada kod yok, bağlantı var | 3. adım yapılmamış (`{{ .Token }}`) |
-| Kod geliyor ama "doğrulanamadı" | Kodun süresi dolmuş (varsayılan 1 saat) ya da yanlış e-posta |
-| Değerleme 401 veriyor | Oturum açılmamış; normal davranış |
-| Değerleme 402 veriyor | Ücretsiz üç hak bitmiş; normal davranış |
-| Sorgu geçmişi boş kalıyor | `0001_abonelik.sql` çalıştırılmamış |
+- Kendi test adresinize e-posta kodu isteyin. İlk kayıt ve tekrar girişte
+  kodun geldiğini ve hesabın açıldığını doğrulayın.
+- Hesabım ekranında e-postayı ve üç ücretsiz hakkı kontrol edin. İsteğe
+  bağlı ad soyadı kaydedin ve sayfayı yenileyin.
+- Üç değerleme tamamlayın. Dördüncü sorguda `402` beklenir. Geçmişi
+  temizlemek kullanılmış hakları geri vermez.
+- Geçici hesabınızdan kendi verinizi indirin ve hesabı silin.

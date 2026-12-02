@@ -9,7 +9,7 @@
  */
 
 const OTURUM_ANAHTARI = "degerix.oturum";
-const KOD_UZUNLUGU = 6;
+const GECERLI_KOD = /^[0-9]{6,8}$/;
 
 const durum = {
   acik: false,        // üyelik sunucuda tanımlı mı
@@ -113,38 +113,15 @@ export async function jeton() {
 
 /* ---------- kayıt ve giriş ---------- */
 
-export async function kodGonder({ telefon, eposta }) {
-  // Doğrulama kodu bugün e-postayla gidiyor: SMS her sağlayıcıda ücretli ve
-  // hat bağlanmadan telefona kod göndermek sessizce başarısız olur. Telefon
-  // yine de zorunlu alan, profile yazılıyor; hat açıldığında burası
-  // { phone: telefon } ve verify'da type:"sms" olarak değişir, başka bir şey değil.
-  await auth("otp", { email: eposta, create_user: true, data: { phone: telefon } });
+export async function kodGonder({ eposta }) {
+  await auth("otp", { email: eposta, create_user: true });
 }
 
-export async function kodDogrula({ telefon, eposta, kod }) {
+export async function kodDogrula({ eposta, kod }) {
   const veri = await auth("verify", { email: eposta, token: kod, type: "email" });
   oturumuYaz(oturumaCevir(veri));
-  await telefonuYaz(telefon);
   await hakYenile();
   return durum.oturum;
-}
-
-async function telefonuYaz(telefon) {
-  if (!telefon || !durum.oturum?.user_id) return;
-  try {
-    await fetch(`${durum.url}/rest/v1/degerix_profiles?id=eq.${durum.oturum.user_id}`, {
-      method: "PATCH",
-      headers: {
-        apikey: durum.anonKey,
-        Authorization: `Bearer ${durum.oturum.access_token}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({ phone: telefon }),
-    });
-  } catch {
-    /* telefon kaydı giriş akışını düşürmemeli */
-  }
 }
 
 export function cikis() {
@@ -284,7 +261,8 @@ export function girisAc() {
   pencere("#odemePenceresi", false);
   pencere("#girisPenceresi", true);
   $("#girisHata").hidden = true;
-  pencereyeOdaklan($("#girisPenceresi"), $("#girisTelefon"));
+  const adim = $("#girisAdim2");
+  pencereyeOdaklan($("#girisPenceresi"), adim?.hidden ? $("#girisEposta") : $("#girisKod"));
 }
 
 export function odemeDuvari() {
@@ -294,12 +272,6 @@ export function odemeDuvari() {
 }
 
 /* ---------- kurulum ---------- */
-
-function telefonGecerli(değer) {
-  // 05xx xxx xx xx ya da +905xxxxxxxxx
-  const rakamlar = değer.replace(/\D/g, "");
-  return /^(0?5\d{9}|905\d{9})$/.test(rakamlar);
-}
 
 function baglantilariKur() {
   $("#btnGiris")?.addEventListener("click", girisAc);
@@ -315,17 +287,15 @@ function baglantilariKur() {
 
   $("#formKod")?.addEventListener("submit", async (olay) => {
     olay.preventDefault();
-    const telefon = $("#girisTelefon").value.trim();
     const eposta = $("#girisEposta").value.trim();
-    if (!telefonGecerli(telefon)) return hata("Telefon numarasını 05xx xxx xx xx biçiminde girin.");
     if (!eposta.includes("@")) return hata("Kodun gönderileceği e-postayı girin.");
     $("#girisHata").hidden = true;
     $("#btnKodGonder").disabled = true;
     try {
-      await kodGonder({ telefon, eposta });
+      await kodGonder({ eposta });
       $("#girisAdim1").hidden = true;
       $("#girisAdim2").hidden = false;
-      $("#girisKodBilgi").textContent = `${eposta} adresine ${KOD_UZUNLUGU} haneli kod gönderildi.`;
+      $("#girisKodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderildi.`;
       $("#girisKod").focus();
     } catch (sorun) {
       hata(sorun.message);
@@ -337,12 +307,11 @@ function baglantilariKur() {
   $("#formDogrula")?.addEventListener("submit", async (olay) => {
     olay.preventDefault();
     const kod = $("#girisKod").value.trim();
-    if (kod.length < KOD_UZUNLUGU) return hata("Kodu eksiksiz girin.");
+    if (!GECERLI_KOD.test(kod)) return hata("E-postadaki rakamların tamamını girin.");
     $("#girisHata").hidden = true;
     $("#btnDogrula").disabled = true;
     try {
       await kodDogrula({
-        telefon: $("#girisTelefon").value.trim(),
         eposta: $("#girisEposta").value.trim(),
         kod,
       });
