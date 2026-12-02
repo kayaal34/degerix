@@ -430,14 +430,14 @@
     </main>
   </div>
 
-  <div class="pencere" id="girisPenceresi" role="dialog" aria-modal="true" aria-labelledby="girisBaslik" hidden>
+  <div class="pencere hesap-pencere" id="girisPenceresi" role="dialog" aria-modal="true" aria-labelledby="girisBaslik" hidden>
     <div class="pencere-ic">
       <button class="pencere-kapat" type="button" data-kapat="girisPenceresi" aria-label="Kapat">&times;</button>
-      <h2 id="girisBaslik">Giriş yap</h2>
-      <p class="pencere-alt">İlk üç değerleme ücretsiz. Giriş veya kayıt için e-postanıza kod gönderelim.</p>
+      <h2 id="girisBaslik">Hesabınıza giriş yapın</h2>
 
       <form id="formKod" class="pencere-form">
-        <div id="girisAdim1">
+        <div>
+          <p class="pencere-alt">E-postanıza tek kullanımlık bir kod gönderelim.</p>
           <label class="field"><span>E-posta</span>
             <input id="girisEposta" type="email" inputmode="email" autocomplete="email" placeholder="ad@ornek.com" required>
           </label>
@@ -445,28 +445,29 @@
         </div>
       </form>
 
-      <form id="formDogrula" class="pencere-form" novalidate>
+      <form id="formDogrula" class="pencere-form" hidden>
         <div id="girisAdim2" hidden>
-          <p class="pencere-not" id="girisKodBilgi"></p>
+          <p class="pencere-not" id="girisKodBilgi" role="status"></p>
           <label class="field"><span>Doğrulama kodu</span>
             <input id="girisKod" type="text" inputmode="numeric" autocomplete="one-time-code"
                    minlength="6" maxlength="8" pattern="[0-9]{6,8}" required>
           </label>
           <button class="btn btn-primary" id="btnDogrula" type="submit">Doğrula ve gir</button>
+          <button class="link-button" id="girisEpostaDegistir" type="button">E-postayı değiştir</button>
         </div>
       </form>
 
-      <p class="pencere-hata" id="girisHata" hidden></p>
+      <p class="pencere-hata" id="girisHata" role="alert" hidden></p>
     </div>
   </div>
 
-  <div class="pencere" id="odemePenceresi" role="dialog" aria-modal="true" aria-labelledby="odemeBaslik" hidden>
+  <div class="pencere hesap-pencere" id="odemePenceresi" role="dialog" aria-modal="true" aria-labelledby="odemeBaslik" hidden>
     <div class="pencere-ic">
       <button class="pencere-kapat" type="button" data-kapat="odemePenceresi" aria-label="Kapat">&times;</button>
       <h2 id="odemeBaslik">Ücretsiz hakkınız doldu</h2>
-      <p class="pencere-alt">Ücretsiz değerleme haklarınız doldu. Planların durumunu abonelik sayfasından inceleyebilirsiniz.</p>
-      <a class="btn btn-primary" href="abonelik.html">Planlara bak</a>
-      <p class="pencere-not">Geçmiş sorgularınıza Hesabım sayfasından ulaşabilirsiniz.</p>
+      <p class="pencere-alt">Yeni değerlemeler için planları inceleyebilir veya önceki sorgularınıza dönebilirsiniz.</p>
+      <a class="btn btn-primary" href="abonelik.html">Planları incele</a>
+      <a class="btn btn-ghost" href="hesabim.html">Sorgu geçmişim</a>
     </div>
   </div>
 

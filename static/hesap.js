@@ -285,6 +285,20 @@ function baglantilariKur() {
     kutu.hidden = false;
   };
 
+  const doğrulamaAdımı = (doğrula) => {
+    $("#girisBaslik").textContent = doğrula ? "E-postanızı doğrulayın" : "Hesabınıza giriş yapın";
+    $("#formKod").hidden = doğrula;
+    $("#formDogrula").hidden = !doğrula;
+    $("#girisAdim2").hidden = !doğrula;
+    $("#girisHata").hidden = true;
+    $("#girisKod").value = "";
+  };
+
+  $("#girisEpostaDegistir")?.addEventListener("click", () => {
+    doğrulamaAdımı(false);
+    $("#girisEposta").focus();
+  });
+
   $("#formKod")?.addEventListener("submit", async (olay) => {
     olay.preventDefault();
     const eposta = $("#girisEposta").value.trim();
@@ -293,8 +307,7 @@ function baglantilariKur() {
     $("#btnKodGonder").disabled = true;
     try {
       await kodGonder({ eposta });
-      $("#girisAdim1").hidden = true;
-      $("#girisAdim2").hidden = false;
+      doğrulamaAdımı(true);
       $("#girisKodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderildi.`;
       $("#girisKod").focus();
     } catch (sorun) {
@@ -316,9 +329,7 @@ function baglantilariKur() {
         kod,
       });
       pencere("#girisPenceresi", false);
-      $("#girisAdim1").hidden = false;
-      $("#girisAdim2").hidden = true;
-      $("#girisKod").value = "";
+      doğrulamaAdımı(false);
     } catch (sorun) {
       hata(sorun.message);
     } finally {

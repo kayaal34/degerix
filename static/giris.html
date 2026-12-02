@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="giris.css">
+  <link rel="stylesheet" href="giris.css?v=2">
 </head>
 <body class="giris-govde">
   <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -49,8 +49,7 @@
   <main class="giris" id="icerik" tabindex="-1">
     <section class="giris-kutu" aria-labelledby="girisBaslikSayfa">
       <div class="giris-baslik">
-        <h1 id="girisBaslikSayfa">Değerix’e giriş yap</h1>
-        <p>Sorgu geçmişinize ve değerleme haklarınıza erişin.</p>
+        <h1 id="girisBaslikSayfa">Değerix’e giriş</h1>
       </div>
       <div class="giris-yukleniyor" id="gBekleniyor" role="status">
         <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false">
@@ -60,17 +59,23 @@
         <span>Oturum kontrol ediliyor…</span>
       </div>
       <div id="uyelikKapali" hidden>
-        <h2>Misafir olarak devam edin</h2>
-        <p class="giris-not">Bu kurulumda parsel araması ve değerleme hesap açmadan kullanılabilir.</p>
-        <a class="btn btn-primary" href="harita.html#harita">Haritaya git</a>
+        <p class="giris-not">Şu anda haritayı ve parsel değerlemeyi hesap açmadan kullanabilirsiniz.</p>
+        <a class="btn btn-primary giris-submit" href="harita.html#harita">Haritayı aç</a>
+      </div>
+      <div id="gBaglantiHatasi" hidden>
+        <p class="giris-not">Hesap servisine şu anda ulaşılamıyor. Biraz sonra yeniden deneyebilirsiniz.</p>
+        <a class="btn btn-primary giris-submit" href="">Yeniden dene</a>
       </div>
 
       <div id="gIcerik" hidden>
-        <ol class="giris-adimlar" aria-label="Giriş adımları"><li id="gAdimBilgi" aria-current="step">E-posta</li><li id="gAdimKod">Doğrulama kodu</li></ol>
-        <p class="giris-not" id="gUstNot">Giriş veya yeni hesap için e-postanıza tek kullanımlık kod gönderelim.</p>
+        <ol class="giris-adimlar" aria-label="Giriş adımları">
+          <li id="gAdimBilgi" aria-current="step">E-posta</li>
+          <li id="gAdimKod">Doğrulama</li>
+        </ol>
+        <p class="giris-not" id="gUstNot">Giriş yapmak veya hesap açmak için e-postanıza tek kullanımlık kod gönderelim.</p>
 
         <form id="gFormKod">
-          <div id="adim1">
+          <div>
             <label class="field"><span>E-posta</span>
               <input id="gEposta" type="email" inputmode="email" autocomplete="email"
                      placeholder="ad@ornek.com" required>
@@ -79,7 +84,7 @@
           </div>
         </form>
 
-        <form id="gFormDogrula">
+        <form id="gFormDogrula" hidden>
           <div id="adim2" hidden>
             <p class="giris-not" id="kodBilgi" role="status"></p>
             <label class="field"><span>Doğrulama kodu</span>
@@ -87,7 +92,10 @@
                      minlength="6" maxlength="8" pattern="[0-9]{6,8}" aria-describedby="kodBilgi" required>
             </label>
             <button class="btn btn-primary btn-lg giris-submit" id="btnDogrula" type="submit"><span class="giris-button-icon" aria-hidden="true"></span><span class="giris-button-label">Doğrula ve gir</span></button>
-            <button class="link-button" id="btnGeri" type="button">E-postayı değiştir</button>
+            <div class="giris-kod-eylemler">
+              <button class="link-button" id="btnGeri" type="button">E-postayı değiştir</button>
+              <button class="link-button" id="btnYeniKod" type="button">Yeni kod iste</button>
+            </div>
           </div>
         </form>
 
@@ -97,7 +105,6 @@
       </div>
 
       <div id="girisliyiz" hidden>
-        <h2>Zaten giriştesiniz</h2>
         <p class="giris-not" id="kimlikSatiri"></p>
         <div class="giris-eylemler">
           <a class="btn btn-primary" href="harita.html">Değerleme yap</a>
@@ -105,8 +112,14 @@
           <button class="btn btn-ghost" id="btnCikisYap" type="button">Çıkış yap</button>
         </div>
       </div>
+      <a class="giris-misafir" id="gMisafir" href="harita.html#harita" hidden>Hesapsız haritayı keşfet <span aria-hidden="true">↗</span></a>
     </section>
-    <a class="giris-misafir" id="gMisafir" href="harita.html#harita">Hesapsız haritayı keşfet <span aria-hidden="true">↗</span></a>
+    <aside class="giris-rehber" aria-labelledby="girisRehberBaslik">
+      <div class="giris-rehber-icerik">
+        <h2 id="girisRehberBaslik">Parsel sorgularınız tek yerde.</h2>
+        <p>Önceki değerlemelerinize dönün ve kalan sorgu haklarınızı takip edin.</p>
+      </div>
+    </aside>
   </main>
 
   <footer class="site-footer">

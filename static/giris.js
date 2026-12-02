@@ -14,13 +14,25 @@ const $ = (seçici) => document.querySelector(seçici);
 
 const kutular = {
   kapali: $("#uyelikKapali"),
+  baglanti: $("#gBaglantiHatasi"),
   giris: $("#gIcerik"),
   girisli: $("#girisliyiz"),
 };
 
+const başlıklar = {
+  kapali: "Misafir olarak devam edin",
+  baglanti: "Giriş şu anda kullanılamıyor",
+  giris: "Değerix’e giriş",
+  girisli: "Oturumunuz açık",
+};
+const yenidenİste = $("#btnYeniKod");
+let yenidenİstemeZamanı = 0;
+let geriSayım;
+
 function göster(hangi) {
   $("#gBekleniyor").hidden = true;
-  $("#gMisafir").hidden = hangi !== "giris";
+  $("#girisBaslikSayfa").textContent = başlıklar[hangi];
+  $("#gMisafir").hidden = hangi !== "giris" && hangi !== "baglanti";
   for (const [ad, kutu] of Object.entries(kutular)) {
     if (kutu) kutu.hidden = ad !== hangi;
   }
@@ -41,13 +53,32 @@ function meşgul(düğme, çalışıyor, etiket) {
 }
 
 function doğrulamaAdımı(doğrulama) {
-  $("#adim1").hidden = doğrulama;
+  $("#gFormKod").hidden = doğrulama;
+  $("#gFormDogrula").hidden = !doğrulama;
   $("#adim2").hidden = !doğrulama;
   $("#gUstNot").hidden = doğrulama;
+  $("#girisBaslikSayfa").textContent = doğrulama ? "E-postanızı doğrulayın" : başlıklar.giris;
   const aktif = doğrulama ? "#gAdimKod" : "#gAdimBilgi";
   const pasif = doğrulama ? "#gAdimBilgi" : "#gAdimKod";
   $(aktif).setAttribute("aria-current", "step");
   $(pasif).removeAttribute("aria-current");
+}
+
+function yenidenİstemeDurumu() {
+  clearTimeout(geriSayım);
+  const kalan = Math.max(0, Math.ceil((yenidenİstemeZamanı - Date.now()) / 1000));
+  yenidenİste.disabled = kalan > 0;
+  yenidenİste.textContent = kalan ? `Yeni kod (${kalan} sn)` : "Yeni kod iste";
+  if (kalan && !$("#gFormDogrula").hidden) geriSayım = setTimeout(yenidenİstemeDurumu, 1000);
+}
+
+async function kodİste(eposta) {
+  await Hesap.kodGonder({ eposta });
+  $("#kodBilgi").textContent = `${eposta} adresine gönderilen kodu girin. Gelmediyse istenmeyen posta klasörüne bakın.`;
+  yenidenİstemeZamanı = Date.now() + 60_000;
+  doğrulamaAdımı(true);
+  yenidenİstemeDurumu();
+  $("#gKod").focus();
 }
 
 /* Giriş sonrası nereye? Sayfaya ?devam=... ile gelinmişse oraya, yoksa
@@ -74,9 +105,19 @@ function girişliÇiz() {
 }
 
 async function kur() {
-  const açık = await Hesap.kur();
-  if (!açık) {
+  const yanıt = await fetch("/api/account");
+  const ayar = yanıt.ok ? await yanıt.json() : null;
+  if (ayar?.uyelik === false) {
     göster("kapali");
+    return;
+  }
+  if (ayar?.uyelik !== true) {
+    göster("baglanti");
+    return;
+  }
+  await Hesap.kur(ayar);
+  if (!Hesap.hak()) {
+    göster("baglanti");
     return;
   }
   if (Hesap.hak()?.oturum && await Hesap.jeton()) {
@@ -97,11 +138,7 @@ $("#gFormKod").addEventListener("submit", async (olay) => {
   const düğme = $("#btnKodGonder");
   meşgul(düğme, true, "Kod gönderiliyor…");
   try {
-    await Hesap.kodGonder({ eposta });
-    $("#kodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderdik. ` +
-      "Gelmezse istenmeyen klasörüne bakın.";
-    doğrulamaAdımı(true);
-    $("#gKod").focus();
+    await kodİste(eposta);
   } catch (sorun) {
     hata(sorun?.message || "Kod gönderilemedi. Birazdan tekrar deneyin.");
   } finally {
@@ -135,7 +172,24 @@ $("#btnGeri").addEventListener("click", () => {
   hata("");
   $("#gKod").value = "";
   doğrulamaAdımı(false);
+  clearTimeout(geriSayım);
   $("#gEposta").focus();
+});
+
+yenidenİste.addEventListener("click", async () => {
+  const geri = $("#btnGeri");
+  yenidenİste.disabled = true;
+  geri.disabled = true;
+  hata("");
+  try {
+    await kodİste($("#gEposta").value.trim());
+    $("#gKod").value = "";
+  } catch (sorun) {
+    hata(sorun?.message || "Yeni kod gönderilemedi.");
+    yenidenİstemeDurumu();
+  } finally {
+    geri.disabled = false;
+  }
 });
 
 $("#btnCikisYap").addEventListener("click", () => {
@@ -144,8 +198,4 @@ $("#btnCikisYap").addEventListener("click", () => {
   $("#gEposta").focus();
 });
 
-kur().catch((sorun) => {
-  göster("giris");
-  hata("Hesap servisine ulaşılamadı. Birazdan tekrar deneyin.");
-  console.warn("Giriş ekranı:", sorun);
-});
+kur().catch(() => göster("baglanti"));

@@ -1338,6 +1338,29 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
 }
 .pencere-kapat:hover { background: var(--surface-2); color: var(--ink); }
 
+.hesap-pencere .pencere-ic {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(21px, 4vw, 32px);
+  gap: 13px;
+  border-radius: 18px;
+}
+.hesap-pencere .pencere-ic::before { content: none; }
+.hesap-pencere .pencere-ic h2 { padding-inline-end: 34px; font-size: clamp(24px, 5vw, 31px); line-height: 1.13; }
+.hesap-pencere .pencere-alt, .hesap-pencere .pencere-not { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.hesap-pencere .pencere-form .field { margin-block: 13px; }
+.hesap-pencere .pencere-form input { min-height: 46px; font-size: 16px; }
+.hesap-pencere .btn, .hesap-pencere .link-button { min-height: 44px; }
+.hesap-pencere .pencere-kapat { width: 44px; height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hesap-pencere, .hesap-pencere .pencere-ic { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hesap-pencere { backdrop-filter: none; }
+}
+
 @media print { .hesap-bar, .pencere { display: none !important; } }
 
 /* ---------- Çerez onayı ---------- */
