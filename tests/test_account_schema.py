@@ -54,8 +54,8 @@ def pg():
         with closing(connect()) as db, db, db.cursor() as cursor:
             if role == "authenticated":
                 cursor.execute("set local role authenticated")
-            elif role == "service_role":
-                cursor.execute("set local role service_role")
+            elif role == "degerix_quota":
+                cursor.execute("set local role degerix_quota")
             if user is not None:
                 cursor.execute("select set_config('request.jwt.claim.sub', %s, true)", (user,))
             cursor.execute(sql, params)
@@ -72,11 +72,11 @@ def new_user(pg):
 
 def reserve(pg, user):
     return pg("select public.degerix_sorgu_ac(%s, 'Bursa', null, null, null, null, null, '1503/17')",
-              (user,), role="service_role")[0][0]
+              (user,), role="degerix_quota")[0][0]
 
 
 def test_quota_reservation_requires_server_role_and_profile_quota_is_read_only(pg):
-    invoke, finish, refund, edit, anon_read = pg("""
+    permissions = pg("""
         select has_function_privilege('authenticated',
                    'public.degerix_sorgu_ac(uuid,text,text,double precision,double precision,numeric,text,text)', 'execute'),
                has_function_privilege('authenticated',
@@ -84,9 +84,13 @@ def test_quota_reservation_requires_server_role_and_profile_quota_is_read_only(p
                has_function_privilege('authenticated',
                    'public.degerix_sorgu_iptal(uuid,bigint)', 'execute'),
                has_column_privilege('authenticated', 'public.degerix_profiles', 'free_quota', 'update'),
-               has_function_privilege('anon', 'public.degerix_hak_durumu()', 'execute')
+               has_function_privilege('anon', 'public.degerix_hak_durumu()', 'execute'),
+               has_function_privilege('service_role',
+                   'public.degerix_sorgu_ac(uuid,text,text,double precision,double precision,numeric,text,text)', 'execute'),
+               has_table_privilege('degerix_quota', 'public.degerix_queries', 'select'),
+               has_column_privilege('authenticated', 'public.degerix_profiles', 'full_name', 'update')
     """)[0]
-    assert (invoke, finish, refund, edit, anon_read) == (False, False, False, False, False)
+    assert permissions == (False, False, False, False, False, False, False, True)
 
 
 def test_upgrade_preserves_legacy_history_and_used_quota(pg):
@@ -121,7 +125,7 @@ def test_failed_and_expired_reservations_can_be_replaced(pg):
     user = new_user(pg)
     failed = reserve(pg, user)["sorgu_id"]
     expired = reserve(pg, user)["sorgu_id"]
-    pg("select public.degerix_sorgu_iptal(%s, %s)", (user, failed), role="service_role")
+    pg("select public.degerix_sorgu_iptal(%s, %s)", (user, failed), role="degerix_quota")
     pg("update public.degerix_queries set created_at = now() - interval '16 minutes' where id = %s", (expired,))
     status = pg("select public.degerix_hak_durumu()", role="authenticated", user=user)[0][0]
     assert status["ucretsiz_kalan"] == 3
@@ -159,8 +163,8 @@ def test_history_cleanup_survives_late_completion_and_account_deletion(pg):
 
     cleared = pg("select public.degerix_gecmisimi_sil()", role="authenticated", user=user)[0][0]
     assert cleared["temizlenen"] == 1
-    pg("select public.degerix_sorgu_sonuc(%s, %s, 3400, 400000)", (user, request_id), role="service_role")
-    pg("select public.degerix_sorgu_iptal(%s, %s)", (user, request_id), role="service_role")
+    pg("select public.degerix_sorgu_sonuc(%s, %s, 3400, 400000)", (user, request_id), role="degerix_quota")
+    pg("select public.degerix_sorgu_iptal(%s, %s)", (user, request_id), role="degerix_quota")
 
     exported = pg("select public.degerix_verilerim()", role="authenticated", user=user)[0][0]
     assert len(exported["sorgular"]) == 1

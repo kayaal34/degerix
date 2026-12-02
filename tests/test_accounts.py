@@ -105,13 +105,13 @@ def test_bearer_ayristirma():
 def test_configured_uc_degeri_birden_ister(monkeypatch):
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
-    monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
+    monkeypatch.delenv("SUPABASE_QUOTA_DSN", raising=False)
     assert accounts.configured() is False
     monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co")
     assert accounts.configured() is False
     monkeypatch.setenv("SUPABASE_ANON_KEY", "sb_publishable_test")
     assert accounts.configured() is False
-    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_test")
+    monkeypatch.setenv("SUPABASE_QUOTA_DSN", "postgresql://degerix_quota@localhost/postgres")
     assert accounts.configured() is True
     assert accounts.public_config()["supabase_anon_key"] == "sb_publishable_test"
     monkeypatch.setenv("SUPABASE_ANON_KEY", "sb_secret_not_public")
