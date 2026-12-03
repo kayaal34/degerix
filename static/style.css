@@ -134,7 +134,6 @@
   --photo-control-hover: #344b75;
   --photo-control-disabled: #a8bdb0;
   --photo-tooltip: #172d25;
-  --photo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23d9eee1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --inverse-panel: var(--brand-deep);
   --inverse-ink: var(--on-photo);
   --inverse-muted: var(--on-photo-muted);
@@ -1879,34 +1878,6 @@ h1, h2, .sayfa h1, .kutu h2 {
      3. en altta kağıt rengi
    Hiçbiri %8'den güçlü değil: arka plan fark edilmemeli, yalnızca
    sayfanın üstündeki kartların kenarı belli olmalı. */
-
-/* Gradyanlar body'nin KENDİ katmanları olarak duruyor, ::before olarak
-   değil. Denedim ve görünmedi: body'nin arka planı tuvale yayılıyor,
-   z-index:-1 verilen sözde öğe o tuvalin ARKASINA düşüyor ve hiç
-   boyanmıyor. Katman olarak verince düz renk en alta, ışıklar üstüne. */
-body {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(1100px 620px at 10% -6%, rgb(20 84 58 / 13%), transparent 58%),
-    radial-gradient(900px 560px at 94% 6%, rgb(156 123 63 / 10%), transparent 56%),
-    radial-gradient(820px 560px at 52% 106%, rgb(20 84 58 / 8%), transparent 60%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-}
-:root[data-theme="dark"] body {
-  background-image:
-    radial-gradient(1100px 620px at 10% -6%, rgb(90 163 124 / 15%), transparent 58%),
-    radial-gradient(900px 560px at 94% 6%, rgb(180 144 74 / 10%), transparent 56%),
-    radial-gradient(820px 560px at 52% 106%, rgb(90 163 124 / 9%), transparent 60%);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body {
-    background-image:
-      radial-gradient(1100px 620px at 10% -6%, rgb(90 163 124 / 15%), transparent 58%),
-      radial-gradient(900px 560px at 94% 6%, rgb(180 144 74 / 10%), transparent 56%),
-      radial-gradient(820px 560px at 52% 106%, rgb(90 163 124 / 9%), transparent 60%);
-  }
-}
 
 /* ======================================================================
    YÜZEYLER

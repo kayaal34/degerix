@@ -15,18 +15,8 @@
     backdrop-filter: none;
   }
 
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    @media (prefers-reduced-transparency: no-preference) {
-      .dx-header {
-        background: color-mix(in srgb, var(--surface) 89%, transparent);
-        -webkit-backdrop-filter: blur(16px) saturate(125%);
-        backdrop-filter: blur(16px) saturate(125%);
-      }
-    }
-  }
-
   .dx-header-inner {
-    width: min(1232px, calc(100% - clamp(28px, 8vw, 96px)));
+    width: min(1160px, calc(100% - clamp(32px, 7vw, 96px)));
     min-height: 68px;
     margin-inline: auto;
     display: grid;
@@ -78,13 +68,6 @@
     cursor: pointer;
   }
   select:disabled { cursor: default; }
-  .home-search select {
-    --dx-picker-bg: var(--photo-picker);
-    --dx-picker-ink: var(--glass-ink);
-    --dx-picker-edge: var(--glass-edge);
-    --dx-picker-active: var(--photo-selection);
-    --dx-picker-mark: var(--glass-accent);
-  }
   :is(.parcel-quick, .hero-map-picker) select {
     appearance: none;
     padding-inline-end: 32px;
@@ -93,13 +76,6 @@
     background-position: right 12px center;
     background-size: 12px 8px;
   }
-  .home-search .parcel-quick select {
-    background-image: var(--photo-chevron);
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 12px 8px;
-  }
-
   @supports (appearance: base-select) and selector(::picker(select)) {
     :is(.home-search .parcel-quick, .hero-map-picker, .field) select {
       appearance: base-select;
@@ -180,7 +156,7 @@
   }
   .btn-primary:not(:disabled):hover { background: var(--brand-hover); box-shadow: none; }
 
-  .site-footer { padding: 28px max(16px, calc((100% - 1232px) / 2)); background: var(--surface); }
+  .site-footer { padding: 28px max(16px, calc((100% - 1160px) / 2)); background: var(--surface); }
   .footer-baglantilar { row-gap: 1px; }
   .footer-baglantilar a { display: inline-flex; min-height: 37px; align-items: center; }
 

@@ -60,11 +60,11 @@ def render(generated: date, revision: str) -> str:
         </summary>
         <div class="sample-body">
           <nav class="rapor-bolumleri" aria-label="Rapor bölümleri">
-            <a href="#summary-title"><strong>Değer aralığı</strong><span>Alt, üst ve orta tahmin</span></a>
-            <a href="#parcel-source"><strong>Parsel kaydı</strong><span>Tapu ve örnek girdiler</span></a>
-            <a href="#data-source"><strong>Veri kaynakları</strong><span>Fiyat dönemi ve model</span></a>
-            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong><span>Modelin üç senaryosu</span></a>
-            <a href="#factors-title"><strong>Hesabın dayanakları</strong><span>Değeri etkileyen bilgiler</span></a>
+            <a href="#summary-title"><strong>Değer aralığı</strong></a>
+            <a href="#parcel-source"><strong>Parsel kaydı</strong></a>
+            <a href="#data-source"><strong>Veri kaynakları</strong></a>
+            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong></a>
+            <a href="#factors-title"><strong>Hesabın dayanakları</strong></a>
           </nav>
           <section class="sample-summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Modelin tahmin aralığı</h2>

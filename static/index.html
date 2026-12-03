@@ -18,15 +18,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=atlas2">
-  <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=atlas1">
-  <link rel="stylesheet" href="kesif.css?v=atlas1">
-  <link rel="stylesheet" href="ornek-rapor.css?v=atlas1">
+  <link rel="stylesheet" href="style.css?v=20261203b">
+  <link rel="stylesheet" href="degerix-ui.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=8">
+  <link rel="stylesheet" href="kesif.css?v=20261203b">
+  <link rel="stylesheet" href="ornek-rapor.css?v=6">
   <script>
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
-  <script src="anasayfa-parsel.js?v=2" defer></script>
+  <script src="anasayfa-parsel.js?v=3" defer></script>
   <script src="anasayfa-arama.js" defer></script>
   <script src="anasayfa-harita.js?v=2" defer></script>
   <script src="anasayfa-hareket.js?v=3" defer></script>
@@ -70,15 +70,14 @@
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-shell hero-inner">
         <div class="hero-text">
-          <h1 id="home-title">Parseli bulun. <em>Değerini görün.</em></h1>
-          <p class="home-lead">Türkiye genelinde arsa ve tarla sorgulayın. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını birlikte görün.</p>
+          <h1 id="home-title">Arsa ve parsel değerleme</h1>
+          <p class="home-lead">Ada ve parsel numarasıyla tapu kaydını bulun. Konumu, alanı ve tahmini değer aralığını inceleyin.</p>
           <div class="kesif-hero-eylemler">
-            <a class="btn btn-primary" href="#ornek">Örnek raporu aç <span aria-hidden="true">↗</span></a>
+            <a class="kesif-hero-link" href="#ornek">Örnek rapor <span aria-hidden="true">↘</span></a>
             <a class="kesif-hero-link" id="homeSignup" href="giris.html?mod=kayit" hidden>Hesap aç <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="home-search" id="arama">
-          <h2>Parsel sorgula</h2>
           <div class="home-search-nav">
             <div class="home-search-tabs" id="homeSearchModes" role="group" aria-label="Arama yöntemi" hidden>
               <button type="button" id="homeParcelMode" aria-pressed="true" aria-controls="homeParcelPanel">Ada / parsel</button>
@@ -100,7 +99,6 @@
                   <label for="quickParcel" data-durum="bekliyor"><span>Parsel</span><input id="quickParcel" name="parsel" inputmode="numeric" pattern="[0-9]{1,7}" maxlength="7" required placeholder="Ör. 17"></label>
                 </div>
                 <button class="btn btn-primary" id="quickSubmit" type="submit" disabled>Parseli bul <span aria-hidden="true">→</span></button>
-                <div class="quick-meter" aria-hidden="true"><span id="quickMeter"></span></div>
                 <p class="quick-status" id="quickStatus" role="status"></p>
                 <button class="quick-retry" id="quickRetry" type="button" hidden>Listeyi yeniden yükle</button>
               </fieldset>
@@ -123,23 +121,16 @@
       </div>
     </section>
 
-    <section class="home-shell kesif-ozet" aria-label="Değerix araçları" data-beliren>
-      <a href="#arama"><strong>Parsel sorgula</strong><span>Tapu alanı, nitelik ve sınır</span><span aria-hidden="true">↗</span></a>
-      <a href="#bolge"><strong>Bölge keşfet</strong><span>İllere göre konut m² fiyatları</span><span aria-hidden="true">↗</span></a>
-      <a href="#ornek"><strong>Raporu incele</strong><span>Değer aralığı ve hesap dayanakları</span><span aria-hidden="true">↗</span></a>
-    </section>
-
     <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title" data-beliren>
       <div class="home-atlas-intro">
-        <h2 id="atlas-title">Bölge keşfi</h2>
-        <p>İllerin konut birim fiyatlarını karşılaştırın. Bölge ekranında ilçeleri, mahalleleri ve mevcut ilan kayıtlarını inceleyin.</p>
-        <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
+        <h2 id="atlas-title">İllere göre konut fiyatları</h2>
+        <p>Merkez Bankası konut verilerini haritada veya listede karşılaştırın. Bir il seçerek ilçe ve mahalleleri inceleyin.</p>
+        <a class="home-detail-link" href="harita.html#turkiye">Bölge haritasını aç <span aria-hidden="true">↗</span></a>
       </div>
       <figure class="hero-harita">
         <div class="hero-map-title">
           <div>
-            <h3>Türkiye konut fiyatları</h3>
-            <p>İl düzeyinde konut birim fiyatı · TL/m²</p>
+            <h3>Türkiye · TL/m²</h3>
           </div>
           <div class="hero-map-gorunum" role="group" aria-label="Görünüm" hidden>
             <button type="button" id="gorunumHarita" aria-pressed="true">Harita</button>
@@ -172,19 +163,6 @@
       </figure>
     </section>
 
-    <section class="home-shell kesif-hikaye" aria-labelledby="hikaye-baslik" data-beliren>
-      <div>
-        <h2 id="hikaye-baslik">Rakamın arkasındaki bilgileri görün.</h2>
-        <p>Tapu kaydından gelen alan ve niteliği, sizin eklediğiniz imar ve altyapı bilgilerinden ayrı okuyun. Değer aralığını etkileyen varsayımları raporda adım adım inceleyin.</p>
-        <a class="home-detail-link" href="hakkimizda.html#kaynaklar">Veri kaynaklarına bak <span aria-hidden="true">↗</span></a>
-      </div>
-      <dl class="kesif-veri" aria-label="Rapordaki bilgi türleri">
-        <div><dt>Tapu kaydı</dt><dd>Sınır, alan ve nitelik</dd></div>
-        <div><dt>Ek bilgiler</dt><dd>İmar, yol ve altyapı</dd></div>
-        <div><dt>Tahmin</dt><dd>Değer aralığı ve varsayımlar</dd></div>
-      </dl>
-    </section>
-
     <!-- ORNEK RAPOR BASI -->
     <!-- Üretim: python -m tools.build_example_report --date 2026-11-26 --revision 44122ae1c201298d7f14e32b7c540fd5bea88464 -->
     <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
@@ -198,11 +176,11 @@
         </summary>
         <div class="sample-body">
           <nav class="rapor-bolumleri" aria-label="Rapor bölümleri">
-            <a href="#summary-title"><strong>Değer aralığı</strong><span>Alt, üst ve orta tahmin</span></a>
-            <a href="#parcel-source"><strong>Parsel kaydı</strong><span>Tapu ve örnek girdiler</span></a>
-            <a href="#data-source"><strong>Veri kaynakları</strong><span>Fiyat dönemi ve model</span></a>
-            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong><span>Modelin üç senaryosu</span></a>
-            <a href="#factors-title"><strong>Hesabın dayanakları</strong><span>Değeri etkileyen bilgiler</span></a>
+            <a href="#summary-title"><strong>Değer aralığı</strong></a>
+            <a href="#parcel-source"><strong>Parsel kaydı</strong></a>
+            <a href="#data-source"><strong>Veri kaynakları</strong></a>
+            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong></a>
+            <a href="#factors-title"><strong>Hesabın dayanakları</strong></a>
           </nav>
           <section class="sample-summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Modelin tahmin aralığı</h2>
@@ -256,11 +234,10 @@
       <div id="nasil-calisir" data-beliren>
         <h2>Nasıl çalışır?</h2>
         <ol class="home-steps">
-          <li><span aria-hidden="true">01</span><b>Parseli seçin</b><p>Ada ve parsel numarasıyla arayın veya haritada bir konum seçin.</p></li>
-          <li><span aria-hidden="true">02</span><b>Bildiklerinizi ekleyin</b><p>İmar, yol ve altyapı bilgilerini tamamlayın. Emin olmadığınızda “Bilmiyorum”u seçin.</p></li>
-          <li><span aria-hidden="true">03</span><b>Değer aralığını inceleyin</b><p>Hesabın girdilerini ve kaynaklarını görün. İsterseniz raporu PDF olarak kaydedin.</p></li>
+          <li><b>Parseli seçin</b><p>Ada ve parsel numarasıyla arayın veya haritada bir konum seçin.</p></li>
+          <li><b>Bildiklerinizi ekleyin</b><p>İmar, yol ve altyapı bilgilerini tamamlayın. Emin olmadığınızda “Bilmiyorum”u seçin.</p></li>
+          <li><b>Değer aralığını inceleyin</b><p>Hesabın girdilerini ve kaynaklarını görün. İsterseniz raporu PDF olarak kaydedin.</p></li>
         </ol>
-        <a class="home-detail-link" href="abonelik.html">Planları ve sorgu haklarını incele <span aria-hidden="true">↗</span></a>
       </div>
       <div id="yontem" data-beliren>
         <h2>Hesap nasıl yapılır?</h2>

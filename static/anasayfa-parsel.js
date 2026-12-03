@@ -9,7 +9,6 @@
   const status = document.querySelector("#quickStatus");
   const block = document.querySelector("#quickBlock");
   const parcel = document.querySelector("#quickParcel");
-  const meter = document.querySelector("#quickMeter");
   const retry = document.querySelector("#quickRetry");
   const sort = new Intl.Collator("tr");
   let pending;
@@ -27,7 +26,6 @@
       if (!ready) firstEmpty = false;
       field.closest("label").dataset.durum = ready ? "tamam" : next ? "siradaki" : field.disabled ? "bekliyor" : "hazir";
     }
-    meter.style.width = (100 * complete / fields.length) + "%";
     submit.disabled = complete !== fields.length;
   }
 

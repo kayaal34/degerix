@@ -40,7 +40,7 @@
 .hesap-page .kutu .kucuk { font-size: 13px; }
 
 .hesap-page .hesap-haklar {
-  background: radial-gradient(ellipse at 28% 44%, var(--surface-2), transparent 72%), var(--brand-soft);
+  background: var(--surface-2);
 }
 .hesap-kota { display: flex; align-items: center; gap: clamp(11px, 2.8vw, 23px); margin-block: 3px 8px; }
 .hesap-kota-grafik {
