@@ -297,5 +297,7 @@ document.addEventListener("degerix-oturum-kapandi", () => {
   if (!$("#hesapIcerik").hidden) durumuCiz(null);
 });
 
+bölüm("#hesapYedek", false);
+bölüm("#hesapYukleniyor", true);
 baslat().catch(() => bölüm("#hesapBaglantiHatasi", true))
   .finally(() => bölüm("#hesapYukleniyor", false));

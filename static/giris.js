@@ -11,6 +11,8 @@
 import * as Hesap from "./hesap.js?v=4";
 
 const $ = (seçici) => document.querySelector(seçici);
+$("#girisYedek").hidden = true;
+$("#gBekleniyor").hidden = false;
 const bağlantı = new URLSearchParams(location.search);
 const kayıt = bağlantı.get("mod") === "kayit";
 

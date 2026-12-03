@@ -55,16 +55,13 @@
       <a class="btn btn-primary" href="harita.html#ada-parsel">Yeni parsel sorgula</a>
     </header>
 
-    <div class="hesap-durum" id="hesapYukleniyor" role="status">
+    <div class="hesap-durum" id="hesapYukleniyor" role="status" hidden>
       <span class="hesap-durum-nokta" aria-hidden="true"></span> Hesap bilgileri yükleniyor…
     </div>
-    <noscript>
-      <style>#hesapYukleniyor { display: none; }</style>
-      <div class="kutu hesap-durum">
+    <div class="kutu hesap-durum" id="hesapYedek">
         <p>Hesap bilgilerini görüntülemek için JavaScript’i etkinleştirin.</p>
         <a class="btn btn-primary" href="./">Ana sayfaya dön</a>
-      </div>
-    </noscript>
+    </div>
 
     <section class="kutu hesap-durum" id="hesapBaglantiHatasi" hidden>
       <h2>Hesap servisine erişilemedi</h2>
@@ -215,7 +212,7 @@
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
 
-  <script type="module" src="hesabim.js?v=2"></script>
+  <script type="module" src="hesabim.js?v=3"></script>
   <script src="tema.js?v=2"></script>
   <script src="cerez.js"></script>
 </body>
