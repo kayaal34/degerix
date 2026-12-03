@@ -16,13 +16,13 @@
   <script src="site-acilis.js?v=3"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,500&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=atlas1">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=7">
-  <link rel="stylesheet" href="kesif.css">
-  <link rel="stylesheet" href="ornek-rapor.css">
+  <link rel="stylesheet" href="landing.css?v=atlas1">
+  <link rel="stylesheet" href="kesif.css?v=atlas1">
+  <link rel="stylesheet" href="ornek-rapor.css?v=atlas1">
   <script>
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
@@ -70,14 +70,15 @@
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-shell hero-inner">
         <div class="hero-text">
-          <h1 id="home-title">Parselinizi bulun.<br>Değerini araştırın.</h1>
+          <h1 id="home-title">Parseli bulun. <em>Değerini görün.</em></h1>
           <p class="home-lead">Türkiye genelinde arsa ve tarla sorgulayın. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını birlikte görün.</p>
           <div class="kesif-hero-eylemler">
-            <a class="btn btn-primary" href="giris.html?mod=kayit">Hesap aç</a>
-            <a class="kesif-hero-link" href="#bolge">Türkiye haritasını keşfet <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-primary" href="#ornek">Örnek raporu aç <span aria-hidden="true">↗</span></a>
+            <a class="kesif-hero-link" href="giris.html?mod=kayit">Hesap aç <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="home-search" id="arama">
+          <h2>Parsel sorgula</h2>
           <div class="home-search-nav">
             <div class="home-search-tabs" id="homeSearchModes" role="group" aria-label="Arama yöntemi" hidden>
               <button type="button" id="homeParcelMode" aria-pressed="true" aria-controls="homeParcelPanel">Ada / parsel</button>
@@ -187,16 +188,22 @@
     <!-- ORNEK RAPOR BASI -->
     <!-- Üretim: python -m tools.build_example_report --date 2026-11-26 --revision 44122ae1c201298d7f14e32b7c540fd5bea88464 -->
     <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
-      <h2 id="ornek-baslik">Örnek parsel raporu</h2>
-      <p>Değerleme aralığını, kullanılan verileri ve hesabın nasıl yapıldığını inceleyin.</p>
+      <div class="rapor-giris"><h2 id="ornek-baslik">Örnek parsel raporu</h2>
+      <p>Mudanya’dan bir örnek üzerinden değer aralığını, modelin girdilerini ve hesap adımlarını keşfedin.</p></div>
       <details class="report-sample">
         <summary class="home-specimen">
-          <span class="specimen-label">Rapor ayrıntıları</span>
           <strong class="specimen-title">Mudanya, Bursa</strong>
           <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · 4.683,02&nbsp;m²</span>
           <span class="specimen-arrow" aria-hidden="true"></span>
         </summary>
         <div class="sample-body">
+          <nav class="rapor-bolumleri" aria-label="Rapor bölümleri">
+            <a href="#summary-title"><strong>Değer aralığı</strong><span>Alt, üst ve orta tahmin</span></a>
+            <a href="#parcel-source"><strong>Parsel kaydı</strong><span>Tapu ve örnek girdiler</span></a>
+            <a href="#data-source"><strong>Veri kaynakları</strong><span>Fiyat dönemi ve model</span></a>
+            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong><span>Modelin üç senaryosu</span></a>
+            <a href="#factors-title"><strong>Hesabın dayanakları</strong><span>Değeri etkileyen bilgiler</span></a>
+          </nav>
           <section class="sample-summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Modelin tahmin aralığı</h2>
             <strong class="sample-total">23.800.000 – 111.000.000 TL</strong>
@@ -245,13 +252,13 @@
     </section>
     <!-- ORNEK RAPOR SONU -->
 
-    <section class="home-shell home-details">
+    <section class="home-shell home-details" aria-label="Değerleme süreci">
       <div id="nasil-calisir" data-beliren>
         <h2>Nasıl çalışır?</h2>
         <ol class="home-steps">
-          <li><b>Parseli seçin</b><p>Ada/parsel girin veya haritadan seçin. Sınır, alan ve nitelik tapu kaydından gelir.</p></li>
-          <li><b>Bildiklerinizi ekleyin</b><p>İmar, yol ve altyapı gibi özellikleri belirtin. Emin olmadığınız alanlarda “Bilmiyorum” seçeneği var.</p></li>
-          <li><b>Değer aralığını inceleyin</b><p>Hesap adımlarını ve veri kaynaklarını görün. Raporu PDF olarak kaydedin.</p></li>
+          <li><span aria-hidden="true">01</span><b>Parseli seçin</b><p>Ada ve parsel numarasıyla arayın veya haritada bir konum seçin.</p></li>
+          <li><span aria-hidden="true">02</span><b>Bildiklerinizi ekleyin</b><p>İmar, yol ve altyapı bilgilerini tamamlayın. Emin olmadığınızda “Bilmiyorum”u seçin.</p></li>
+          <li><span aria-hidden="true">03</span><b>Değer aralığını inceleyin</b><p>Hesabın girdilerini ve kaynaklarını görün. İsterseniz raporu PDF olarak kaydedin.</p></li>
         </ol>
         <a class="home-detail-link" href="abonelik.html">Planları ve sorgu haklarını incele <span aria-hidden="true">↗</span></a>
       </div>

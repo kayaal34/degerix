@@ -6,18 +6,33 @@
   --report-pine: var(--inverse-panel);
   color: var(--report-ink);
 }
-.home-example { display: block; }
-.report-sample { margin-top: 18px; }
 .report-sample > summary { cursor: pointer; list-style: none; }
 .report-sample > summary::-webkit-details-marker { display: none; }
 .report-sample > summary .specimen-arrow::before { content: "+"; }
 .report-sample[open] > summary .specimen-arrow::before { content: "−"; }
 .sample-body { display: grid; gap: 12px; margin-top: 12px; }
+.rapor-bolumleri { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
+.rapor-bolumleri a {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-height: 58px;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.rapor-bolumleri a:hover, .rapor-bolumleri a:focus-visible { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
+.rapor-bolumleri a span { color: var(--muted); font-size: 12px; }
+.sample-body :target { color: var(--brand-light); }
+.sample-summary :target { color: var(--on-photo-accent); }
 .sample-body h2 { margin: 0 0 12px; font-size: clamp(1.15rem, 2.6vw, 1.5rem); }
 .sample-body p { margin: 9px 0 0; line-height: 1.6; }
 .sample-card p, .sample-note { color: var(--report-muted); }
 .sample-summary, .sample-card { min-width: 0; padding: clamp(18px, 4vw, 36px); border: 1px solid var(--report-line); border-radius: 14px; }
-.sample-summary { border-color: var(--report-pine); background: var(--report-pine); color: var(--inverse-ink); }
+.sample-summary { border-color: var(--report-pine); background: radial-gradient(ellipse at 100% 0%, var(--photo-selection), transparent 75%), var(--report-pine); color: var(--inverse-ink); }
 .sample-summary h2 { font: 650 1rem/1.35 var(--font); }
 .sample-total {
   display: block;
@@ -44,6 +59,10 @@
 .sample-factors span { color: var(--report-muted); line-height: 1.55; }
 .sample-note { padding: 6px 2px; }
 .sample-note a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
+
+@media (max-width: 850px) {
+  .rapor-bolumleri { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px),1fr)); }
+}
 
 @media (max-width: 640px) {
   .sample-grid, .sample-factors li, .sample-card dl { grid-template-columns: 1fr; }

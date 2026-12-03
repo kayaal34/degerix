@@ -18,32 +18,31 @@
 
   /* --- Rampalar --- */
 
-  /* Kağıt: nötr gri değil, hafif sıcak. Yeşille yan yana soğuk durmuyor ve
-     ekranda basılı rapor hissi veriyor. */
-  --kagit-50:  #fdfcfa;
-  --kagit-100: #faf9f5;
-  --kagit-200: #f6f5f1;
-  --kagit-300: #ebe9e2;
-  --kagit-400: #e6e3db;
-  --kagit-500: #cdc9bd;
-  --kagit-600: #a8a397;
-  --kagit-700: #6f6a60;
-  --kagit-800: #3a403b;
-  --kagit-900: #252b27;
-  --kagit-950: #15201c;
-  --kagit-990: #0e1512;
+  /* Zemin ve metin tonları */
+  --kagit-50:  #fbfcff;
+  --kagit-100: #f6f8ff;
+  --kagit-200: #edf2fb;
+  --kagit-300: #e4ebf8;
+  --kagit-400: #dce4f2;
+  --kagit-500: #b8c7de;
+  --kagit-600: #8b9ab2;
+  --kagit-700: #58677e;
+  --kagit-800: #344361;
+  --kagit-900: #232f48;
+  --kagit-950: #141f38;
+  --kagit-990: #0c1222;
 
-  /* Herdemyeşil */
-  --yesil-50:  #eef5f1;
-  --yesil-100: #e8f0ea;
-  --yesil-200: #c9ded2;
-  --yesil-300: #9bc3ae;
-  --yesil-400: #5e9a7a;
-  --yesil-500: #2f7553;
-  --yesil-600: #14543a;
-  --yesil-700: #0e4530;
-  --yesil-800: #0a3323;
-  --yesil-900: #072419;
+  /* Marka renkleri */
+  --yesil-50:  #eef2ff;
+  --yesil-100: #e6eeff;
+  --yesil-200: #c7d8ff;
+  --yesil-300: #97b9ff;
+  --yesil-400: #7199f3;
+  --yesil-500: #335fc4;
+  --yesil-600: #254fbc;
+  --yesil-700: #203f98;
+  --yesil-800: #142c67;
+  --yesil-900: #101e40;
 
   /* Pirinç. Az yerde kullanılır: ince çizgiler, göz üstü etiket, seçim.
      Her yere sürülen altın premium değil, ucuz görünür. */
@@ -62,7 +61,7 @@
   --surface-3: var(--kagit-300);
   --ink: var(--kagit-950);
   --ink-2: var(--kagit-800);
-  --muted: #5a6760;
+  --muted: #4e607a;
   --line: var(--kagit-400);
   --line-strong: var(--kagit-500);
 
@@ -73,7 +72,7 @@
   --brand-hover: var(--yesil-700);
   --brand-deep: var(--yesil-800);
   --brand-soft: var(--yesil-100);
-  --brand-ring: rgb(20 84 58 / 14%);
+  --brand-ring: rgb(37 79 188 / 16%);
   --on-brand: #ffffff;
   --on-brand-line: rgb(255 255 255 / 18%);
   --on-brand-soft: rgb(255 255 255 / 14%);
@@ -111,11 +110,11 @@
   --isaretci-halka: rgb(10 51 35 / 55%);
   /* Türkiye haritasının il renkleri: beş kademe, JS buradan okuyor */
   --il-0: #eceae4;
-  --il-1: #e8f0ea;
+  --il-1: #e6eeff;
   --il-2: #c3ddcd;
   --il-3: #8fbfa4;
   --il-4: #4e8f6c;
-  --il-5: #14543a;
+  --il-5: #254fbc;
   --il-cizgi: #ffffff;
   --paper: #ffffff;
   --parcel: #e8590c;               /* app.js MAP_COLORS.parcel ile aynı tut */
@@ -125,14 +124,14 @@
   --on-photo-muted: #d2e1d8;
   --on-photo-accent: #cef1de;
   --on-photo-error: #ffd5c8;
-  --photo-shadow: #081910;
-  --photo-bg: #122c23;
-  --photo-panel: #20352d;
-  --photo-picker: #1a3026;
-  --photo-selection: #304e3d;
-  --photo-atlas: #1c362d;
-  --photo-control: #193b31;
-  --photo-control-hover: #2d5144;
+  --photo-shadow: #10192c;
+  --photo-bg: #172648;
+  --photo-panel: #202f53;
+  --photo-picker: #1b2b4c;
+  --photo-selection: #344d83;
+  --photo-atlas: #1d2f54;
+  --photo-control: #22365d;
+  --photo-control-hover: #344b75;
   --photo-control-disabled: #a8bdb0;
   --photo-tooltip: #172d25;
   --photo-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23d9eee1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -141,7 +140,7 @@
   --inverse-muted: var(--on-photo-muted);
   --inverse-action: var(--on-photo-accent);
   --inverse-action-ink: var(--photo-bg);
-  --opening-bg: #101b17;
+  --opening-bg: #0d1731;
   --atlas-estimated-outline: var(--on-photo);
 
   /* --- Boşluk ölçeği --- */
@@ -230,7 +229,7 @@
   /* Başlıklarda serif, arayüzde sans. Değerleme işinin dili basılı rapora
      yakın; sayılar her yerde tabular. */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font);
 }
 
 /* ---------- Koyu tema ---------- */
@@ -253,22 +252,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: var(--kagit-990);
-    --surface: #141b18;
-    --surface-2: #1a221e;
-    --surface-3: #222b26;
-    --ink: #eef1ee;
-    --ink-2: #c8cfca;
-    --muted: #96a09a;
-    --line: #273029;
-    --line-strong: #3a453e;
+    --surface: #151e32;
+    --surface-2: #1b263e;
+    --surface-3: #23314e;
+    --ink: #edf2ff;
+    --ink-2: #c5d0e9;
+    --muted: #a6b5d0;
+    --line: #2c3a58;
+    --line-strong: #425477;
 
-    --brand: #5aa37c;
-    --brand-light: #6fb68e;
-    --brand-hover: #4a8e6a;
-    --brand-deep: #0e4530;
-    --brand-soft: #16271f;
-    --brand-ring: rgb(90 163 124 / 22%);
-    --on-brand: #06120d;
+    --brand: #9ab5ff;
+    --brand-light: #b0c4ff;
+    --brand-hover: #86a4f4;
+    --brand-deep: #203f98;
+    --brand-soft: #1f3055;
+    --brand-ring: rgb(154 181 255 / 22%);
+    --on-brand: #0c1733;
 
     --accent: var(--pirinc-400);
     --accent-bright: var(--pirinc-300);
@@ -288,12 +287,12 @@
 
     --map-bg: #101613;
     --map-label: #dfe8e3;
-    --map-halo: #0e1512;
-    --paper: #141b18;
-    --photo-panel: #1b3026;
-    --photo-picker: #172a22;
-    --cam: rgb(20 27 24 / 82%);
-    --perde: rgb(4 8 6 / 68%);
+    --map-halo: #0c1222;
+    --paper: #151e32;
+    --photo-panel: #223457;
+    --photo-picker: #1c2d4e;
+    --cam: rgb(21 30 50 / 82%);
+    --perde: rgb(8 14 31 / 68%);
     --isaretci-halka: rgb(0 0 0 / 55%);
     /* Koyu zeminde açık temanın soluk yeşilleri parlayan bir leke oluyor:
        ölçek aşağı çekiliyor ve çizgiler beyaz değil koyu. */
@@ -303,7 +302,7 @@
     --il-3: #3c6d52;
     --il-4: #52936e;
     --il-5: #7bc096;
-    --il-cizgi: #0e1512;
+    --il-cizgi: #0c1222;
 
     --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2396a09a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 
@@ -322,22 +321,22 @@
    ikisini karşılaştırıyor, biri değişip diğeri kalırsa test kırılır. */
 :root[data-theme="dark"] {
   --bg: var(--kagit-990);
-  --surface: #141b18;
-  --surface-2: #1a221e;
-  --surface-3: #222b26;
-  --ink: #eef1ee;
-  --ink-2: #c8cfca;
-  --muted: #96a09a;
-  --line: #273029;
-  --line-strong: #3a453e;
+  --surface: #151e32;
+  --surface-2: #1b263e;
+  --surface-3: #23314e;
+  --ink: #edf2ff;
+  --ink-2: #c5d0e9;
+  --muted: #a6b5d0;
+  --line: #2c3a58;
+  --line-strong: #425477;
 
-  --brand: #5aa37c;
-  --brand-light: #6fb68e;
-  --brand-hover: #4a8e6a;
-  --brand-deep: #0e4530;
-  --brand-soft: #16271f;
-  --brand-ring: rgb(90 163 124 / 22%);
-  --on-brand: #06120d;
+  --brand: #9ab5ff;
+  --brand-light: #b0c4ff;
+  --brand-hover: #86a4f4;
+  --brand-deep: #203f98;
+  --brand-soft: #1f3055;
+  --brand-ring: rgb(154 181 255 / 22%);
+  --on-brand: #0c1733;
 
   --accent: var(--pirinc-400);
   --accent-bright: var(--pirinc-300);
@@ -357,12 +356,12 @@
 
   --map-bg: #101613;
   --map-label: #dfe8e3;
-  --map-halo: #0e1512;
-  --paper: #141b18;
-  --photo-panel: #1b3026;
-  --photo-picker: #172a22;
-  --cam: rgb(20 27 24 / 82%);
-  --perde: rgb(4 8 6 / 68%);
+  --map-halo: #0c1222;
+  --paper: #151e32;
+  --photo-panel: #223457;
+  --photo-picker: #1c2d4e;
+  --cam: rgb(21 30 50 / 82%);
+  --perde: rgb(8 14 31 / 68%);
   --isaretci-halka: rgb(0 0 0 / 55%);
   /* Koyu zeminde açık temanın soluk yeşilleri parlayan bir leke oluyor:
      ölçek aşağı çekiliyor ve çizgiler beyaz değil koyu. */
@@ -372,7 +371,7 @@
   --il-3: #3c6d52;
   --il-4: #52936e;
   --il-5: #7bc096;
-  --il-cizgi: #0e1512;
+  --il-cizgi: #0c1222;
 
   --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2396a09a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 

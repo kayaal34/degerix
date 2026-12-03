@@ -50,16 +50,22 @@ def render(generated: date, revision: str) -> str:
     )
     return f"""    <!-- Üretim: python -m tools.build_example_report --date {generated.isoformat()} --revision {revision} -->
     <section class="home-shell home-example" id="ornek" aria-labelledby="ornek-baslik">
-      <h2 id="ornek-baslik">Örnek parsel raporu</h2>
-      <p>Değerleme aralığını, kullanılan verileri ve hesabın nasıl yapıldığını inceleyin.</p>
+      <div class="rapor-giris"><h2 id="ornek-baslik">Örnek parsel raporu</h2>
+      <p>Mudanya’dan bir örnek üzerinden değer aralığını, modelin girdilerini ve hesap adımlarını keşfedin.</p></div>
       <details class="report-sample">
         <summary class="home-specimen">
-          <span class="specimen-label">Rapor ayrıntıları</span>
           <strong class="specimen-title">Mudanya, Bursa</strong>
           <span class="specimen-meta">Ömerbey · 1503 ada / 17 parsel · {number(area)}&nbsp;m²</span>
           <span class="specimen-arrow" aria-hidden="true"></span>
         </summary>
         <div class="sample-body">
+          <nav class="rapor-bolumleri" aria-label="Rapor bölümleri">
+            <a href="#summary-title"><strong>Değer aralığı</strong><span>Alt, üst ve orta tahmin</span></a>
+            <a href="#parcel-source"><strong>Parsel kaydı</strong><span>Tapu ve örnek girdiler</span></a>
+            <a href="#data-source"><strong>Veri kaynakları</strong><span>Fiyat dönemi ve model</span></a>
+            <a href="#scenarios-title"><strong>Fiyat senaryoları</strong><span>Modelin üç senaryosu</span></a>
+            <a href="#factors-title"><strong>Hesabın dayanakları</strong><span>Değeri etkileyen bilgiler</span></a>
+          </nav>
           <section class="sample-summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Modelin tahmin aralığı</h2>
             <strong class="sample-total">{number(result.low)} – {number(result.high)} TL</strong>

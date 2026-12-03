@@ -1,8 +1,7 @@
 .kesif-hero-eylemler, .kesif-baglantilar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block-start: 20px; }
-.kesif-hero-eylemler .btn-primary { min-height: 44px; background: var(--inverse-action); color: var(--inverse-action-ink); border-color: transparent; }
-.kesif-hero-eylemler .btn-primary:not(:disabled):hover { background: var(--on-photo); }
-.kesif-hero-link { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; color: var(--on-photo); font-weight: 650; }
-.kesif-hero-link:hover { color: var(--on-photo-accent); text-underline-offset: 4px; }
+.kesif-hero-eylemler .btn-primary { min-height: 44px; }
+.kesif-hero-link { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; color: var(--brand); font-weight: 650; text-decoration: none; }
+.kesif-hero-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .kesif-ozet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-block: clamp(14px, 3vw, 27px); }
 .kesif-ozet a {
