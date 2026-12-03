@@ -2,22 +2,18 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <script>
-    /* Tema, ilk boyamadan ÖNCE. Bu iki satır gövdenin sonuna taşınırsa
-       koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
-    try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
+  <script src="tema.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Çerez Politikası</title>
   <meta name="description" content="Değerix’te reklam ve izleme çerezi yoktur. Tarayıcıda tutulan zorunlu kayıtlar ve sayfaların yüklediği üçüncü taraf kaynaklar.">
-  <meta name="theme-color" content="#edf2fb">
+  <meta name="theme-color" content="#fdfaf5">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261203c">
-  <link rel="stylesheet" href="degerix-ui.css?v=4">
-  <link rel="stylesheet" href="sayfa.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css?v=studio2">
+  <link rel="stylesheet" href="degerix-ui.css?v=studio2">
+  <link rel="stylesheet" href="sayfa.css?v=studio2">
   <script src="sayfa.js"></script>
 </head>
 <body class="sayfa-govde">
@@ -75,7 +71,7 @@
           <thead><tr><th scope="col">Anahtar</th><th scope="col">Ne işe yarar</th><th scope="col">Tür</th></tr></thead>
           <tbody>
             <tr><td><code>degerix.oturum</code></td><td>Giriş yaptıysanız oturum jetonunuz; her sayfada yeniden giriş yapmanızı önler.</td><td>Zorunlu</td></tr>
-            <tr><td><code>degerix.tema</code></td><td>Seçtiğiniz açık veya koyu tema.</td><td>İşlevsel (tercih)</td></tr>
+            <tr><td><code>degerix.tema</code></td><td>Bu sekme için seçtiğiniz tema. Sekme kapanınca tercih silinir.</td><td>İşlevsel (tercih)</td></tr>
             <tr><td><code>degerix-compare</code></td><td>Haritada karşılaştırma listesine eklediğiniz parseller.</td><td>İşlevsel</td></tr>
             <tr><td><code>degerix-comparables</code></td><td>Emsal olarak girdiğiniz ilan ve satış bilgileri.</td><td>İşlevsel</td></tr>
             <tr><td><code>degerix-basemap</code></td><td>Seçtiğiniz harita altlığı.</td><td>İşlevsel (tercih)</td></tr>
@@ -91,7 +87,7 @@
       <h2>Üçüncü taraf kaynaklar</h2>
       <p>Sayfalar aşağıdaki dış kaynaklardan yazı tipi, kütüphane ve harita karosu yükler. Bu kaynaklar tarayıcınızdan doğrudan istek alır; dolayısıyla IP adresinizi ve tarayıcı bilgilerinizi görürler ve kendi politikalarına göre kayıt tutabilirler. Değerix bu servislere kimliğinizi göndermez.</p>
       <ul>
-        <li><b>Google Fonts:</b> Inter yazı tipi.</li>
+        <li><b>Google Fonts:</b> Inter ve Fraunces yazı tipleri.</li>
         <li><b>jsDelivr:</b> harita ve arayüz kütüphanelerinin dosyaları.</li>
         <li><b>OpenStreetMap:</b> harita karoları.</li>
         <li><b>ArcGIS (Esri):</b> uydu görüntüsü karoları.</li>
@@ -125,7 +121,6 @@
       amaçlıdır, yatırım tavsiyesi ya da resmî işlemlerde dayanak değildir.
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
-  <script src="tema.js?v=2"></script>
-  <script src="cerez.js"></script>
+  <script src="cerez.js?v=2"></script>
 </body>
 </html>

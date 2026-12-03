@@ -31,10 +31,10 @@
 .sayfa h1 {
   margin: 0;
   color: var(--doc-ink);
-  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  font: 500 clamp(2.1rem, 5vw, 4.15rem)/1.06 var(--font-display);
   letter-spacing: -.035em;
-  line-height: 1.13;
 }
+
 .belgeler-yolu {
   display: inline-flex;
   align-items: center;
@@ -53,8 +53,8 @@
   padding: clamp(18px, 3.6vw, 36px);
   scroll-margin-top: 100px;
 }
-.kutu:target { border-color: var(--doc-accent); }
-.kutu h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+.kutu:target { border-color: var(--doc-accent); box-shadow: inset 3px 0 var(--doc-accent); }
+.kutu h2 { margin: 0; font: 600 clamp(1.35rem, 2.6vw, 1.95rem)/1.2 var(--font-display); }
 .kutu h3 { margin: 6px 0 0; font: 650 1.05rem/1.4 var(--font); }
 .kutu :is(p, li, dd) { max-width: 70ch; overflow-wrap: anywhere; }
 .kutu p { margin: 0; color: var(--doc-ink); line-height: 1.7; }
@@ -111,7 +111,7 @@
 .yok-baglantilar { padding-top: 16px; margin-top: 24px; border-top: 1px solid var(--doc-line); }
 
 @media (min-width: 900px) {
-  .sayfa:has(> .icindekiler) { grid-template-columns: 230px minmax(0, 760px); grid-template-rows: auto auto; align-items: start; }
+  .sayfa:has(> .icindekiler) { grid-template-columns: minmax(220px, .32fr) minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; }
   .sayfa:has(> .icindekiler) > * { grid-column: 2; }
   .sayfa > .icindekiler {
     grid-column: 1;

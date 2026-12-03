@@ -1,44 +1,17 @@
-/* Açık / koyu tema anahtarı.
- *
- * Üç durum değil iki: "otomatik" (işletim sistemine uy) ve kullanıcının
- * elle seçtiği. Kullanıcı seçmediyse hiçbir şey saklanmaz ve sayfa
- * işletim sistemini izler; seçtiği an tercihi saklanır ve artık ona uyar.
- *
- * Tema bayrağının KENDİSİ burada değil, her sayfanın <head>'indeki iki
- * satırda uygulanıyor. Sebebi: bu dosya gövdenin sonunda çalışıyor, o ana
- * kadar sayfa bir kez açık temada boyanmış oluyor ve koyu tema seçmiş
- * kullanıcı her gezinmede beyaz bir çakma görüyor. Burada yalnızca düğme
- * var.
- */
+"use strict";
 
 const TEMA_ANAHTARI = "degerix.tema";
 
-function oku() {
+function oturumKoyuMu() {
   try {
-    const deger = localStorage.getItem(TEMA_ANAHTARI);
-    return deger === "dark" || deger === "light" ? deger : null;
+    return sessionStorage.getItem(TEMA_ANAHTARI) === "dark";
   } catch {
-    return null;   // gizli sekme: tercih saklanmaz, otomatik kalır
+    return false;
   }
 }
 
-function yaz(deger) {
-  try {
-    // Tema tercihi işlevsel kategoride. İzin yoksa seçim bu sayfada
-    // geçerli olur ama hatırlanmaz — ve kullanıcı buna kendisi karar verdi.
-    if (deger && window.Cerez?.izinli("islevsel")) localStorage.setItem(TEMA_ANAHTARI, deger);
-    else localStorage.removeItem(TEMA_ANAHTARI);
-  } catch {
-    /* saklanamadı: tema bu sayfada yine de değişir, kalıcı olmaz */
-  }
-}
-
-let secilen = oku();
-
-function suAnKoyu() {
-  if (secilen) return secilen === "dark";
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-}
+// İlk boyamadan önce uygula. Yeni sekmeler açık temayla başlar.
+document.documentElement.dataset.theme = oturumKoyuMu() ? "dark" : "light";
 
 function uygula(koyu) {
   document.documentElement.dataset.theme = koyu ? "dark" : "light";
@@ -69,22 +42,24 @@ function ciz(koyu) {
 function kur() {
   dugme = document.getElementById("temaDugmesi");
   if (!dugme) return;
-  uygula(suAnKoyu());
+  uygula(document.documentElement.dataset.theme === "dark");
+
   dugme.addEventListener("click", () => {
-    const koyu = !suAnKoyu();
-    secilen = koyu ? "dark" : "light";
-    yaz(secilen);
+    const koyu = document.documentElement.dataset.theme !== "dark";
+    try {
+      if (window.Cerez?.izinli("islevsel")) {
+        if (koyu) sessionStorage.setItem(TEMA_ANAHTARI, "dark");
+        else sessionStorage.removeItem(TEMA_ANAHTARI);
+      }
+    } catch {
+      // Depolama kapalıyken tema yine bu sayfada değişir.
+    }
     uygula(koyu);
   });
 
-  // Kullanıcı elle seçmediyse işletim sistemi değişince biz de değişelim
-  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", (olay) => {
-    if (!secilen) uygula(olay.matches);
+  addEventListener("pageshow", (olay) => {
+    if (olay.persisted) uygula(oturumKoyuMu());
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", kur, { once: true });
-} else {
-  kur();
-}
+document.addEventListener("DOMContentLoaded", kur, { once: true });

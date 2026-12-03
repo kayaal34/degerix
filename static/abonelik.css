@@ -31,18 +31,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(22px, 4vw, 42px);
+  padding: clamp(24px, 4.2vw, 48px);
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--photo-bg);
+  color: var(--on-photo);
 }
 .plan-free-metin h2, .plan-section h2, .plan-disclosure h2 {
   margin: 0;
   font: 600 clamp(24px, 3.4vw, 36px) / 1.16 var(--font-display);
   letter-spacing: -.02em;
 }
-.plan-free p { max-width: 49ch; margin: 9px 0 0; color: var(--muted); line-height: 1.6; }
-.plan-free .btn { flex: none; min-height: 46px; }
+.plan-free p { max-width: 49ch; margin: 9px 0 0; color: var(--on-photo-muted); line-height: 1.6; }
+.plan-free .btn { flex: none; min-height: 46px; background: var(--on-photo-accent); color: var(--inverse-action-ink); }
+.plan-free .btn:not(:disabled):hover { background: var(--studio-focus); }
+.plan-free .btn:focus-visible { outline-color: var(--on-photo-accent); }
 
 .plan-section { margin-top: clamp(34px, 6vw, 64px); }
 .plan-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

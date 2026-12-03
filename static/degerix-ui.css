@@ -16,7 +16,7 @@
   }
 
   .dx-header-inner {
-    width: min(1160px, calc(100% - clamp(32px, 7vw, 96px)));
+    width: min(1240px, calc(100% - clamp(32px, 7vw, 96px)));
     min-height: 68px;
     margin-inline: auto;
     display: grid;
@@ -29,12 +29,12 @@
     width: max-content;
     gap: 8px;
     color: var(--ink);
-    font: 700 22px/1 var(--font);
+    font: 600 23px/1 var(--font-display);
     letter-spacing: -.045em;
   }
-  .dx-header .site-brand svg { width: 31px; height: 31px; color: var(--brand); }
+  .dx-header .site-brand svg { width: 32px; height: 32px; color: var(--brand); }
   .dx-nav, .dx-header-actions { display: flex; align-items: center; min-width: 0; }
-  .dx-nav { gap: clamp(8px, 1.8vw, 27px); }
+  .dx-nav { gap: clamp(8px, 2.2vw, 32px); }
   .dx-nav a {
     display: inline-flex;
     min-height: 42px;
@@ -50,7 +50,7 @@
   }
   .dx-nav a:hover, .dx-nav a[aria-current="page"] { color: var(--brand); border-color: var(--brand); }
   .dx-header-actions { justify-self: end; gap: 8px; }
-  .dx-header-actions .btn { min-height: 38px; padding: 5px 13px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); white-space: nowrap; box-shadow: none; }
+  .dx-header-actions .btn { min-height: 38px; padding: 5px 13px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); white-space: nowrap; box-shadow: none; }
   .dx-header-actions .btn:hover { background: var(--brand-soft); }
 
   .field :is(input, select),
@@ -156,7 +156,7 @@
   }
   .btn-primary:not(:disabled):hover { background: var(--brand-hover); box-shadow: none; }
 
-  .site-footer { padding: 28px max(16px, calc((100% - 1160px) / 2)); background: var(--surface); }
+  .site-footer { padding: 34px max(18px, calc((100% - 1240px) / 2)); background: var(--surface-2); }
   .footer-baglantilar { row-gap: 1px; }
   .footer-baglantilar a { display: inline-flex; min-height: 37px; align-items: center; }
 

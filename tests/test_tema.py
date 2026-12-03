@@ -1,12 +1,4 @@
-"""Tema belirteçlerinin tutarlılığı.
-
-Koyu tema iki ayrı CSS bloğunda tanımlanmak zorunda: biri işletim sistemi
-koyu derken (@media prefers-color-scheme), biri kullanıcı elle koyu seçtiğinde
-([data-theme="dark"]). Düz CSS'te bu ikisini tek yere yazmanın yolu yok.
-
-İki kopya olan her şey birbirinden ayrı düşer. Buradaki testler bunu
-imkânsız kılıyor: biri değişip diğeri kalırsa test kırılır.
-"""
+"""Tema belirteçlerinin ve varsayılan açık görünümün tutarlılığı."""
 
 import re
 from pathlib import Path
@@ -44,16 +36,6 @@ def css() -> str:
     return STYLE.read_text(encoding="utf-8")
 
 
-def _medya_blogu(css: str) -> dict[str, str]:
-    kalip = re.compile(
-        r'@media \(prefers-color-scheme: dark\) \{\s*'
-        r':root:not\(\[data-theme="light"\]\) \{(.*?)\n  \}\s*\}',
-        re.S)
-    bulunan = [m for m in kalip.finditer(css) if "--bg" in m.group(1)]
-    assert bulunan, "koyu tema medya bloğu bulunamadı"
-    return _bildirimler(bulunan[0].group(1))
-
-
 def _elle_blogu(css: str) -> dict[str, str]:
     kalip = re.compile(r':root\[data-theme="dark"\] \{(.*?)\n\}', re.S)
     bulunan = [m for m in kalip.finditer(css) if "--bg" in m.group(1)]
@@ -61,14 +43,10 @@ def _elle_blogu(css: str) -> dict[str, str]:
     return _bildirimler(bulunan[0].group(1))
 
 
-def test_iki_koyu_blok_ayni(css):
-    """Elle seçilen koyu tema, işletim sisteminin koyusuyla birebir aynı olmalı."""
-    medya, elle = _medya_blogu(css), _elle_blogu(css)
-    assert medya == elle, (
-        "Koyu temanın iki bloğu ayrı düşmüş. Yalnız birinde olanlar: "
-        f"{set(medya) ^ set(elle)}; değeri farklı olanlar: "
-        f"{ {k for k in set(medya) & set(elle) if medya[k] != elle[k]} }"
-    )
+def test_isletim_sistemi_temayi_degistirmez(css):
+    """Koyu tema yalnızca ziyaretçi seçtiğinde uygulanır."""
+    assert "prefers-color-scheme" not in css
+    assert _elle_blogu(css)["--bg"]
 
 
 def test_koyu_tema_butun_yuzey_ve_yazi_belirteclerini_eziyor(css):
@@ -79,7 +57,7 @@ def test_koyu_tema_butun_yuzey_ve_yazi_belirteclerini_eziyor(css):
     okunmaz hâle getiren türden bir kaçak.
     """
     kok = _bildirimler(re.search(r":root \{(.*?)\n\}", css, re.S).group(1))
-    koyu = _medya_blogu(css)
+    koyu = _elle_blogu(css)
     zorunlu = {ad for ad in kok if ad.split("-")[1] in {
         "bg", "surface", "ink", "muted", "line", "brand", "accent",
         "warn", "error", "map", "paper", "up", "down", "status",

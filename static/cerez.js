@@ -62,6 +62,7 @@ function kararYaz(islevsel) {
 }
 
 function islevselleriSil() {
+  try { sessionStorage.removeItem("degerix.tema"); } catch { /* yoksay */ }
   for (const anahtar of ISLEVSEL_ANAHTARLAR) {
     try { localStorage.removeItem(anahtar); } catch { /* yoksay */ }
   }

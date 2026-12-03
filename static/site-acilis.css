@@ -4,8 +4,8 @@
   inset: 0;
   z-index: 3000;
   place-items: center;
-  background: radial-gradient(ellipse at center, var(--photo-panel), var(--opening-bg) 70%);
-  color: var(--on-photo);
+  background: var(--surface);
+  color: var(--brand);
   pointer-events: none;
 }
 :root[data-site-opening] .site-opening { display: grid; }
@@ -18,10 +18,9 @@
   display: block;
   width: clamp(64px, 12vw, 88px);
   height: auto;
-  color: var(--on-photo-accent);
-  filter: drop-shadow(0 8px 24px var(--photo-shadow));
+  color: var(--brand);
 }
-.site-opening-mark rect { fill: var(--photo-panel); stroke: currentColor; stroke-width: 1.25; }
+.site-opening-mark rect { fill: var(--brand-soft); stroke: currentColor; stroke-width: 1.25; }
 .site-opening-mark path { fill: currentColor; }
 
 @keyframes opening-mark {
@@ -33,7 +32,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes opening-logo {
-  from { opacity: .25; transform: scale(.86); }
+  from { opacity: .3; transform: scale(.92); }
   to { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -2,23 +2,19 @@
 <html lang="tr" class="map-page">
 <head>
   <meta charset="utf-8">
-  <script>
-    /* Tema, ilk boyamadan ÖNCE. Bu iki satır gövdenin sonuna taşınırsa
-       koyu tema seçmiş kullanıcı her sayfa geçişinde beyaz bir çakma görür. */
-    try { var t = localStorage.getItem("degerix.tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
+  <script src="tema.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Arsa Değeri Hesapla</title>
   <meta name="description" content="Haritada arsanıza tıklayın; TKGM parsel kaydıyla tahmini değerini ve hesabın nasıl yapıldığını görün.">
-  <meta name="theme-color" content="#edf2fb">
+  <meta name="theme-color" content="#fdfaf5">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=20261203c">
-  <link rel="stylesheet" href="degerix-ui.css?v=4">
-  <link rel="stylesheet" href="harita-calisma.css?v=2">
+  <link rel="stylesheet" href="style.css?v=studio2">
+  <link rel="stylesheet" href="degerix-ui.css?v=studio2">
+  <link rel="stylesheet" href="harita-calisma.css?v=studio2">
 </head>
 <body>
   <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -479,7 +475,6 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="harita-baslat.js?v=2"></script>
-  <script src="tema.js?v=2"></script>
-  <script src="cerez.js"></script>
+  <script src="cerez.js?v=2"></script>
 </body>
 </html>

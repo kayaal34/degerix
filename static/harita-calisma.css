@@ -1,6 +1,6 @@
 @media screen {
   .map-page {
-    --workspace-pane: color-mix(in srgb, var(--surface), var(--brand-soft) 24%);
+    --workspace-pane: var(--bg);
     --workspace-control: color-mix(in srgb, var(--surface), var(--brand-soft) 12%);
     --workspace-border: color-mix(in srgb, var(--ink), var(--surface) 85%);
   }
@@ -24,8 +24,7 @@
     align-items: center;
     gap: 9px;
     color: var(--ink);
-    font-size: 21px;
-    font-weight: 750;
+    font: 600 23px/1.05 var(--font-display);
     letter-spacing: -.06em;
     text-decoration: none;
   }
