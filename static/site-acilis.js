@@ -55,12 +55,8 @@
   }, { signal });
 
   document.addEventListener("DOMContentLoaded", () => {
-    const heroImage = document.querySelector(".home-visual-image");
-    const assetReady = heroImage?.decode?.().catch(() => {});
-    Promise.resolve(assetReady).then(() => {
-      if (!signal.aborted && root.dataset.siteOpening === "loading") {
-        readyTimer = setTimeout(closeOpening, Math.max(0, 620 - (performance.now() - started)));
-      }
-    });
+    if (root.dataset.siteOpening === "loading") {
+      readyTimer = setTimeout(closeOpening, Math.max(0, 620 - (performance.now() - started)));
+    }
   }, { once: true, signal });
 })();
