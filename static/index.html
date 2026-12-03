@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Parsel sorgulama ve arsa değerleme</title>
   <meta name="description" content="Ada ve parsel numarasıyla arsanızı bulun, tahmini değer aralığını ve hesabın dayanaklarını inceleyin.">
-  <meta name="theme-color" content="#0e3026">
+  <meta name="theme-color" content="#edf2fb">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="site-acilis.css?v=3">
   <script src="site-acilis.js?v=3"></script>
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=atlas1">
+  <link rel="stylesheet" href="style.css?v=atlas2">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
   <link rel="stylesheet" href="landing.css?v=atlas1">
   <link rel="stylesheet" href="kesif.css?v=atlas1">
@@ -26,11 +26,11 @@
   <script>
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
   </script>
-  <script src="anasayfa-parsel.js" defer></script>
+  <script src="anasayfa-parsel.js?v=2" defer></script>
   <script src="anasayfa-arama.js" defer></script>
-  <script src="anasayfa-harita.js" defer></script>
-  <script src="anasayfa-hareket.js?v=2" defer></script>
-  <script src="tema.js" defer></script>
+  <script src="anasayfa-harita.js?v=2" defer></script>
+  <script src="anasayfa-hareket.js?v=3" defer></script>
+  <script src="tema.js?v=2" defer></script>
   <script src="cerez.js" defer></script>
 </head>
 <body class="home">
@@ -74,7 +74,7 @@
           <p class="home-lead">Türkiye genelinde arsa ve tarla sorgulayın. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını birlikte görün.</p>
           <div class="kesif-hero-eylemler">
             <a class="btn btn-primary" href="#ornek">Örnek raporu aç <span aria-hidden="true">↗</span></a>
-            <a class="kesif-hero-link" href="giris.html?mod=kayit">Hesap aç <span aria-hidden="true">→</span></a>
+            <a class="kesif-hero-link" id="homeSignup" href="giris.html?mod=kayit" hidden>Hesap aç <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="home-search" id="arama">
@@ -274,6 +274,16 @@
       </div>
     </section>
   </main>
+  <script type="module">
+    try {
+      const response = await fetch("/api/account");
+      if (response.ok && (await response.json()).uyelik === true) {
+        document.getElementById("homeSignup").hidden = false;
+      }
+    } catch {
+      // Hesap servisi erişilemezken parsel araması açık kalır.
+    }
+  </script>
 
   <footer class="site-footer">
     <nav class="footer-baglantilar" aria-label="Hukuki metinler ve yardım">

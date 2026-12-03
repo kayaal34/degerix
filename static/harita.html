@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Değerix · Arsa Değeri Hesapla</title>
   <meta name="description" content="Haritada arsanıza tıklayın; TKGM parsel kaydıyla tahmini değerini ve hesabın nasıl yapıldığını görün.">
-  <meta name="theme-color" content="#135640">
+  <meta name="theme-color" content="#edf2fb">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css?v=atlas1">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="harita-calisma.css?v=1">
+  <link rel="stylesheet" href="harita-calisma.css?v=2">
 </head>
 <body>
   <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -52,7 +52,7 @@
       </nav>
     </header>
     <div class="mobile-map-toolbar"><button class="btn btn-ghost" id="mobileMapMode" type="button" aria-controls="mapWorkspace" aria-expanded="true">Haritayı gizle</button></div>
-    <aside class="panel" id="icerik" tabindex="-1">
+    <main class="panel" id="icerik" tabindex="-1">
       <div class="print-head" aria-hidden="true">
         <div class="print-head-brand">
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
@@ -416,9 +416,9 @@
           <a href="iptal-iade.html">İptal ve iade</a>
         </nav>
       </footer>
-    </aside>
+    </main>
 
-    <main class="map-wrap" id="mapWorkspace">
+    <section class="map-wrap" id="mapWorkspace" aria-label="Parsel haritası">
       <div id="map" role="application" aria-label="Arsa seçim haritası"></div>
       <div class="map-status" id="mapStatus" role="status" hidden>
         <span class="spinner" aria-hidden="true"></span>
@@ -427,7 +427,7 @@
       <div class="map-location" id="mapLocation" aria-live="polite">Türkiye</div>
       <p class="basemap-notice" id="basemapNotice" role="status" hidden>Harita görüntüsü eksik. Görünümü değiştirin veya ada/parsel ile devam edin.</p>
       <div class="map-hint" id="mapHint">Arsanın üzerine tıklayın</div>
-    </main>
+    </section>
   </div>
 
   <div class="pencere hesap-pencere" id="girisPenceresi" role="dialog" aria-modal="true" aria-labelledby="girisBaslik" hidden>
@@ -442,6 +442,7 @@
             <input id="girisEposta" type="email" inputmode="email" autocomplete="email" placeholder="ad@ornek.com" required>
           </label>
           <button class="btn btn-primary" id="btnKodGonder" type="submit">Kod gönder</button>
+          <a class="link-button" href="giris.html?mod=kayit&amp;devam=harita.html">Yeni hesap aç</a>
         </div>
       </form>
 
@@ -472,13 +473,13 @@
   </div>
 
   <script type="module">
-    import * as hesap from "./hesap.js";
+    import * as hesap from "./hesap.js?v=4";
     window.Hesap = hesap;          // app.js klasik betik; jetonu buradan okur
     hesap.kur();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="harita-baslat.js"></script>
-  <script src="tema.js"></script>
+  <script src="harita-baslat.js?v=2"></script>
+  <script src="tema.js?v=2"></script>
   <script src="cerez.js"></script>
 </body>
 </html>

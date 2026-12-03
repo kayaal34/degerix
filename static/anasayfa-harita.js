@@ -16,7 +16,7 @@
   let map;
 
   async function getJson(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
     if (!response.ok) throw new Error("Veri alınamadı");
     return response.json();
   }

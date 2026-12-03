@@ -113,7 +113,7 @@ export async function jeton() {
 
 /* ---------- kayıt ve giriş ---------- */
 
-export async function kodGonder({ eposta, kayit = true }) {
+export async function kodGonder({ eposta, kayit = false }) {
   await auth("otp", { email: eposta, create_user: kayit });
 }
 
@@ -124,12 +124,25 @@ export async function kodDogrula({ eposta, kod }) {
   return durum.oturum;
 }
 
-export function cikis() {
+function oturumArayuzunuTemizle() {
   hakIstekSirasi++;
-  oturumuYaz(null);
+  durum.oturum = null;
   durum.hak = null;
   ciz();
 }
+
+export function cikis() {
+  oturumuYaz(null);
+  oturumArayuzunuTemizle();
+}
+
+window.addEventListener("storage", (olay) => {
+  if (olay.storageArea !== localStorage || olay.newValue !== null) return;
+  if ((olay.key === OTURUM_ANAHTARI || olay.key === null) && !oturumuOku()) {
+    oturumArayuzunuTemizle();
+    document.dispatchEvent(new Event("degerix-oturum-kapandi"));
+  }
+});
 
 /* ---------- hak durumu ---------- */
 
@@ -306,7 +319,7 @@ function baglantilariKur() {
     $("#girisHata").hidden = true;
     $("#btnKodGonder").disabled = true;
     try {
-      await kodGonder({ eposta });
+      await kodGonder({ eposta, kayit: false });
       doğrulamaAdımı(true);
       $("#girisKodBilgi").textContent = `${eposta} adresine doğrulama kodu gönderildi.`;
       $("#girisKod").focus();

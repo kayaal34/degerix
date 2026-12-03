@@ -8,7 +8,7 @@
  * doğrulama akışı tek yerde kalsın, iki kopya birbirinden ayrı düşmesin.
  */
 
-import * as Hesap from "./hesap.js?v=3";
+import * as Hesap from "./hesap.js?v=4";
 
 const $ = (seçici) => document.querySelector(seçici);
 const bağlantı = new URLSearchParams(location.search);
@@ -212,6 +212,10 @@ $("#btnCikisYap").addEventListener("click", () => {
   Hesap.cikis();
   göster("giris");
   $("#gEposta").focus();
+});
+
+document.addEventListener("degerix-oturum-kapandi", () => {
+  if (!kutular.girisli.hidden) göster("giris");
 });
 
 kur().catch(() => göster("baglanti"));

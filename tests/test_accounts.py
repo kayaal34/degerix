@@ -123,7 +123,9 @@ def test_configured_uc_degeri_birden_ister(monkeypatch):
 
 def test_uyelik_kapaliyken_kvkk_uclari_yok(client):
     """Üyelik kurulu değilse ortada kişisel veri de yok; uçlar 404."""
-    assert client.get("/api/account/data").status_code == 404
+    result = client.get("/api/account/data")
+    assert result.status_code == 404
+    assert result.json()["detail"]["kod"] == "uyelik_kapali"
     assert client.delete("/api/account").status_code == 404
 
 

@@ -19,7 +19,7 @@ adım adım dökümüdür.
 - **Şehir ile köyü ayırt eder:** parselin 1 km²'lik hücresi "şehir merkezi · yoğun kentsel küme · kasaba · şehir çeperi · köy · kırsal" olarak sınıflanır.
 - **Arsa soruları:** imar durumu ve emsal (KAKS, inşaat alanı canlı hesaplanır), müstakil/hisseli tapu (hisse payının değeri ayrıca gösterilir), yol cephesi, elektrik ve su, deniz/göl manzarası, köşe parsel (imarlı arsada), sulu/kuru (imarsız arazide). Sorular yalnızca ilgili durumda görünür; zeytinlikte yasal kısıt uyarısı çıkar.
 - **Parsel çevresi:** kıyıya ve ana yola mesafe, 1 km içindeki okul/sağlık/market noktaları ve eğim otomatik ölçülür. Ölçüm 4 saniyede yetişmezse değer beklemeden gösterilir.
-- **Satış süresine göre fiyat:** acil satış (1–2 ay), piyasa değeri (3–6 ay) ve tok satıcı (6 ay+) için ayrı fiyat ve aralık.
+- **Fiyat senaryoları:** acil satış, piyasa değeri ve tok satıcı için ayrı tahmini değerler.
 - **Bölge analizi:** TCMB EVDS'den ilin konut m² fiyatı, bölge konut fiyat endeksi (24 aylık grafik) ve son 12 ayın konut satışları.
 - **Şeffaf hesap:** değer aralığı, güven düzeyi ve her adımın gerekçesi gösterilir. "Bilmiyorum" denen sorular aralığı genişletir.
 - **Telefonda:** arsanın üzerindeyken "Bulunduğum yeri seç" ile parseli GPS'ten bulma, dokunmatik uyumlu arayüz.
@@ -186,14 +186,12 @@ gösterilen veri tamlığı "düşük → orta → yüksek" olur. Bu ölçü gir
 tam olduğunu anlatır, modelin gerçek isabetini değil — ölçülen sapma için
 [Bilinen sınırlamalar](#bilinen-sınırlamalar) bölümüne bakın.
 
-**Satış senaryoları:** piyasa değeri 3–6 aylık normal satışı temsil eder. Acil satışta
-imarlı arsa ×0,85, imarsız arazi ×0,78 (arazi daha yavaş satılır); tok satıcıda
-×1,08 / ×1,10 uygulanır.
+**Fiyat senaryoları:** acil satışta imarlı arsa ×0,85, imarsız arazi ×0,78
+çarpanıyla gösterilir. Tok satıcı için sırasıyla ×1,08 ve ×1,10 uygulanır.
+Senaryolar fiyat tutarlarını gösterir.
 
-Model deterministiktir: aynı girdiler her zaman aynı sonucu verir. Tek istisna
-çevre ölçümleridir (kıyı, ana yol, hizmetler, eğim). Overpass ve Open-Meteo yanıtı
-4 saniyede yetişmezse o çarpanlar hesaba girmez; bu yüzden aynı parsel için ardışık
-iki istek farklı değer verebilir ve aralık bu durumda genişlemez.
+Model aynı girdiler ve veri sürümüyle aynı sonucu üretir. Kıyı, ana yol,
+hizmet ve eğim ölçümleri raporda konum bilgisi olarak gösterilir.
 
 ### Örnekler (Eylül 2026)
 

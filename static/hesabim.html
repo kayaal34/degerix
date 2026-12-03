@@ -11,7 +11,7 @@
   <title>Değerix · Hesabım</title>
   <meta name="description" content="Abonelik durumunuz, sorgu geçmişiniz ve kişisel verileriniz üzerindeki haklarınız: verinizi indirin, geçmişinizi temizleyin, hesabınızı silin.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#14543a">
+  <meta name="theme-color" content="#edf2fb">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,13 @@
     <div class="hesap-durum" id="hesapYukleniyor" role="status">
       <span class="hesap-durum-nokta" aria-hidden="true"></span> Hesap bilgileri yükleniyor…
     </div>
+    <noscript>
+      <style>#hesapYukleniyor { display: none; }</style>
+      <div class="kutu hesap-durum">
+        <p>Hesap bilgilerini görüntülemek için JavaScript’i etkinleştirin.</p>
+        <a class="btn btn-primary" href="./">Ana sayfaya dön</a>
+      </div>
+    </noscript>
 
     <section class="kutu hesap-durum" id="hesapBaglantiHatasi" hidden>
       <h2>Hesap servisine erişilemedi</h2>
@@ -208,8 +215,8 @@
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
 
-  <script type="module" src="hesabim.js"></script>
-  <script src="tema.js"></script>
+  <script type="module" src="hesabim.js?v=2"></script>
+  <script src="tema.js?v=2"></script>
   <script src="cerez.js"></script>
 </body>
 </html>

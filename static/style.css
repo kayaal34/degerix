@@ -653,26 +653,6 @@ a:hover { color: var(--brand-hover); }
 .search-results button:focus-visible { background: var(--surface-2); outline: none; }
 .search-empty { padding: 8px 10px; font-size: 14px; color: var(--muted); }
 
-/* ---------- Başlangıç adımları ---------- */
-
-.steps { display: grid; gap: 16px; margin: 4px 0 0; padding: 0; list-style: none; counter-reset: step; }
-.steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; counter-increment: step; }
-.steps li::before {
-  content: counter(step);
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: 600;
-}
-.steps b { font-size: 14px; font-weight: 600; }
-.steps span { font-size: 13px; color: var(--muted); }
-
 /* ---------- Parsel başlığı ---------- */
 
 .parcel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -1181,7 +1161,7 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
      "Giriş yap" düğmesi basılı bir raporda saçma durur. */
   .brand, .map-wrap, .tabs, .tab-panel, .alert, .empty, .form-grid, .questions,
   .calc-actions, .result-actions, .compare-tray, .nearby-feed, .empty-card,
-  .search, .btn-locate, .comparable-form, .comparables-note, .parcel-actions,
+  .search, .btn-locate, .comparable-form, .comparables-note,
   #btnComparableCsv, #parcelNote, #saveParcel, #btnBackToMap { display: none !important; }
 
   /* ---- Antet ---- */
@@ -1275,7 +1255,7 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
   .comparables:has(.comparable-list:empty) { display: none; }
 
   /* Grafik sayfadan taşmasın */
-  .sparkline, .compare-wrap, .comparables, .analysis { max-width: 100%; }
+  .sparkline, .comparables, .analysis { max-width: 100%; }
   .sparkline { height: 46px; }
 }
 
@@ -1674,7 +1654,7 @@ h1, h2, .sayfa h1, .kutu h2 {
 /* Tema değişince renkler zıplamasın, aksın. Yalnızca renk özellikleri:
    her şeye geçiş vermek sayfayı ağırlaştırır ve yerleşimi oynatır. */
 @media (prefers-reduced-motion: no-preference) {
-  body, .site-header, .panel, .kutu, .card, .value, .surface,
+  body, .site-header, .panel, .kutu, .card, .value,
   .site-footer, .tema-dugmesi, .field input, .field select {
     transition: background-color var(--dur-2) var(--ease-out),
                 border-color var(--dur-2) var(--ease-out),
@@ -1867,13 +1847,13 @@ h1, h2, .sayfa h1, .kutu h2 {
     min-height: 44px;
   }
   .tema-dugmesi { width: 44px; height: 44px; }
-  .sss-liste summary, .sayfa details summary { min-height: 44px; display: flex; align-items: center; }
+  .sayfa details summary { min-height: 44px; display: flex; align-items: center; }
 }
 
 /* Yatay kaydırılan tablolarda kaydırma ipucu. Dar ekranda karşılaştırma
    tablosunun "Değerix" sütunu görünmüyordu ve görünmediği de belli
    değildi: sağ kenardaki solma, altında devam ettiğini söylüyor. */
-.compare-wrap, .tablo-kaydir {
+.tablo-kaydir {
   background:
     linear-gradient(to right, var(--surface) 30%, transparent),
     linear-gradient(to left, var(--surface) 30%, transparent) 100% 0,
@@ -1936,12 +1916,12 @@ body {
    gelir ve üst kenar parlar; bu tek çizgi kartı "çizilmiş dikdörtgen"
    olmaktan çıkarıp "yüzey" yapıyor. */
 .kutu, .card, .parcel-quick, .hero-harita, .giris-kutu, .pencere-ic,
-.comparables, .accuracy, .hero-card, .plan-card, .hero-map-liste {
+.comparables, .accuracy, .plan-card, .hero-map-liste {
   position: relative;
   isolation: isolate;
 }
 .kutu::after, .card::after, .parcel-quick::after, .hero-harita::after,
-.giris-kutu::after, .comparables::after, .hero-card::after, .plan-card::after {
+.giris-kutu::after, .comparables::after, .plan-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1953,7 +1933,7 @@ body {
 :root[data-theme="dark"] .kutu::after, :root[data-theme="dark"] .card::after,
 :root[data-theme="dark"] .parcel-quick::after, :root[data-theme="dark"] .hero-harita::after,
 :root[data-theme="dark"] .giris-kutu::after, :root[data-theme="dark"] .comparables::after,
-:root[data-theme="dark"] .hero-card::after, :root[data-theme="dark"] .plan-card::after {
+:root[data-theme="dark"] .plan-card::after {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 

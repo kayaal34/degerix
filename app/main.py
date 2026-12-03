@@ -484,6 +484,8 @@ async def sitemap(request: Request) -> Response:
 async def not_found_page(request: Request, exc: Exception) -> Response:
     """Olmayan bir sayfa istendiğinde JSON değil, sitenin kendi 404 sayfası."""
     if request.url.path.startswith("/api/"):
+        if isinstance(exc, HTTPException):
+            return JSONResponse({"detail": exc.detail}, status_code=404, headers=exc.headers)
         return JSONResponse({"detail": "Bulunamadı."}, status_code=404)
     sayfa = STATIC_DIR / "404.html"
     if sayfa.exists():

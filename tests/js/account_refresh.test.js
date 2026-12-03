@@ -13,9 +13,13 @@ const fresh = { access_token: "new", refresh_token: "refresh-b", expires_at: now
 function setup(session) {
   const pending = [];
   const storage = new Map();
+  const handlers = new Map();
   const ctx = vm.createContext({
-    document: { querySelector: () => null, addEventListener() {} },
+    document: { querySelector: () => null, addEventListener() {}, dispatchEvent() {} },
+    Event,
+    window: { addEventListener: (event, listener) => handlers.set(event, listener) },
     localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
       removeItem: (key) => storage.delete(key),
     },
@@ -25,7 +29,13 @@ function setup(session) {
   ctx.durum.acik = true;
   ctx.durum.url = "https://example.invalid";
   ctx.oturumuYaz(session);
-  return { ctx, pending, storage };
+  return {
+    ctx, pending, storage,
+    signOutElsewhere() {
+      storage.delete("degerix.oturum");
+      handlers.get("storage")({ key: "degerix.oturum", newValue: null, storageArea: ctx.localStorage });
+    },
+  };
 }
 
 const response = (data, ok = true, status = ok ? 200 : 400) => ({ ok, status, json: async () => data });
@@ -46,6 +56,13 @@ async function run() {
   assert.equal(await waiting, null);
   assert.equal(signedOut.ctx.durum.oturum, null);
   assert.equal(signedOut.storage.size, 0, "Geç tazeleme çıkış yapılan oturumu geri yazmamalı");
+
+  const secondTab = setup(expired);
+  const secondRefresh = secondTab.ctx.jeton();
+  secondTab.signOutElsewhere();
+  secondTab.pending[0].resolve(response(fresh));
+  assert.equal(await secondRefresh, null);
+  assert.equal(await secondTab.ctx.jeton(), null);
 
   const replacement = setup(expired);
   const previous = replacement.ctx.jeton();
@@ -90,7 +107,7 @@ async function run() {
 
   const signup = setup(null);
   const eposta = "degerix@example.invalid";
-  const sent = signup.ctx.kodGonder({ eposta });
+  const sent = signup.ctx.kodGonder({ eposta, kayit: true });
   assert.match(signup.pending[0].url, /\/auth\/v1\/otp$/);
   assert.deepEqual(JSON.parse(signup.pending[0].options.body), { email: eposta, create_user: true });
   signup.pending[0].resolve(response({}));
@@ -104,6 +121,12 @@ async function run() {
   assert.equal(signup.pending[2].url, "/api/account");
   signup.pending[2].resolve(response({ oturum: true, ucretsiz_kalan: 3 }));
   assert.equal((await verified).access_token, "new");
+
+  const login = setup(null);
+  const loginCode = login.ctx.kodGonder({ eposta });
+  assert.deepEqual(JSON.parse(login.pending[0].options.body), { email: eposta, create_user: false });
+  login.pending[0].resolve(response({}));
+  await loginCode;
 
   console.log("account_refresh: eşzamanlı tazeleme, çıkış ve hak güncellemeleri geçti");
 }

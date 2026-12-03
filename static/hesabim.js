@@ -5,7 +5,7 @@
  * temizlenebiliyor, hesap silinebiliyor.
  */
 
-import * as hesap from "./hesap.js";
+import * as hesap from "./hesap.js?v=4";
 
 const $ = (seçici) => document.querySelector(seçici);
 const tarih = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
@@ -292,6 +292,10 @@ async function baslat() {
   $("#profilFormu").addEventListener("submit", profilKaydet);
   if (durumuCiz(hak)) await Promise.all([profiliCiz(), gecmisiCiz()]);
 }
+
+document.addEventListener("degerix-oturum-kapandi", () => {
+  if (!$("#hesapIcerik").hidden) durumuCiz(null);
+});
 
 baslat().catch(() => bölüm("#hesapBaglantiHatasi", true))
   .finally(() => bölüm("#hesapYukleniyor", false));

@@ -11,7 +11,7 @@
   <title>Değerix · Giriş yap</title>
   <meta name="description" content="Üyelik açık olduğunda Değerix hesabınıza e-posta doğrulama koduyla girin veya yeni hesap açın.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#14543a">
+  <meta name="theme-color" content="#edf2fb">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,11 @@
         </svg>
         <span>Oturum kontrol ediliyor…</span>
       </div>
+      <noscript>
+        <style>#gBekleniyor { display: none; }</style>
+        <p class="giris-not">Giriş ekranı JavaScript gerektiriyor.</p>
+        <a class="btn btn-primary" href="harita.html#harita">Haritayı aç</a>
+      </noscript>
       <div id="uyelikKapali" hidden>
         <p class="giris-not" id="girisKapaliNot">Şu anda haritayı ve parsel değerlemeyi hesap açmadan kullanabilirsiniz.</p>
         <a class="btn btn-primary giris-submit" href="harita.html#harita">Haritayı aç</a>
@@ -141,8 +146,8 @@
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
 
-  <script type="module" src="giris.js?v=3"></script>
-  <script src="tema.js"></script>
+  <script type="module" src="giris.js?v=4"></script>
+  <script src="tema.js?v=2"></script>
   <script src="cerez.js"></script>
 </body>
 </html>

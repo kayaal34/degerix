@@ -6,7 +6,13 @@
     const hedef = document.getElementById(location.hash.slice(1));
     if (!rapor || !hedef || !(hedef.id === "ornek" || rapor.contains(hedef))) return;
     rapor.open = true;
-    if (hedef.id !== "ornek") requestAnimationFrame(() => hedef.scrollIntoView());
+    if (hedef.id !== "ornek") {
+      requestAnimationFrame(() => {
+        hedef.tabIndex = -1;
+        hedef.focus({ preventScroll: true });
+        hedef.scrollIntoView();
+      });
+    }
   }
   paylasilanRaporuAc();
   window.addEventListener("hashchange", paylasilanRaporuAc);

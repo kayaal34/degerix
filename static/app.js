@@ -46,7 +46,6 @@ const state = {
   selection: null,          // haritadaki parsel poligonu ya da nokta
   pending: null,            // sorgu sürerken tıklanan noktanın işareti
   zonedUsages: new Set(),   // emsal ve köşe parsel sorulan (imarlı) imar durumları
-  analysisProvince: null,   // bölge analizi gösterilen il
   basemapChosen: false,     // kullanıcı altlığı kendisi seçtiyse parsel seçiminde değiştirilmez
   estimatePending: false,
   comparables: [],          // kullanıcının girdiği emsaller; yalnızca tarayıcıda saklanır
@@ -454,10 +453,6 @@ function showParcel(parcel, point, fit) {
   $("#mapHint").hidden = true;
   $("#result").hidden = false;
   updateShareUrl(sharedAnswers);
-  // Gösterilen ile eşit olsa bile yükle: B'ye geçip A'ya dönüldüğünde
-  // state.analysisProvince hâlâ A'yı gösterirken B'nin uçuştaki yanıtı
-  // seq eşleştiği için A'nın ekranına yazılabiliyordu. Yeni istek açmak
-  // sırayı artırır ve o yanıtı sahipsiz bırakır.
   loadAnalysis(parcel.province);
 
   if (MOBILE.matches) {
@@ -497,7 +492,7 @@ function updateQuestions() {
   const kaks = parseDecimal($("#inpKaks").value);
   const area = Number($("#inpArea").value);
   $("#kaksResult").textContent =
-    kaks > 0 && area > 0 ? `≈ ${integer.format(area * kaks)} m² inşaat alanı` : "Boş bırakırsanız 1,00 varsayılır.";
+    kaks > 0 && area > 0 ? `≈ ${integer.format(area * kaks)} m² inşaat alanı` : "Boş bırakırsanız yerleşim sınıfına göre bir varsayım kullanılır.";
 
   yanitSayaciniGuncelle();
 }
@@ -1076,18 +1071,23 @@ renderComparisons();
 /* ---------- Bölge analizi (TCMB EVDS) ---------- */
 
 let statsEnabled; // /api/health "stats" alanı: sunucuda EVDS anahtarı yoksa analiz hiç istenmez
+let statsCheck;
 
 async function loadAnalysis(province) {
-  statsEnabled ??= await api("/api/health").then((health) => health.stats === true, () => false);
-  if (!statsEnabled) return;
   const seq = ++state.analysisSeq;
   $("#analysis").hidden = true;
   try {
+    if (statsEnabled === undefined) {
+      statsCheck ??= api("/api/health").then((health) => {
+        if (typeof health.stats === "boolean") statsEnabled = health.stats;
+      }).finally(() => { statsCheck = undefined; });
+      await statsCheck;
+    }
+    if (!statsEnabled || seq !== state.analysisSeq) return;
     const stats = await api(`/api/stats/${encodeURIComponent(province)}`);
     // Kimlik kontrolü sıra numarasının yanında: yanıt döndüğünde ekrandaki
     // parsel başka bir ile geçmiş olabilir.
     if (seq !== state.analysisSeq || state.parcel?.province !== province) return;
-    state.analysisProvince = province;
     renderAnalysis(stats);
   } catch {
     // Bölge analizi ek bilgidir; alınamazsa (anahtar yok, veri yok) kart gizli kalır
@@ -1155,11 +1155,10 @@ const sessionComparables = new Map();
 
 // "2.500.000" ve "2500000" kabul edilir; ondalık ayırıcı virgüldür
 function parseAmount(text) {
-  const cleaned = text.replace(/[^\d.,]/g, "");
-  if (!cleaned) return NaN;
-  const lastComma = cleaned.lastIndexOf(",");
-  if (lastComma === -1) return Number(cleaned.replace(/\./g, ""));
-  return Number(cleaned.slice(0, lastComma).replace(/[.,]/g, "") + "." + cleaned.slice(lastComma + 1));
+  const amount = text.trim();
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:,\d+)?$/.test(amount)) return NaN;
+  const value = Number(amount.replace(/[. \u00a0\u202f]/g, "").replace(",", "."));
+  return Number.isFinite(value) ? value : NaN;
 }
 
 function comparableKey(parcel) {

@@ -45,6 +45,8 @@
     pending = request;
     reset(select, "Yükleniyor…");
     status.textContent = "";
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; request.abort(); }, 10000);
     try {
       const response = await fetch(url, { signal: request.signal });
       if (!response.ok) throw new Error("Sorgu tamamlanamadı.");
@@ -60,10 +62,12 @@
       select.disabled = false;
       durumuGuncelle();
     } catch {
-      if (request.signal.aborted) return;
+      if (request.signal.aborted && (!timedOut || pending !== request)) return;
       reset(select, "Liste alınamadı");
       status.textContent = "TKGM listesi yüklenemedi. Listeyi yeniden yükleyebilir veya haritadan seçebilirsiniz.";
       retry.hidden = false;
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

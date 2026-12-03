@@ -45,7 +45,8 @@ function uygula(koyu) {
   ciz(koyu);
   // Tarayıcı arayüzü (adres çubuğu) de temayla uyumlu olsun
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = koyu ? "#0e1512" : "#14543a";
+  const renk = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (meta && renk) meta.content = renk;
   // Haritanın karo katmanı temadan haberdar olsun
   document.dispatchEvent(new CustomEvent("tema-degisti", { detail: { koyu } }));
 }
@@ -63,13 +64,12 @@ function ciz(koyu) {
   const etiket = koyu ? "Açık temaya geç" : "Koyu temaya geç";
   dugme.setAttribute("aria-label", etiket);
   dugme.title = etiket;
-  dugme.setAttribute("aria-pressed", String(koyu));
 }
 
 function kur() {
   dugme = document.getElementById("temaDugmesi");
   if (!dugme) return;
-  ciz(suAnKoyu());
+  uygula(suAnKoyu());
   dugme.addEventListener("click", () => {
     const koyu = !suAnKoyu();
     secilen = koyu ? "dark" : "light";

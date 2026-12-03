@@ -34,11 +34,22 @@ function setup(consent, stored = initial) {
   vm.runInContext(section, context);
   return {
     state,
+    parseAmount: context.parseAmount,
     load(parcel) { state.parcel = parcel; context.loadComparables(parcel); },
     save() { context.saveComparables(); },
     counters: () => ({ reads, writes }),
     stored: () => JSON.parse(values.get(key)),
   };
+}
+
+{
+  const { parseAmount } = setup(false);
+  assert.equal(parseAmount("2.500.000,25"), 2500000.25);
+  assert.equal(parseAmount("2500000"), 2500000);
+  assert.equal(parseAmount("2 500 000"), 2500000);
+  for (const value of ["-300", "300 m²", "1.11", "2,2,0", "2.500 000"]) {
+    assert.ok(Number.isNaN(parseAmount(value)), value);
+  }
 }
 
 {
