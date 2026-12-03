@@ -238,11 +238,6 @@
   .home-search { animation-delay: .07s; }
   #homePlacePanel:not([hidden]), .hero-map-sahne:not([hidden]), .hero-map-liste:not([hidden]) { animation: home-enter .2s var(--ease-out) both; }
   :root:has(body.home) { scroll-behavior: smooth; }
-  .home :is([data-beliren], .home-example) > .home-belirme {
-    animation: home-enter var(--dur-3) var(--ease-out) backwards;
-    animation-delay: calc(var(--belirme-sirasi, 0) * var(--stagger));
-  }
-  .home .home-belirme:focus-within { animation: none; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home :is(.home-specimen, .home-steps li) {

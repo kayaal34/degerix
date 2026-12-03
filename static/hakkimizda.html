@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
   <link rel="stylesheet" href="sayfa.css?v=2">
+  <link rel="stylesheet" href="kesif.css">
+  <script src="anasayfa-hareket.js?v=2" defer></script>
 </head>
 <body class="sayfa-govde">
   <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -46,26 +48,34 @@
   </header>
 
   <main class="sayfa hakkimizda" id="icerik" tabindex="-1">
-    <section class="hakkimizda-ust" aria-labelledby="hakkimizda-baslik">
-      <h1 id="hakkimizda-baslik">Hakkımızda</h1>
-      <p>Değerix, Türkiye’de bir arsa veya tarlayı bulup değerini etkileyen bilgileri birlikte incelemek için geliştirildi. Ada ve parsel numarasıyla arama yapabilir, parselin sınırını haritada görebilir ve tahmini fiyat aralığının nasıl hesaplandığını inceleyebilirsiniz.</p>
-      <a class="btn btn-primary" href="./#arama">Parsel ara <span aria-hidden="true">→</span></a>
+    <section class="kesif-hikaye hakkimizda-giris" aria-labelledby="hakkimizda-baslik">
+      <div>
+        <h1 id="hakkimizda-baslik">Hakkımızda</h1>
+        <p>Değerix, Türkiye’de arsa ve tarla araştırmasını kolaylaştırmak için geliştirildi. Parselin sınırını, tapu bilgilerini ve değerini etkileyen verileri tek bir yerde inceleyebilirsiniz.</p>
+        <a class="btn btn-primary" href="./#arama">Parsel ara <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hakkimizda-gorsel">
+        <p>Bir değerleme raporunda</p>
+        <ul><li>Parsel kaydı</li><li>Bölge göstergeleri</li><li>Fiyat aralığı ve hesap dayanakları</li></ul>
+      </div>
     </section>
-    <div class="hakkimizda-yontem">
-      <section class="kutu">
-        <h2>Parsel bilgileri</h2>
-        <p>Parselin sınırı, tapu alanı ve kayıtlı niteliği TKGM verisinden gelir. İmar, yol ve altyapı gibi ek bilgileri biliyorsanız değerleme sırasında girebilirsiniz.</p>
-      </section>
-      <section class="kutu">
-        <h2>Değer aralığı</h2>
-        <p>Hesap, arazi tipine, konuma ve eldeki verilere göre değişir. Raporda kullanılan kaynakları ve tahmini etkileyen varsayımları inceleyebilirsiniz.</p>
-      </section>
-      <section class="kutu">
-        <h2>Raporun kapsamı</h2>
-        <p>Değer aralığı ön araştırmada kullanılabilir. Resmî işlemler için yetkili bir değerleme uzmanına, güncel imar durumu için ilgili belediyeye başvurun.</p>
-      </section>
-    </div>
-    <a class="belgeler-yolu" href="sss.html">Sıkça sorulan sorular <span aria-hidden="true">&nbsp;↗</span></a>
+    <section class="hakkimizda-kaynaklar" id="kaynaklar" aria-labelledby="hakkimizda-kaynak-baslik">
+      <h2 id="hakkimizda-kaynak-baslik">Veriler nereden geliyor?</h2>
+      <div class="hakkimizda-yontem" data-beliren>
+        <article class="kutu"><h3>Tapu ve Kadastro</h3><p>Parselin sınırı, tapu alanı ve kayıtlı niteliği TKGM verisinden gelir.</p></article>
+        <article class="kutu"><h3>Merkez Bankası</h3><p>Konut fiyatı göstergeleri bölgesel karşılaştırmaya yardımcı olur. Arsanın gerçekleşmiş satış fiyatını göstermez.</p></article>
+        <article class="kutu"><h3>Yapı ve çevre verileri</h3><p>Yapı maliyeti için yayımlanmış tebliğlerden, çevre ve konum için açık coğrafi kaynaklardan yararlanılır.</p></article>
+      </div>
+    </section>
+    <section class="hakkimizda-rapor" aria-labelledby="hakkimizda-rapor-baslik" data-beliren>
+      <div><h2 id="hakkimizda-rapor-baslik">Raporu nasıl okuyabilirsiniz?</h2>
+      <p>Tahmini aralık arazi türüne, konuma, emsallere ve bildirdiğiniz imar, yol veya altyapı bilgilerine göre değişir. Raporda hangi varsayımların sonucu etkilediğini görebilirsiniz.</p>
+      <p>Ön araştırma için kullanın. İmar durumunu belediyeden teyit edin; resmî değerleme için yetkili bir uzmana başvurun.</p></div>
+      <div class="kesif-baglantilar">
+        <a class="btn btn-primary" href="./#ornek">Örnek raporu aç</a>
+        <a class="btn btn-ghost" href="sss.html">Sıkça sorulan sorular</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

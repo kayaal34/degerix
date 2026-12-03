@@ -12,15 +12,16 @@
   <meta name="description" content="Ada ve parsel numarasıyla arsanızı bulun, tahmini değer aralığını ve hesabın dayanaklarını inceleyin.">
   <meta name="theme-color" content="#0e3026">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="site-acilis.css?v=2">
+  <script src="site-acilis.js?v=2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,500&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="site-acilis.css">
-  <script src="site-acilis.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=glass-5">
+  <link rel="stylesheet" href="landing.css?v=6">
+  <link rel="stylesheet" href="kesif.css">
   <link rel="stylesheet" href="ornek-rapor.css">
   <script>
     if (/[?&]lat=/.test(location.search)) location.replace("harita.html" + location.search);
@@ -28,7 +29,7 @@
   <script src="anasayfa-parsel.js" defer></script>
   <script src="anasayfa-arama.js" defer></script>
   <script src="anasayfa-harita.js" defer></script>
-  <script src="anasayfa-hareket.js" defer></script>
+  <script src="anasayfa-hareket.js?v=2" defer></script>
   <script src="tema.js" defer></script>
   <script src="cerez.js" defer></script>
 </head>
@@ -74,8 +75,12 @@
       <img class="home-visual-image" src="arazi-panoramasi.webp" width="1600" height="616" alt="" fetchpriority="high">
       <div class="home-shell hero-inner">
         <div class="hero-text">
-          <h1 id="home-title">Arsa ve parsel değerleme</h1>
-          <p class="home-lead">Türkiye’de bir parsel bulun, tapu bilgilerini inceleyin ve tahmini değer aralığını hesaplayın.</p>
+          <h1 id="home-title">Parselinizi bulun.<br>Değerini araştırın.</h1>
+          <p class="home-lead">Türkiye genelinde arsa ve tarla sorgulayın. Tapu bilgilerini, tahmini değer aralığını ve hesabın dayanaklarını birlikte görün.</p>
+          <div class="kesif-hero-eylemler">
+            <a class="btn btn-primary" href="giris.html?mod=kayit">Hesap aç</a>
+            <a class="kesif-hero-link" href="#bolge">Türkiye haritasını keşfet <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
         <div class="home-search" id="arama">
           <div class="home-search-nav">
@@ -120,6 +125,68 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="home-shell kesif-ozet" aria-label="Değerix araçları" data-beliren>
+      <a href="#arama"><strong>Parsel sorgula</strong><span>Tapu alanı, nitelik ve sınır</span><span aria-hidden="true">↗</span></a>
+      <a href="#bolge"><strong>Bölge keşfet</strong><span>İllere göre konut m² fiyatları</span><span aria-hidden="true">↗</span></a>
+      <a href="#ornek"><strong>Raporu incele</strong><span>Değer aralığı ve hesap dayanakları</span><span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title" data-beliren>
+      <div class="home-atlas-intro">
+        <h2 id="atlas-title">Bölge keşfi</h2>
+        <p>İllerin konut birim fiyatlarını karşılaştırın. Bölge ekranında ilçeleri, mahalleleri ve mevcut ilan kayıtlarını inceleyin.</p>
+        <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="hero-harita">
+        <div class="hero-map-title">
+          <div>
+            <h3>Türkiye konut fiyatları</h3>
+            <p>İl düzeyinde konut birim fiyatı · TL/m²</p>
+          </div>
+          <div class="hero-map-gorunum" role="group" aria-label="Görünüm" hidden>
+            <button type="button" id="gorunumHarita" aria-pressed="true">Harita</button>
+            <button type="button" id="gorunumListe" aria-pressed="false">Liste</button>
+          </div>
+        </div>
+        <div class="hero-map-sahne">
+          <div id="anaHarita" aria-label="Türkiye konut birim fiyatları"><p class="harita-hata">Konut fiyat haritası yükleniyor…</p><noscript>Harita için JavaScript gerekir. Bölge keşfi bağlantısını kullanabilirsiniz.</noscript></div>
+          <div class="hero-map-legend" id="heroMapLegend" hidden>
+            <span>≤ 25 bin</span><span aria-hidden="true"></span><span>&gt; 75 bin TL/m²</span>
+            <span data-estimated hidden>Kesikli sınır · Tahmini fiyat</span>
+          </div>
+        </div>
+        <div class="hero-map-liste" id="heroMapListe" hidden>
+          <table>
+            <caption class="gorsel-gizli">İllere göre konut birim fiyatı, yüksekten düşüğe</caption>
+            <thead><tr><th scope="col">İl</th><th scope="col">Konut m² fiyatı</th></tr></thead>
+            <tbody id="heroMapListeGovde"></tbody>
+          </table>
+        </div>
+        <div class="hero-map-alt">
+          <p id="haritaAlt" role="status">Veri kaynağı Merkez Bankası.</p>
+        </div>
+        <form class="hero-map-picker" id="heroMapPicker" hidden>
+          <label for="heroMapProvince">İle göre keşfet</label>
+          <select id="heroMapProvince" required></select>
+          <button class="btn btn-primary" type="submit">İli aç</button>
+        </form>
+        <figcaption class="gorsel-gizli">Türkiye konut fiyatları ve il seçimi</figcaption>
+      </figure>
+    </section>
+
+    <section class="home-shell kesif-hikaye" aria-labelledby="hikaye-baslik" data-beliren>
+      <div>
+        <h2 id="hikaye-baslik">Rakamın arkasındaki bilgileri görün.</h2>
+        <p>Tapu kaydından gelen alan ve niteliği, sizin eklediğiniz imar ve altyapı bilgilerinden ayrı okuyun. Değer aralığını etkileyen varsayımları raporda adım adım inceleyin.</p>
+        <a class="home-detail-link" href="hakkimizda.html#kaynaklar">Veri kaynaklarına bak <span aria-hidden="true">↗</span></a>
+      </div>
+      <dl class="kesif-veri" aria-label="Rapordaki bilgi türleri">
+        <div><dt>Tapu kaydı</dt><dd>Sınır, alan ve nitelik</dd></div>
+        <div><dt>Ek bilgiler</dt><dd>İmar, yol ve altyapı</dd></div>
+        <div><dt>Tahmin</dt><dd>Değer aralığı ve varsayımlar</dd></div>
+      </dl>
     </section>
 
     <!-- ORNEK RAPOR BASI -->
@@ -182,49 +249,6 @@
       </details>
     </section>
     <!-- ORNEK RAPOR SONU -->
-
-    <section class="home-shell home-atlas" id="bolge" aria-labelledby="atlas-title">
-      <div class="home-atlas-intro" data-beliren>
-        <h2 id="atlas-title">Bölge keşfi</h2>
-        <p>İllerin konut birim fiyatlarını karşılaştırın. Bölge ekranında ilçeleri, mahalleleri ve mevcut ilan kayıtlarını inceleyin.</p>
-        <a class="home-detail-link" href="harita.html#turkiye">Bölge keşfini aç <span aria-hidden="true">↗</span></a>
-      </div>
-      <figure class="hero-harita">
-        <div class="hero-map-title">
-          <div>
-            <h3>Türkiye konut fiyatları</h3>
-            <p>İl düzeyinde konut birim fiyatı · TL/m²</p>
-          </div>
-          <div class="hero-map-gorunum" role="group" aria-label="Görünüm" hidden>
-            <button type="button" id="gorunumHarita" aria-pressed="true">Harita</button>
-            <button type="button" id="gorunumListe" aria-pressed="false">Liste</button>
-          </div>
-        </div>
-        <div class="hero-map-sahne">
-          <div id="anaHarita" aria-label="Türkiye konut birim fiyatları"><p class="harita-hata">Konut fiyat haritası yükleniyor…</p><noscript>Harita için JavaScript gerekir. Bölge keşfi bağlantısını kullanabilirsiniz.</noscript></div>
-          <div class="hero-map-legend" id="heroMapLegend" hidden>
-            <span>≤ 25 bin</span><span aria-hidden="true"></span><span>&gt; 75 bin TL/m²</span>
-            <span data-estimated hidden>Kesikli sınır · Tahmini fiyat</span>
-          </div>
-        </div>
-        <div class="hero-map-liste" id="heroMapListe" hidden>
-          <table>
-            <caption class="gorsel-gizli">İllere göre konut birim fiyatı, yüksekten düşüğe</caption>
-            <thead><tr><th scope="col">İl</th><th scope="col">Konut m² fiyatı</th></tr></thead>
-            <tbody id="heroMapListeGovde"></tbody>
-          </table>
-        </div>
-        <div class="hero-map-alt">
-          <p id="haritaAlt" role="status">Veri kaynağı Merkez Bankası.</p>
-        </div>
-        <form class="hero-map-picker" id="heroMapPicker" hidden>
-          <label for="heroMapProvince">İle göre keşfet</label>
-          <select id="heroMapProvince" required></select>
-          <button class="btn btn-primary" type="submit">İli aç</button>
-        </form>
-        <figcaption class="gorsel-gizli">Türkiye konut fiyatları ve il seçimi</figcaption>
-      </figure>
-    </section>
 
     <section class="home-shell home-details">
       <div id="nasil-calisir" data-beliren>

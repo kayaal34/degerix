@@ -21,12 +21,13 @@
       gozlemci.unobserve(target);
       if (tercih.matches || target.contains(document.activeElement)) continue;
 
-      for (const [sira, oge] of [...target.children].entries()) {
+      for (const [sira, oge] of Array.from(target.children).entries()) {
         oge.style.setProperty("--belirme-sirasi", Math.min(sira, 3));
         oge.classList.add("home-belirme");
-        const bitir = () => oge.classList.remove("home-belirme");
-        oge.addEventListener("animationend", bitir, { once: true });
-        setTimeout(bitir, 900);
+        setTimeout(() => {
+          oge.classList.remove("home-belirme");
+          oge.style.removeProperty("--belirme-sirasi");
+        }, 900);
       }
     }
   }, { rootMargin: "0px 0px -6%", threshold: 0 });
