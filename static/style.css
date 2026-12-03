@@ -1806,21 +1806,6 @@ h1, h2, .sayfa h1, .kutu h2 {
 }
 
 /* ---------- Sayfalar arası geçiş ---------- */
-/* Destekleyen tarayıcıda sayfa geçişleri kesik değil akışkan olur;
-   desteklemeyende hiçbir şey olmaz, kural sessizce yok sayılır. Kendi
-   animasyonumuzu yazmıyoruz: tarayıcının varsayılanı kısa ve ölçülü,
-   üstüne binmek gezinmeyi yavaşlatır. */
-@view-transition { navigation: auto; }
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none !important; }
-}
-
-/* Marka işareti sayfalar arasında yerinde kalsın, yeniden belirmesin. */
-.site-brand svg, .brand-mark { view-transition-name: degerix-marka; }
-
 /* ---------- Denetimden çıkan düzeltmeler ---------- */
 
 /* Çerez bandı dar ekranda 170px, yani ekranın beşte biri, ve içeriğin
