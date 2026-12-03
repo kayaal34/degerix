@@ -15,10 +15,11 @@ değişkenleri tanımlanana kadar misafir modunda çalışır.
    satırlarını kaldırıp birleştirilmiş sorguyu bir `begin;` ve `commit;`
    çiftiyle sarın. Hazır bir şemada uygulanmış dosyaları tekrar çalıştırmayın.
 
-2 Aralık 2026 tarihinde Değerix projesinde
-(`pdupwhyffwflrxoabwpu`) bu şemanın son hâli SQL Editor üzerinden kuruldu.
-Supabase CLI migration geçmişi ayrı yönetilir. Bu projede doğrudan
-`db push` yapmadan önce elle kurulmuş geçişleri CLI geçmişiyle eşleştirin.
+Üretim için **degerix-eu** projesinin bölgesini panelde **Central EU
+(Frankfurt)** olarak doğrulayın. Sydney'deki `pdupwhyffwflrxoabwpu` projesi
+şema denemesi için kullanıldı. SQL Editor'da elle kurulan şemanın
+geçişlerini, bu projelere `db push` çalıştırmadan önce CLI geçmişiyle
+eşleştirin.
 
 ## 2. E-posta doğrulaması
 
@@ -27,18 +28,20 @@ ve e-posta OTP açık. Değerix projesi sekiz haneli kod ve 600 saniye
 geçerlilik kullanır. Telefon sağlayıcısı kapalıdır.
 
 **Authentication → Emails → SMTP Settings** altında doğrulanmış
-göndericiye sahip bir SMTP hesabı gerekir. SMTP bağlandıktan sonra **Confirm
-sign up** ve **Magic link or OTP** şablonlarında `{{ .ConfirmationURL }}`
-yerine `{{ .Token }}` kullanın. Örnek:
+göndericiye sahip bir SMTP hesabı gerekir. Ücretsiz kurulum için Brevo'nun
+SMTP sunucusu `smtp-relay.brevo.com`, bağlantı noktası `587`. Gönderici adı
+olarak **Değerix**, adres olarak Brevo'da doğrulanmış göndericiyi kullanın.
+Kullanıcı adı Brevo SMTP giriş adresidir. SMTP anahtarını Supabase
+panelindeki parola alanına girin.
 
-```html
-<h2>Değerix doğrulama kodunuz</h2>
-<p><strong>{{ .Token }}</strong></p>
-<p>Kod 10 dakika geçerlidir. Bu isteği siz yapmadıysanız e-postayı yok sayabilirsiniz.</p>
-```
+SMTP bağlandıktan sonra **Confirm sign up** ve **Magic link or OTP**
+şablonlarının konusunu **Değerix doğrulama kodunuz** yapın ve gövdeye
+[`otp.html`](templates/otp.html) dosyasını ekleyin. Şablon kodu
+`{{ .Token }}` ile gösterir. **URL Configuration → Site URL** alanı
+üretimde `https://degerix.onrender.com` olmalı.
 
-[Supabase e-posta doğrulaması](https://supabase.com/docs/guides/auth/auth-email-passwordless)
-ve [SMTP ayarları](https://supabase.com/docs/guides/auth/auth-smtp).
+[Supabase e-posta doğrulaması](https://supabase.com/docs/guides/auth/auth-email-passwordless) ·
+[Brevo SMTP ayarları](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP)
 
 ## 3. Uygulama bağlantısı
 
@@ -46,6 +49,9 @@ ve [SMTP ayarları](https://supabase.com/docs/guides/auth/auth-smtp).
 kota fonksiyonunu çağırabilir. Test ortamı için bu role benzersiz bir parola
 verilerek `LOGIN` açılır. Bağlantıyı yalnız sunucunun gizli değişkenlerine ekleyin.
 Gösterge panelindeki **Connect** bağlantısından proje hostunu doğrulayın.
+Yönetici olarak Session Pooler üzerinden `psql` ile bağlanıp
+`\password degerix_quota` ile yeni parolayı gizli istemde girin. Ardından
+`ALTER ROLE degerix_quota LOGIN;` çalıştırın.
 Paylaşımlı Transaction Pooler kullanırsanız kullanıcı adı
 `degerix_quota.<project-ref>` biçimindedir. Parola URL içinde kullanılacaksa
 özel karakterlerini yüzde kodlamayla yazın.
