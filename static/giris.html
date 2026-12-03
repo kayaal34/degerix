@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500..700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="degerix-ui.css?v=3">
-  <link rel="stylesheet" href="giris.css?v=2">
+  <link rel="stylesheet" href="giris.css?v=3">
 </head>
 <body class="giris-govde">
   <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -59,7 +59,7 @@
         <span>Oturum kontrol ediliyor…</span>
       </div>
       <div id="uyelikKapali" hidden>
-        <p class="giris-not">Şu anda haritayı ve parsel değerlemeyi hesap açmadan kullanabilirsiniz.</p>
+        <p class="giris-not" id="girisKapaliNot">Şu anda haritayı ve parsel değerlemeyi hesap açmadan kullanabilirsiniz.</p>
         <a class="btn btn-primary giris-submit" href="harita.html#harita">Haritayı aç</a>
       </div>
       <div id="gBaglantiHatasi" hidden>
@@ -68,6 +68,10 @@
       </div>
 
       <div id="gIcerik" hidden>
+        <nav class="giris-modlar" aria-label="Hesap işlemi">
+          <a id="girisModGiris" href="giris.html">Giriş yap</a>
+          <a id="girisModKayit" href="giris.html?mod=kayit">Hesap aç</a>
+        </nav>
         <ol class="giris-adimlar" aria-label="Giriş adımları">
           <li id="gAdimBilgi" aria-current="step">E-posta</li>
           <li id="gAdimKod">Doğrulama</li>
@@ -100,7 +104,7 @@
         </form>
 
         <p class="giris-hata" id="gHata" role="alert" hidden></p>
-        <p class="giris-alt">Yeni hesap açarken <a href="kosullar.html">kullanım koşullarını</a> ve
+        <p class="giris-alt" id="girisKosullar" hidden>Yeni hesap açarken <a href="kosullar.html">kullanım koşullarını</a> ve
           <a href="kvkk.html">KVKK aydınlatma metnini</a> inceleyin.</p>
       </div>
 
@@ -137,7 +141,7 @@
       Hukuki metinler taslak hâlindedir.</p>
   </footer>
 
-  <script type="module" src="giris.js"></script>
+  <script type="module" src="giris.js?v=3"></script>
   <script src="tema.js"></script>
   <script src="cerez.js"></script>
 </body>

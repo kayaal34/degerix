@@ -138,3 +138,14 @@
   .giris-kutu { min-height: 0; }
   .giris-rehber p { margin-top: 9px; }
 }
+.giris-modlar { display: flex; gap: 15px; margin-bottom: 17px; border-bottom: 1px solid var(--line); }
+.giris-modlar a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+.giris-modlar a:hover, .giris-modlar [aria-current="page"] { border-color: var(--brand); color: var(--brand); }

@@ -8,9 +8,11 @@
  * doğrulama akışı tek yerde kalsın, iki kopya birbirinden ayrı düşmesin.
  */
 
-import * as Hesap from "./hesap.js";
+import * as Hesap from "./hesap.js?v=3";
 
 const $ = (seçici) => document.querySelector(seçici);
+const bağlantı = new URLSearchParams(location.search);
+const kayıt = bağlantı.get("mod") === "kayit";
 
 const kutular = {
   kapali: $("#uyelikKapali"),
@@ -20,14 +22,28 @@ const kutular = {
 };
 
 const başlıklar = {
-  kapali: "Misafir olarak devam edin",
+  kapali: kayıt ? "Hesap açma" : "Misafir olarak devam edin",
   baglanti: "Giriş şu anda kullanılamıyor",
-  giris: "Değerix’e giriş",
+  giris: kayıt ? "Değerix hesabı açın" : "Değerix’e giriş",
   girisli: "Oturumunuz açık",
 };
 const yenidenİste = $("#btnYeniKod");
 let yenidenİstemeZamanı = 0;
 let geriSayım;
+
+$("#girisKosullar").hidden = !kayıt;
+$("#gUstNot").textContent = kayıt
+  ? "E-posta adresinizi doğrulayarak hesabınızı oluşturun."
+  : "E-postanıza tek kullanımlık giriş kodu gönderelim.";
+if (kayıt) $("#girisKapaliNot").textContent = "Yeni hesaplar şu anda açılmıyor. Parsel arama ve değerlemeyi misafir olarak kullanabilirsiniz.";
+for (const [seçici, mod] of [["#girisModGiris", false], ["#girisModKayit", true]]) {
+  const link = $(seçici);
+  const parametreler = new URLSearchParams();
+  if (mod) parametreler.set("mod", "kayit");
+  if (bağlantı.has("devam")) parametreler.set("devam", bağlantı.get("devam"));
+  link.href = parametreler.size ? `giris.html?${parametreler}` : "giris.html";
+  if (mod === kayıt) link.setAttribute("aria-current", "page");
+}
 
 function göster(hangi) {
   $("#gBekleniyor").hidden = true;
@@ -73,7 +89,7 @@ function yenidenİstemeDurumu() {
 }
 
 async function kodİste(eposta) {
-  await Hesap.kodGonder({ eposta });
+  await Hesap.kodGonder({ eposta, kayit: kayıt });
   $("#kodBilgi").textContent = `${eposta} adresine gönderilen kodu girin. Gelmediyse istenmeyen posta klasörüne bakın.`;
   yenidenİstemeZamanı = Date.now() + 60_000;
   doğrulamaAdımı(true);
@@ -90,7 +106,7 @@ const İZİNLİ_DEVAM = new Set([
 ]);
 
 function devamAdresi() {
-  const istenen = new URLSearchParams(location.search).get("devam") || "";
+  const istenen = bağlantı.get("devam") || "";
   const temiz = istenen.replace(/^\/+/, "");
   return İZİNLİ_DEVAM.has(temiz) ? (temiz || "harita.html") : "harita.html";
 }

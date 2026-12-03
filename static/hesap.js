@@ -113,8 +113,8 @@ export async function jeton() {
 
 /* ---------- kayıt ve giriş ---------- */
 
-export async function kodGonder({ eposta }) {
-  await auth("otp", { email: eposta, create_user: true });
+export async function kodGonder({ eposta, kayit = true }) {
+  await auth("otp", { email: eposta, create_user: kayit });
 }
 
 export async function kodDogrula({ eposta, kod }) {
