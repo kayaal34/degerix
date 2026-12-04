@@ -24,9 +24,9 @@
 }
 .home h1 em { display: block; color: var(--brand); font-weight: inherit; }
 .home-lead { max-width: 42ch; margin: 18px 0 4px; color: var(--muted); font-size: clamp(1rem, 1.45vw, 1.2rem); line-height: 1.55; }
-.hero-text .kesif-hero-eylemler { gap: 4px 24px; margin: 0; }
-.hero-text .kesif-hero-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
-.hero-text .kesif-hero-link:hover { color: var(--brand); text-decoration-color: currentColor; }
+.hero-text .kesif-hero-eylemler { gap: 8px 12px; margin: 18px 0 0; }
+.hero-text .kesif-hero-link { color: var(--ink); }
+.hero-text .kesif-hero-link:hover { color: var(--brand); }
 
 .home-search {
   grid-area: arama;
@@ -92,7 +92,17 @@
 .home-search [data-durum="siradaki"] :is(select, input) { border-color: var(--muted); }
 .home-hero .btn-primary { min-height: 47px; border-radius: 6px; background: var(--brand); color: var(--on-brand); }
 .home-hero .btn-primary:not(:disabled):hover { background: var(--brand-hover); color: var(--on-brand); }
-.home-search .btn-primary:disabled { background: var(--surface-3); border-color: var(--line); color: var(--muted); opacity: 1; }
+/* Devre dışı birincil eylem HÂLÂ birincil görünmeli. Düz krem bir hapa
+   çevrilirse sayfanın ana eylemi, yanındaki ikincil düğmeden silik kalıyor:
+   ziyaretçi nereye basacağını kaybediyor. Marka rengini koruyup soluklaştırmak
+   "burası ana düğme ama henüz hazır değil" diyor. */
+.home-search .btn-primary:disabled {
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-light);
+  color: var(--brand);
+  box-shadow: none;
+  opacity: 1;
+}
 .home-search :is(.quick-status, .place-status) { color: var(--error-ink); }
 .quick-status, .quick-retry { grid-column: 1 / -1; }
 .quick-status, .place-status { margin: 0; font-size: 13px; color: var(--muted); }
@@ -224,6 +234,15 @@
   .home-example, .home-steps { grid-template-columns: minmax(0, 1fr); }
   .home-search-tabs { gap: 12px; }
   .home-map-link { font-size: 14px; }
+
+  /* 375x667 telefonda "Parseli bul" kıvrımın 50 px altında kalıyordu:
+     sayfanın ana eylemini görmek için kaydırmak gerekiyordu. Başlık bloğunu
+     sıkıştırmak formu yukarı çekiyor, hiçbir şey kaldırmadan. */
+  .home-hero { padding-block: 18px 24px; }
+  .home h1 { font-size: clamp(2.3rem, 7.4vw, 4.8rem); }
+  .home-lead { margin-block: 10px 0; font-size: 1rem; }
+  .hero-text .kesif-hero-eylemler { margin-block-start: 10px; }
+  .hero-inner { gap: 14px; }
 }
 @media (max-width: 435px) {
   .parcel-quick-places { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
