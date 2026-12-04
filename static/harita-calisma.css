@@ -96,6 +96,12 @@
   .map-page .workspace-intro, .map-page #emptyState p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   #tab-map .search, #numberForm { margin-top: 14px; }
   #tab-map .btn-locate { margin-top: 8px; justify-content: flex-start; font-size: 13px; }
+
+/* Çerez bandı sol altta sabit duruyor; panelin altbilgi bağlantıları ve
+   konum düğmesi onun altında kalmasın diye bant açıkken yer açıyoruz. */
+.map-page[data-cerez-bant] .panel {
+  padding-block-end: calc(var(--cerez-bant-h, 0px) + var(--sp-5));
+}
   #numberForm button[type="submit"] { margin-top: 2px; }
 
   .map-page .field > span { color: var(--ink-2); font-size: 12px; font-weight: 650; }

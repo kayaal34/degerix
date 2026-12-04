@@ -95,9 +95,22 @@ function el(etiket, sinif, metin) {
 
 let bant = null;
 
+/* Bant ekranın sol altına sabitlenmiş duruyor ve oradaki düğmelerin üstüne
+   biniyordu: harita sayfasında "Bulunduğum yeri seç" ve altbilgi bağlantıları
+   bandın altında kalıyordu. Yüksekliğini belirtece yazıyoruz ki o sayfalar
+   bant açıkken kendilerine yer açabilsin. Karar verilince iz kalmıyor. */
+function yerAc() {
+  if (!bant) return;
+  const kok = document.documentElement;
+  kok.style.setProperty("--cerez-bant-h", `${Math.ceil(bant.offsetHeight)}px`);
+  kok.dataset.cerezBant = "acik";
+}
+
 function bandiKapat() {
   bant?.remove();
   bant = null;
+  document.documentElement.style.removeProperty("--cerez-bant-h");
+  delete document.documentElement.dataset.cerezBant;
 }
 
 function bandiGoster() {
@@ -136,6 +149,9 @@ function bandiGoster() {
   dugmeler.append(reddet, kabul, ayarlar);
   bant.append(metin, dugmeler);
   document.body.append(bant);
+  yerAc();
+  // Yazı tipi geç gelirse bant büyüyebilir; ölçümü tazeleyelim.
+  if ("ResizeObserver" in window) new ResizeObserver(yerAc).observe(bant);
 }
 
 let pencere = null;

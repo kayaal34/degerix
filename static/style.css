@@ -1394,7 +1394,10 @@ details::details-content { animation: fade var(--dur-2) var(--ease-out); }
 .cerez-pencere-alt .btn { min-height: 44px; }
 
 @media (max-width: 560px) {
-  .cerez-bant { left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-2); width: auto; }
+  /* Telefonda bant ekranın dörtte birini kaplıyordu ve altındaki düğmeleri
+     gizliyordu. Dar ekranda daha sıkı dursun: aynı metin, daha az yer. */
+  .cerez-bant { left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-2); width: auto; gap: var(--sp-2); padding: var(--sp-3); }
+  .cerez-bant-metin p { font-size: 11.5px; line-height: 1.45; }
 }
 
 @media (prefers-reduced-motion: reduce) {
