@@ -18,13 +18,24 @@ tasarım yenilemesi (açık tema öncelikli erik–krem paleti) yayında.
 Site şu anda üyeliksiz ve kotasız çalışıyor. Ücretli hiçbir şey satılamaz,
 ücretsiz üç hak da uygulanamaz, çünkü bağlantılar kurulmadı.
 
-- Frankfurt Supabase projesi, SMTP ve Render bağlantısını kur.
-- `0001`–`0004` migration'larını uygula.
-- `degerix_quota` rolüne parola verip `LOGIN` aç. Migration bunu `NOLOGIN`
-  kuruyor; bu adım elle yapılmazsa üyelik **sessizce** çalışmaz.
-- Üç ortam değişkenini gir: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-  `SUPABASE_QUOTA_DSN`. Sonuncusu bir veritabanı parolası taşır — anon
-  anahtardan daha güçlü bir sır, yalnızca sunucuda dursun.
+4 Aralık'ta panel denetlendi (ayrı **Değerix** organizasyonu, Free plan).
+Üretim projesi `degerix-eu` / `aajtahccfkvtjnyisrcb`, bölge **Central EU
+(Frankfurt)** — doğrulandı. Sydney'deki `degerix` şema denemesi.
+
+- [x] Frankfurt projesi açık ve Healthy.
+- [x] `0001`–`0004` şeması uygulanmış: üç tablo ve `degerix_quota` rolü var.
+  (Panel "No migrations" diyor — CLI geçmişi boş, şema elle kurulmuş.)
+- [x] E-posta sağlayıcısı açık, telefon kapalı, Site URL
+  `https://degerix.onrender.com`.
+- [ ] **`degerix_quota` rolünde `LOGIN` kapalı ve parolası yok.** Bu adım
+  yapılmadan `SUPABASE_QUOTA_DSN` bağlanamaz; üyelik **sessizce** çalışmaz.
+- [ ] **Custom SMTP kapalı.** Panel şablonları kilitliyor, varsayılan şablon
+  kod değil bağlantı yolluyor. Giriş formu kod beklediği için kayıt akışı
+  SMTP bağlanmadan tamamlanamaz. (Brevo adımları `KURULUM.md` 2. bölümde.)
+- [ ] Render'da üç ortam değişkenini gir: `SUPABASE_URL`,
+  `SUPABASE_ANON_KEY`, `SUPABASE_QUOTA_DSN`. Sonuncusu bir veritabanı
+  parolası taşır — anon anahtardan daha güçlü bir sır, yalnızca sunucuda
+  dursun.
 - Adımlar `supabase/KURULUM.md` içinde.
 
 **Doğrulama:** gerçek yeni kayıt → e-posta kodunun gelmesi → tekrar giriş →

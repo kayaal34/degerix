@@ -15,11 +15,34 @@ değişkenleri tanımlanana kadar misafir modunda çalışır.
    satırlarını kaldırıp birleştirilmiş sorguyu bir `begin;` ve `commit;`
    çiftiyle sarın. Hazır bir şemada uygulanmış dosyaları tekrar çalıştırmayın.
 
-Üretim için **degerix-eu** projesinin bölgesini panelde **Central EU
-(Frankfurt)** olarak doğrulayın. Sydney'deki `pdupwhyffwflrxoabwpu` projesi
-şema denemesi için kullanıldı. SQL Editor'da elle kurulan şemanın
-geçişlerini, bu projelere `db push` çalıştırmadan önce CLI geçmişiyle
-eşleştirin.
+### Panelde doğrulanan durum — 4 Aralık 2026
+
+Projeler, ana Supabase hesabından ayrı bir **Değerix** organizasyonunda
+(Free plan, iki proje):
+
+| Proje | Ref | Bölge | Rolü |
+| --- | --- | --- | --- |
+| `degerix-eu` | `aajtahccfkvtjnyisrcb` | Central EU (Frankfurt), `eu-central-1` | **üretim** |
+| `degerix` | `pdupwhyffwflrxoabwpu` | `ap-southeast-2` (Sydney) | şema denemesi |
+
+Üretim projesinde doğrulananlar: bölge Frankfurt, durum Healthy, üç tablo
+(`degerix_profiles`, `degerix_queries`, `degerix_subscriptions`) ve
+`degerix_quota` rolü kurulu, e-posta sağlayıcısı açık, telefon kapalı,
+Site URL `https://degerix.onrender.com`.
+
+Eksik kalan iki adım — ikisi de üyeliği **sessizce** çalışmaz bırakır:
+
+1. `degerix_quota` rolünde `LOGIN` kapalı ve parolası yok. Aşağıdaki
+   3. bölümdeki `\password` + `ALTER ROLE ... LOGIN` adımı yapılmamış,
+   yani `SUPABASE_QUOTA_DSN` ile bağlanılamaz.
+2. **Custom SMTP kapalı.** Panel bu yüzden şablonları kilitliyor
+   ("Set up custom SMTP to edit templates"); varsayılan şablon bağlantı
+   yollar, kod yollamaz. Giriş formu kod beklediği için SMTP bağlanmadan
+   kayıt akışı tamamlanamaz.
+
+SQL Editor'da elle kurulan şemanın geçişlerini, bu projelere `db push`
+çalıştırmadan önce CLI geçmişiyle eşleştirin: panelde **LAST MIGRATION:
+No migrations** görünüyor, yani CLI geçmişi tablolarla uyumsuz.
 
 ## 2. E-posta doğrulaması
 
