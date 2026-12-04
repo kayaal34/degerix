@@ -82,26 +82,31 @@ eşiğin üstünde. Kalanlar:
 - `prefers-reduced-motion: reduce` canlı emülasyonla hiç denenmedi; kodda
   doğru görünüyor ama doğrulanmadı.
 
-## 9. Tasarımda kalan pürüzler
+## 9. Tasarımda kalan pürüzler  ·  4 Aralık'ta kapatıldı
 
 Yenileme yapıldı ve yönü doğru: açık tema öncelikli, erik–krem editoryal
 palet, iki sütunlu açılış, atlas kartı. İşletim sistemi artık temayı
 değiştirmiyor, koyu tema yalnızca ziyaretçi seçerse geliyor. Kalanlar:
 
-- **`--yesil-*` rampası artık erik rengi tutuyor** (`#6a3d59`). İsim yalan
-  söylüyor; CSS'i okuyan yanılıyor. `--erik-*` olarak yeniden adlandır.
-- **Birincil eylem ikincilden zayıf.** "Parseli bul" devre dışıyken düz krem
-  bir hap (`#ebe1d3`), yanındaki ikincil "İli aç" ise parlak
-  `--accent-bright`. Sayfanın ana eylemi en silik öğe. Devre dışı durum
-  okunur (kontrast 5,22) ama ağırlıksız.
-- **Çerez bandı ilk ziyarette içeriği örtüyor.** Ana sayfada sol alttaki form
-  alanına, harita sayfasında mobilde "Bulunduğum yeri seç" düğmesine,
-  masaüstünde kenar çubuğu altbilgisine biniyor. Kapatılınca sorun bitiyor —
-  ama bant tam da ilk ziyarette görünüyor.
-- **"Örnek rapor" çıplak bir alt çizgili bağlantı.** Sayfanın ikinci en önemli
-  girişi; kart ya da düğme ağırlığı hak ediyor.
-- Telefonda arama, bölge keşfi ve örnek rapor bağlantıları peş peşe
-  yineleniyor ve ilk anlamlı içeriği aşağı itiyor.
+- [x] **`--yesil-*` rampası erik rengi tutuyordu.** `--erik-*` oldu; değerler
+  aynı, `test_tema.py`'deki rampa listesi de güncellendi.
+- [x] **Birincil eylem ikincilden zayıftı.** Devre dışı "Parseli bul" düz krem
+  bir haptı; marka rengini koruyan soluk bir hale geldi. Kontrast 5,22 → 6,89.
+  Etkinleşince dolu erik düğme (kontrast 8,66).
+- [x] **Çerez bandı altındaki düğmeleri örtüyordu.** Bant açıkken yüksekliği
+  `--cerez-bant-h` belirtecine yazılıyor, harita paneli kendine yer açıyor.
+  Telefonda bant 176 px'ten 158 px'e indi. Ölçüm: 375×667 ve 1280×900'de
+  "Bulunduğum yeri seç" ve altbilgi bağlantılarıyla örtüşme sıfır.
+- [x] **"Örnek rapor" çıplak bir bağlantıydı.** Sınırı olan bir hap oldu.
+- [x] **Telefonda ana eylem kıvrımın altındaydı.** 375×667'de "Parseli bul"
+  50 px aşağıdaydı; başlık bloğu sıkıştırıldı, şimdi kıvrımın içinde.
+  Bağlantıların hiçbiri kaldırılmadı, yalnızca üstteki boşluk azaltıldı.
+
+**Kalan tek pürüz:** telefonda çerez bandı hâlâ ana sayfadaki "Parseli bul"
+düğmesinin üstüne biniyor (667 px yükseklikte bant ekranın alt dörtte birini
+kaplıyor). Kullanıcı tek dokunuşla kapatabiliyor ya da kaydırabiliyor.
+Daha ileri gitmek bandın rıza metnini kısaltmayı gerektirir; o da bilgilendirme
+yükümlülüğünü zayıflatır.
 
 ## 10. Ölü kod
 
