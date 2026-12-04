@@ -1,7 +1,23 @@
 .kesif-hero-eylemler, .kesif-baglantilar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block-start: 20px; }
 .kesif-hero-eylemler .btn-primary { min-height: 44px; }
-.kesif-hero-link { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; color: var(--brand); font-weight: 650; text-decoration: none; }
-.kesif-hero-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Çıplak bir alt çizgili bağlantıydı ve sayfanın ikinci en önemli girişi
+   olmasına rağmen başlıkla form arasında dağılıp gidiyordu. Sınırı olan bir
+   hap, forma rakip olmadan "buraya da basılır" diyor. */
+.kesif-hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  padding-inline: var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--brand);
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.kesif-hero-link:hover { border-color: var(--brand); background: var(--brand-soft); }
 
 .kesif-hikaye {
   display: grid;
