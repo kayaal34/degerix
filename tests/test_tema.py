@@ -63,7 +63,7 @@ def test_koyu_tema_butun_yuzey_ve_yazi_belirteclerini_eziyor(css):
         "warn", "error", "map", "paper", "up", "down", "status",
     }}
     # Rampalar temadan bağımsız, onlar ezilmez
-    zorunlu = {ad for ad in zorunlu if not ad.startswith(("--kagit", "--yesil", "--pirinc"))}
+    zorunlu = {ad for ad in zorunlu if not ad.startswith(("--kagit", "--erik", "--pirinc"))}
     eksik = {ad for ad in zorunlu if ad not in koyu}
     # on-brand-* ve brand-ring koyu blokta da gerekmiyor olabilir; onları ayır
     eksik -= {"--on-brand-line", "--on-brand-soft", "--parcel"}
@@ -73,12 +73,12 @@ def test_koyu_tema_butun_yuzey_ve_yazi_belirteclerini_eziyor(css):
 def test_bilesenler_rampa_rengini_dogrudan_kullanmaz(css):
     """Rampa adları yalnızca belirteç bloğunda geçmeli.
 
-    Bir bileşen doğrudan --yesil-600 kullanırsa koyu temada o renk
+    Bir bileşen doğrudan --erik-600 kullanırsa koyu temada o renk
     değişmez ve yama gibi durur. Anlam katmanı tam da bunun için var.
     """
     govde = css[css.index("/* ---------- Temel ---------- */"):]
     govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)
-    kacaklar = re.findall(r"var\((--(?:kagit|yesil|pirinc)-\d+)", govde)
+    kacaklar = re.findall(r"var\((--(?:kagit|erik|pirinc)-\d+)", govde)
     assert not kacaklar, f"bileşenler rampadan doğrudan renk alıyor: {sorted(set(kacaklar))}"
 
 

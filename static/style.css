@@ -2,7 +2,7 @@
 /*
  * İki katman var ve ayrı durmaları önemli:
  *
- *   1. RAMPALAR (--kagit-*, --yesil-*, --pirinc-*): ham renkler. Temadan
+ *   1. RAMPALAR (--kagit-*, --erik-*, --pirinc-*): ham renkler. Temadan
  *      bağımsız, hiç değişmez. Bileşenler bunları DOĞRUDAN kullanmaz.
  *   2. ANLAM belirteçleri (--bg, --surface, --ink, --brand …): "bu renk ne
  *      işe yarıyor". Bileşenler yalnızca bunları kullanır.
@@ -33,16 +33,16 @@
   --kagit-990: #1c151a;
 
   /* Marka renkleri */
-  --yesil-50:  #f7eff4;
-  --yesil-100: #f0e1ed;
-  --yesil-200: #e5c8de;
-  --yesil-300: #d9adcb;
-  --yesil-400: #c389b1;
-  --yesil-500: #855571;
-  --yesil-600: #6a3d59;
-  --yesil-700: #532c44;
-  --yesil-800: #45283b;
-  --yesil-900: #35232e;
+  --erik-50:  #f7eff4;
+  --erik-100: #f0e1ed;
+  --erik-200: #e5c8de;
+  --erik-300: #d9adcb;
+  --erik-400: #c389b1;
+  --erik-500: #855571;
+  --erik-600: #6a3d59;
+  --erik-700: #532c44;
+  --erik-800: #45283b;
+  --erik-900: #35232e;
 
   /* Pirinç. Az yerde kullanılır: ince çizgiler, göz üstü etiket, seçim.
      Her yere sürülen altın premium değil, ucuz görünür. */
@@ -67,11 +67,11 @@
 
   /* --- Anlam: marka --- */
 
-  --brand: var(--yesil-600);
-  --brand-light: var(--yesil-500);   /* gradyanın açık ucu */
-  --brand-hover: var(--yesil-700);
-  --brand-deep: var(--yesil-800);
-  --brand-soft: var(--yesil-100);
+  --brand: var(--erik-600);
+  --brand-light: var(--erik-500);   /* gradyanın açık ucu */
+  --brand-hover: var(--erik-700);
+  --brand-deep: var(--erik-800);
+  --brand-soft: var(--erik-100);
   --brand-ring: rgb(106 61 89 / 21%);
   --on-brand: #ffffff;
   --on-brand-line: rgb(255 255 255 / 18%);
