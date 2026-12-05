@@ -1,5 +1,9 @@
 # Supabase kurulumu
 
+Kalan elle adımların kısa listesi, hazır proje referansı ve bağlantı
+dizesiyle: [`SON-ADIMLAR.md`](SON-ADIMLAR.md). Bu dosya arka planı ve
+gerekçeleri anlatır.
+
 Değerix için ayrı bir Supabase projesi kullanın. Uygulama, üyelik
 değişkenleri tanımlanana kadar misafir modunda çalışır.
 
