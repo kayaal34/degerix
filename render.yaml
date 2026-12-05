@@ -26,7 +26,9 @@ services:
       # Üyelik ve sorgu hakkı. Üçü birlikte tanımlı değilse site misafir
       # modunda çalışır: oturum aranmaz, kota uygulanmaz, /api/account
       # {"uyelik": false} döner. Değerler Render panelinde girilir.
-      # Üretim projesi: degerix-eu (aajtahccfkvtjnyisrcb), Frankfurt.
+      # Tek veritabanı: degerix-eu (aajtahccfkvtjnyisrcb), Frankfurt.
+      # Adres ile DSN aynı projeyi göstermeli; göstermezlerse sunucu
+      # üyeliği açmıyor (bkz. app/accounts.py single_project).
       # Adımlar supabase/SON-ADIMLAR.md içinde.
       - key: SUPABASE_URL
         sync: false

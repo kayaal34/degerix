@@ -20,6 +20,7 @@ import logging
 import os
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 import httpx
 import psycopg
@@ -69,9 +70,75 @@ def _quota_dsn() -> str | None:
     return (os.getenv("SUPABASE_QUOTA_DSN") or "").strip() or None
 
 
+# ─────────────── Tek veritabanı: iki bağlantı, aynı proje ───────────────
+#
+# Üyelik aynı veritabanına iki ayrı yoldan bağlanıyor: oturum doğrulaması
+# SUPABASE_URL üzerinden HTTP ile, kota yazımı SUPABASE_QUOTA_DSN üzerinden
+# PostgreSQL ile. İkisi farklı projeyi gösterirse hiçbir yerde hata çıkmaz:
+# kullanıcı A projesinde doğrulanır, sorgu hakkı B projesinde açılır. B'de o
+# kullanıcının profil satırı olmadığı için kota sayımı anlamını yitirir — en
+# kötü hâlde sınırsız ücretsiz sorgu demektir. Bu yüzden eşleşmiyorlarsa
+# üyelik hiç açılmıyor: site misafir moduna düşüyor, kapı da nedenini
+# söylüyor, hangi projeler olduğu sunucu kaydına yazılıyor.
+
+
+def _ref(adres: str | None) -> str | None:
+    """Adresin ilk etiketi: https://<ref>.supabase.co → <ref>."""
+    if not adres:
+        return None
+    try:
+        host = urlsplit(adres).hostname or ""
+    except ValueError:
+        return None
+    etiket, _, kalan = host.partition(".")
+    return etiket if etiket and kalan else None
+
+
+def _dsn_ref(dsn: str | None) -> str | None:
+    """DSN'in gösterdiği proje. Havuz kullanıcısı `rol.<ref>` biçiminde
+    taşıyor, doğrudan bağlantı ise `db.<ref>.supabase.co` konağında."""
+    if not dsn:
+        return None
+    try:
+        parca = urlsplit(dsn)
+        kullanici = unquote(parca.username or "")
+        host = parca.hostname or ""
+    except ValueError:
+        return None
+    _, _, sonek = kullanici.partition(".")
+    if sonek:
+        return sonek
+    etiketler = host.split(".")
+    return etiketler[1] if len(etiketler) > 2 and etiketler[0] == "db" else None
+
+
+def project_refs() -> tuple[str | None, str | None]:
+    """(SUPABASE_URL'in projesi, DSN'in projesi); okunamayan None."""
+    return _ref(_url()), _dsn_ref(_quota_dsn())
+
+
+_uyumsuzluk_yazildi = False
+
+
+def single_project() -> bool:
+    """İki bağlantı aynı projeyi mi gösteriyor? Biri proje kimliği
+    taşımıyorsa engellemiyoruz: yerel geliştirmede DSN'de ref olmuyor."""
+    global _uyumsuzluk_yazildi
+    url_ref, dsn_ref = project_refs()
+    if not url_ref or not dsn_ref or url_ref == dsn_ref:
+        return True
+    if not _uyumsuzluk_yazildi:
+        logger.error(
+            "Üyelik kapatıldı: SUPABASE_URL %s projesini, SUPABASE_QUOTA_DSN %s "
+            "projesini gösteriyor. İkisi tek proje olmalı.", url_ref, dsn_ref)
+        _uyumsuzluk_yazildi = True
+    return False
+
+
 def configured() -> bool:
-    """Üyelik için API adresi, açık anahtar ve kota bağlantısı gerekir."""
-    return bool(_url() and _anon_key() and _quota_dsn())
+    """Üyelik için API adresi, açık anahtar ve kota bağlantısı gerekir —
+    üstelik son ikisi aynı Supabase projesini göstermek zorunda."""
+    return bool(_url() and _anon_key() and _quota_dsn()) and single_project()
 
 
 def public_config() -> dict[str, str]:
@@ -179,15 +246,33 @@ POSTA_NOTU = ("SMTP buradan sınanamaz: postayı Supabase atıyor ve ayar dışa
               "görünmüyor. Gerçek bir kayıtla kod geldiğini doğrulayın.")
 
 
+def _probe_project() -> dict[str, Any]:
+    """İki bağlantının tek projeyi gösterdiğini doğrular. Proje
+    kimliklerini yanıta yazmıyor: kapı kimlik doğrulaması istemiyor."""
+    url_ref, dsn_ref = project_refs()
+    if not url_ref or not dsn_ref:
+        return {"durum": "dogrulanamaz", "aciklama":
+                "Bağlantılardan proje kimliği okunamadı, karşılaştırılamıyor."}
+    if url_ref != dsn_ref:
+        return {"durum": "uyusmuyor", "aciklama":
+                "SUPABASE_URL ile SUPABASE_QUOTA_DSN iki ayrı Supabase projesini "
+                "gösteriyor; üyelik bu yüzden kapalı. Hangileri olduğu sunucu "
+                "kaydında yazıyor."}
+    return {"durum": "tek"}
+
+
 async def readiness() -> dict[str, Any]:
     """Üyelik üretime hazır mı? Hiçbir şey yazmaz, hiçbir posta göndermez."""
     kimlik, kota = await asyncio.gather(
         _probe_auth(), asyncio.to_thread(_probe_quota))
+    proje = _probe_project()
     return {
-        "hazir": kimlik["durum"] == "hazir" and kota["durum"] == "hazir",
+        "hazir": (kimlik["durum"] == "hazir" and kota["durum"] == "hazir"
+                  and proje["durum"] != "uyusmuyor"),
         "yapilandirildi": configured(),
         "kimlik": kimlik,
         "kota": kota,
+        "proje": proje,
         "posta": {"durum": "dogrulanamaz", "aciklama": POSTA_NOTU},
     }
 
