@@ -93,9 +93,23 @@ Parolada `@ : / ? # [ ] %` gibi karakter varsa yüzde kodlamayla yaz
 (`@` → `%40`). Üçü birlikte tanımlı olmazsa site sessizce misafir modunda
 kalır — hata vermez, sadece üyelik görünmez.
 
-## 5. Gerçek akışı dene
+## 5. Kapıyı sor, sonra gerçek akışı dene
 
-Sırayla ve gerçek bir e-posta adresiyle:
+Önce sunucuya bağlantıların kurulup kurulmadığını sor:
+
+```
+curl -s -o NUL -w "%{http_code}
+" https://degerix.onrender.com/api/health/uyelik
+curl -s https://degerix.onrender.com/api/health/uyelik
+```
+
+`200` gelirse kimlik ve kota bacakları hazır. `503` gelirse gövde hangi
+bacağın niye hazır olmadığını Türkçe söylüyor; `giris_reddedildi` 1. adımın,
+`tanimsiz` 4. adımın yapılmadığı anlamına gelir. Posta bacağı her zaman
+`dogrulanamaz` döner: SMTP sunucudan sınanamıyor, onu aşağıdaki gerçek kayıt
+kanıtlıyor.
+
+Sonra sırayla ve gerçek bir e-posta adresiyle:
 
 1. Yeni kayıt → sekiz haneli kod gelsin.
 2. Çıkış, tekrar giriş → aynı adrese yeni kod.

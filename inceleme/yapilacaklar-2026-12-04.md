@@ -41,11 +41,27 @@ Site şu anda üyeliksiz ve kotasız çalışıyor. Ücretli hiçbir şey satıl
 **Doğrulama:** gerçek yeni kayıt → e-posta kodunun gelmesi → tekrar giriş →
 ilk üç sorgu → dördüncünün engellenmesi.
 
-## 2. Yayın kapısı  ·  P1
+## 2. Yayın kapısı  ·  5 Aralık'ta kapatıldı
 
-Render sağlık kontrolü şu anda SMTP'yi ve kota bağlantısını sınamıyor.
-Üyelik açılıp misafir akışı kilitlenmeden önce üretim bağlantılarını dene ve
-geri dönüş yolunu doğrula. Bağlantı kopukken sitenin ne yaptığı bilinmeli.
+`GET /api/health/uyelik` eklendi: kota veritabanına bağlanıp rolün üç kota
+fonksiyonunu çağırma yetkisini sorar, Supabase kimlik servisinin panel
+ayarlarını okur, hazır değilse **503** döner. Hiçbir şey yazmaz, posta
+göndermez. Yanıt yalnızca durum adı ve Türkçe açıklama taşır — adres,
+parola ya da veritabanı hata metni geçmez (`test_sir_sizdirmiyor`).
+
+Ayırt ettiği durumlar: `giris_reddedildi` (parola yanlış **ya da rolde
+LOGIN kapalı** — 1. maddenin elle adımı), `tanimsiz`, `ulasilamadi`,
+`eksik_sema`, `yetki_yok`, ve panel tarafında `eposta_kapali`,
+`kayit_kapali`, `dogrulama_kapali`.
+
+`/api/health` hep 200 kalıyor ve artık `membership` alanını da söylüyor:
+Render'ın sağlık kontrolü oraya bakıyor, üyelik kopukken site misafir
+modunda çalışmaya devam ediyor ve sunucuyu yeniden başlatmak bir şeyi
+düzeltmez.
+
+**Kapanmayan tek bacak:** SMTP sunucudan sınanamıyor. Postayı Supabase
+atıyor ve ayar dışarıya hiç görünmüyor; sonda bunu "hazır" diye
+geçiştirmek yerine `dogrulanamaz` diyor. Tek kanıt gerçek bir kayıt.
 
 ## 3. İşletme bilgileri  ·  P1
 
