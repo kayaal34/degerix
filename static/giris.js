@@ -92,7 +92,7 @@ function yenidenİstemeDurumu() {
 
 async function kodİste(eposta) {
   await Hesap.kodGonder({ eposta, kayit: kayıt });
-  $("#kodBilgi").textContent = `${eposta} adresine gönderilen kodu girin. Gelmediyse istenmeyen posta klasörüne bakın.`;
+  $("#kodBilgi").textContent = `${eposta} adresine gönderilen sekiz haneli kodu girin. Gelmediyse istenmeyen posta klasörüne bakın.`;
   yenidenİstemeZamanı = Date.now() + 60_000;
   doğrulamaAdımı(true);
   yenidenİstemeDurumu();

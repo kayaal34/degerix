@@ -91,9 +91,9 @@
         <form id="gFormDogrula" hidden>
           <div id="adim2" hidden>
             <p class="giris-not" id="kodBilgi" role="status"></p>
-            <label class="field"><span>Doğrulama kodu</span>
+            <label class="field"><span>Doğrulama kodu (8 hane)</span>
               <input id="gKod" type="text" inputmode="numeric" autocomplete="one-time-code"
-                     minlength="6" maxlength="8" pattern="[0-9]{6,8}" aria-describedby="kodBilgi" required>
+                     minlength="8" maxlength="8" pattern="[0-9]{8}" aria-describedby="kodBilgi" required>
             </label>
             <button class="btn btn-primary btn-lg giris-submit" id="btnDogrula" type="submit"><span class="giris-button-icon" aria-hidden="true"></span><span class="giris-button-label">Doğrula ve gir</span></button>
             <div class="giris-kod-eylemler">
