@@ -36,7 +36,7 @@ Site şu anda üyeliksiz ve kotasız çalışıyor. Ücretli hiçbir şey satıl
   `SUPABASE_ANON_KEY`, `SUPABASE_QUOTA_DSN`. Sonuncusu bir veritabanı
   parolası taşır — anon anahtardan daha güçlü bir sır, yalnızca sunucuda
   dursun.
-- Adımlar `supabase/KURULUM.md` içinde.
+- Kalan beş elle adım, hazır değerlerle: `supabase/SON-ADIMLAR.md`.
 
 **Doğrulama:** gerçek yeni kayıt → e-posta kodunun gelmesi → tekrar giriş →
 ilk üç sorgu → dördüncünün engellenmesi.
@@ -119,16 +119,19 @@ kaplıyor). Kullanıcı tek dokunuşla kapatabiliyor ya da kaydırabiliyor.
 Daha ileri gitmek bandın rıza metnini kısaltmayı gerektirir; o da bilgilendirme
 yükümlülüğünü zayıflatır.
 
-## 10. Ölü kod
+## 10. Ölü kod  ·  5 Aralık'ta kapatıldı
 
-`is-loading` sınıfı `style.css`'te 7 yerde tanımlı, HTML ve JS'te hiç
-geçmiyor. Dinamik olarak kurulup kurulmadığını doğrula, kurulmuyorsa sil.
-(Diğer dört ölü sınıf 3 Aralık'ta temizlendi.)
+`is-loading` (7 tanım ve yalnız onun kullandığı `parilti` keyframes) ve
+`.plan-card` (üç seçici listesinde) silindi. İkisi de HTML ve JS'te hiç
+geçmiyordu, dinamik de kurulmuyordu. (Diğer dört ölü sınıf 3 Aralık'ta
+temizlendi.)
 
 ## 11. Lisans kararı
 
-Depoda LICENSE yok. Koşullar sayfasındaki atıf kaldırıldı, ama ana sayfa
-"Kaynak kodu herkese açık" diyor. Sahibinin kararı.
+Depoda LICENSE yok. Koşullar sayfasındaki atıf kaldırıldı; "Kaynak kodu
+herkese açık" ifadesi de `static/` içinde artık geçmiyor (5 Aralık'ta
+arandı). Madde yalnız "LICENSE eklenecek mi" kararına indi. Sahibinin
+kararı.
 
 ---
 
@@ -142,3 +145,22 @@ Depoda LICENSE yok. Koşullar sayfasındaki atıf kaldırıldı, ama ana sayfa
   riski taşıyor.
 - Kota çağrıları için bağlantı havuzu yok; her çağrı yeni TLS bağlantısı
   açıyor. Yük artarsa gerekecek.
+
+## 12. Eski incelemelerden taşınmamış işler  ·  5 Aralık'ta bulundu
+
+5 Aralık taramasında, kapanmadığı hâlde bu listeye alınmamış maddeler
+çıktı. Ayrıntılar `inceleme/durum-2026-12-05.md` 6. bölümde.
+
+- Yıllık planda aylık sıfırlama yok: şemada tek `allowance` alanı var,
+  "15 değerleme/ay" uygulanamaz. 4. maddeye (fiyat kararı) bağlı.
+- `test_tema.py` sabit renk taraması dar: yeni CSS dosyalarında ~60 hex
+  değer var. 
+- 3 Aralık denetiminden kalan içerik sadeleştirme ve haritada mobil
+  Yardım menüsü.
+- `sss.html`'deki iki iddia ("hiçbir ilan sitesinden veri kopyalanmaz",
+  ölçülen sapmanın yayımlanması) depodaki gerçekle karşılaştırılmadı.
+- CI'da JS testleri tek tek dosya adıyla sayılıyor
+  (`.github/workflows/tests.yml:27-35`); yeni test eklenince sessizce
+  koşmaz.
+- Şema testleri yerelde atlanıyor: `DEGERIX_TEST_PG_DSN` tanımsız, 6 test
+  yalnız CI'da koşuyor.
