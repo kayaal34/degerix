@@ -157,8 +157,29 @@ async def upstream_error_handler(_: Request, exc: UpstreamError) -> JSONResponse
 
 @app.get("/api/health", tags=["sistem"])
 async def health() -> dict[str, Any]:
-    """`stats`: bölge analizi açık mı (EVDS anahtarı tanımlı mı)."""
-    return {"status": "ok", "version": app.version, "stats": evds.is_configured(), "listing_feed": tapusor.configured()}
+    """`stats`: bölge analizi açık mı (EVDS anahtarı tanımlı mı).
+
+    Render'ın sağlık kontrolü buraya bakıyor, bu yüzden hep 200 döner:
+    üyelik kopsa bile site misafir modunda çalışmaya devam ediyor ve
+    sağlık kontrolünün onu yeniden başlatmaya çalışması bir şeyi
+    düzeltmez. Üyeliğin gerçekten çalıştığını `/api/health/uyelik` sınar."""
+    return {"status": "ok", "version": app.version, "stats": evds.is_configured(),
+            "listing_feed": tapusor.configured(), "membership": accounts.configured()}
+
+
+@app.get("/api/health/uyelik", tags=["sistem"])
+async def health_membership(response: Response) -> dict[str, Any]:
+    """Yayın kapısı: üyelik üretime hazır mı?
+
+    Hazır değilse 503 döner, böylece bir yayın betiği buna bakıp durabilir.
+    Hiçbir şey yazmaz ve posta göndermez; ayrıntı için `accounts.readiness`.
+    Yanıt yalnızca durum adı ve Türkçe açıklama taşır — adres, parola ya da
+    veritabanı hata metni geçmez."""
+    response.headers["Cache-Control"] = "no-store"
+    durum = await accounts.readiness()
+    if not durum["hazir"]:
+        response.status_code = 503
+    return durum
 
 
 @app.get("/api/listings/nearby", tags=["emsaller"])

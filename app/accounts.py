@@ -79,6 +79,119 @@ def public_config() -> dict[str, str]:
     return {"supabase_url": _url() or "", "supabase_anon_key": _anon_key() or ""}
 
 
+# ───────────────────── Yayın kapısı: hazırlık sondası ─────────────────────
+#
+# Üyeliğin bozulma biçimi sessiz: üç değişkenden biri eksikse site açık moda
+# düşer, kota rolünde LOGIN kapalıysa her değerleme 502 olur. İkisi de
+# `/api/health`'e yeşil görünür, çünkü o yol yalnızca sürümü söylüyor.
+#
+# Buradaki sonda bunu kapatıyor. Yazma yapmaz: bağlanır, rolün üç kota
+# fonksiyonunu çağırma yetkisi olup olmadığını sorar, çıkar. Bağlanmanın
+# kendisi parolayı ve LOGIN'i kanıtlıyor.
+#
+# E-posta gönderimi buradan sınanamaz: postayı Supabase atıyor, biz değil, ve
+# SMTP ayarı dışarıya hiç görünmüyor. Onu yalnız gerçek bir kayıt kanıtlar;
+# sonda bunu uydurmak yerine açıkça "doğrulanamaz" diyor.
+
+PROBE_FUNCTIONS = (
+    "public.degerix_sorgu_ac(uuid, text, text, double precision, double precision, numeric, text, text)",
+    "public.degerix_sorgu_sonuc(uuid, bigint, numeric, numeric)",
+    "public.degerix_sorgu_iptal(uuid, bigint)",
+)
+
+# to_regprocedure önce sorulmalı: has_function_privilege olmayan bir imzayla
+# çağrılırsa hata atıyor, yani eksik şema "yetki yok" gibi görünüyordu.
+PROBE_QUERY = """
+    select current_user,
+           count(*) filter (where to_regprocedure(imza) is null),
+           count(*) filter (where to_regprocedure(imza) is not null
+                              and not has_function_privilege(current_user, to_regprocedure(imza), 'execute'))
+      from unnest(%s::text[]) as imza
+"""
+
+# 28P01 parola yanlış, 28000 rolde LOGIN kapalı. İkisini İngilizce hata
+# metninden değil durum kodundan ayırıyoruz.
+LOGIN_REFUSED = frozenset({"28P01", "28000"})
+PROBE_TIMEOUT_S = 5
+
+
+def _probe_quota() -> dict[str, Any]:
+    dsn = _quota_dsn()
+    if not dsn:
+        return {"durum": "tanimsiz", "aciklama": "SUPABASE_QUOTA_DSN tanımlı değil."}
+    try:
+        with psycopg.connect(
+            dsn, connect_timeout=PROBE_TIMEOUT_S, prepare_threshold=None,
+            sslmode="verify-full", sslrootcert="system",
+        ) as connection, connection.cursor() as cursor:
+            cursor.execute(f"set local statement_timeout = '{PROBE_TIMEOUT_S}s'")
+            cursor.execute(PROBE_QUERY, (list(PROBE_FUNCTIONS),))
+            rol, eksik, yetkisiz = cursor.fetchone()
+    except psycopg.OperationalError as hata:
+        if getattr(hata, "sqlstate", None) in LOGIN_REFUSED:
+            return {"durum": "giris_reddedildi", "aciklama":
+                    "Kota rolü bağlanamadı: parola yanlış ya da rolde LOGIN kapalı."}
+        return {"durum": "ulasilamadi", "aciklama": "Kota veritabanına ulaşılamadı."}
+    except psycopg.Error:
+        return {"durum": "hata", "aciklama": "Kota veritabanı beklenmeyen bir yanıt verdi."}
+    if eksik:
+        return {"durum": "eksik_sema", "aciklama":
+                f"{eksik} kota fonksiyonu yok; migration'lar uygulanmamış."}
+    if yetkisiz:
+        return {"durum": "yetki_yok", "aciklama":
+                f"{yetkisiz} kota fonksiyonu için çalıştırma yetkisi yok."}
+    return {"durum": "hazir", "rol": rol}
+
+
+async def _probe_auth() -> dict[str, Any]:
+    url, key = _url(), _anon_key()
+    if not url:
+        return {"durum": "tanimsiz", "aciklama": "SUPABASE_URL tanımlı değil."}
+    if not key:
+        return {"durum": "anahtar_gecersiz", "aciklama":
+                "SUPABASE_ANON_KEY yok ya da açık anahtar değil."}
+    try:
+        async with httpx.AsyncClient(timeout=PROBE_TIMEOUT_S) as client:
+            response = await client.get(f"{url}/auth/v1/settings", headers={"apikey": key})
+    except httpx.HTTPError:
+        return {"durum": "ulasilamadi", "aciklama": "Kimlik servisine ulaşılamadı."}
+    if response.status_code >= 400:
+        return {"durum": "reddedildi", "aciklama":
+                "Kimlik servisi açık anahtarı kabul etmedi."}
+    try:
+        ayarlar = response.json()
+    except ValueError:
+        return {"durum": "hata", "aciklama": "Kimlik servisi okunamayan bir yanıt verdi."}
+    eposta = bool((ayarlar.get("external") or {}).get("email"))
+    kayit_kapali = bool(ayarlar.get("disable_signup"))
+    dogrulamasiz = bool(ayarlar.get("mailer_autoconfirm"))
+    if not eposta:
+        return {"durum": "eposta_kapali", "aciklama": "E-posta sağlayıcısı kapalı."}
+    if kayit_kapali:
+        return {"durum": "kayit_kapali", "aciklama": "Yeni kayıt panelde kapatılmış."}
+    if dogrulamasiz:
+        return {"durum": "dogrulama_kapali", "aciklama":
+                "mailer_autoconfirm açık: e-posta doğrulanmadan hesap açılıyor."}
+    return {"durum": "hazir"}
+
+
+POSTA_NOTU = ("SMTP buradan sınanamaz: postayı Supabase atıyor ve ayar dışarıya "
+              "görünmüyor. Gerçek bir kayıtla kod geldiğini doğrulayın.")
+
+
+async def readiness() -> dict[str, Any]:
+    """Üyelik üretime hazır mı? Hiçbir şey yazmaz, hiçbir posta göndermez."""
+    kimlik, kota = await asyncio.gather(
+        _probe_auth(), asyncio.to_thread(_probe_quota))
+    return {
+        "hazir": kimlik["durum"] == "hazir" and kota["durum"] == "hazir",
+        "yapilandirildi": configured(),
+        "kimlik": kimlik,
+        "kota": kota,
+        "posta": {"durum": "dogrulanamaz", "aciklama": POSTA_NOTU},
+    }
+
+
 def bearer(header: str | None) -> str | None:
     if not header:
         return None
