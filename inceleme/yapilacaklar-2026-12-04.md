@@ -87,11 +87,17 @@ Buna bağlı iki iş:
 - Hesabım'da abonelik iptali / yenileme kontrolü yok. Satış açılınca şart.
 - Ödeme akışında ayrı mesafeli satış onay kutusu yok.
 
-## 5. Tapusor bütçesi  ·  P1
+## 5. Tapusor bütçesi  ·  9 Aralık'ta kapatıldı
 
-Canlı ilan akışı açılmadan önce ziyaretçi ve oturumlu kullanıcı bütçeleri
-ayrılmalı. Şu anki saatlik bütçe ortak — bir ziyaretçi herkesin hakkını
-tüketebilir.
+Saatlik bütçe ikiye bölündü: `TAPUSOR_GUEST_REQUESTS_PER_HOUR` (verilmezse
+toplamın yarısı) ziyaretçilerin tavanı, kalanı girişli kullanıcıya saklanıyor.
+Üye tüm bütçeyi kullanabilir; ziyaretçi payı bitince üyeye hep bir artık
+kalıyor. Üyelik kapalıyken bölme uygulanmıyor — ikinci sınıf ziyaretçi olmaz.
+Oturum `/api/listings/nearby`'de jetonla doğrulanıyor; doğrulama patlarsa
+istek ziyaretçi sayılıyor, ilan akışı üyelik kesintisinde durmuyor.
+
+Kalan pürüz: ziyaretçi payını da tek bir ziyaretçi tüketebilir. Kişi başı
+tavan (IP) ayrı bir iş.
 
 ## 6. Modelin görmediği dış test kümesi
 

@@ -182,11 +182,29 @@ async def health_membership(response: Response) -> dict[str, Any]:
     return durum
 
 
+async def _tam_paya_hak(authorization: str | None) -> bool:
+    """İlan bütçesinin tamamını kullanabilir mi? Üyelik kapalıyken herkes
+    kullanabilir — ikinci sınıf ziyaretçi olmaz. Açıkken yalnız doğrulanmış
+    oturum. Doğrulama patlarsa ziyaretçi sayılır: üyelik servisinin kesintisi
+    haritadaki ilan akışını büsbütün durdurmasın."""
+    if not accounts.configured():
+        return True
+    jeton = accounts.bearer(authorization)
+    if not jeton:
+        return False
+    try:
+        return (await accounts.current_user(jeton)) is not None
+    except UpstreamError:
+        return False
+
+
 @app.get("/api/listings/nearby", tags=["emsaller"])
 async def nearby_listings(lat: float = Query(ge=LAT_MIN, le=LAT_MAX), lng: float = Query(ge=LNG_MIN, le=LNG_MAX),
                           radius: int = Query(1000, ge=100, le=2000), days: int = Query(365, ge=1, le=365),
-                          live: bool = False, page: int = Query(0, ge=0, le=75)):
-    return await tapusor.feed.fetch(lat, lng, radius, days, live, page)
+                          live: bool = False, page: int = Query(0, ge=0, le=75),
+                          authorization: str | None = Header(default=None)):
+    return await tapusor.feed.fetch(lat, lng, radius, days, live, page,
+                                    tam_pay=await _tam_paya_hak(authorization))
 
 
 @app.get("/api/usages", response_model=list[UsageOption], tags=["değerleme"])

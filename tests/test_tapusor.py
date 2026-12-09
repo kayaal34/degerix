@@ -70,3 +70,90 @@ def test_upstream_states(monkeypatch, status, body, expected):
         finally:
             await feed.close()
     asyncio.run(run())
+
+
+# ─────────────────── Bütçe: ziyaretçi üyenin hakkını yemesin ───────────────────
+#
+# Tek havuzken sayfayı yenileyip duran bir ziyaretçi saatin bütçesini
+# bitirebiliyordu; sorgu hakkını ödemiş bir üye de aynı 429'a çarpıyordu.
+
+def _yanit(request):
+    if request.url.path.endswith("/token"):
+        return httpx.Response(200, json={"access_token": "test", "expires_in": 900})
+    return httpx.Response(200, json={"data": []})
+
+
+def _besle(monkeypatch, toplam, ziyaretci=None):
+    monkeypatch.setenv("TAPUSOR_CLIENT_ID", "test")
+    monkeypatch.setenv("TAPUSOR_CLIENT_SECRET", "test")
+    monkeypatch.setenv("TAPUSOR_REQUESTS_PER_HOUR", str(toplam))
+    if ziyaretci is None:
+        monkeypatch.delenv("TAPUSOR_GUEST_REQUESTS_PER_HOUR", raising=False)
+    else:
+        monkeypatch.setenv("TAPUSOR_GUEST_REQUESTS_PER_HOUR", str(ziyaretci))
+    feed = tapusor.Feed()
+    feed.client = httpx.AsyncClient(base_url=tapusor.BASE + "/",
+                                    transport=httpx.MockTransport(_yanit))
+    return feed
+
+
+async def _sorgu(feed, sira, tam_pay):
+    """Her sorgu farklı yarıçapla: önbellek bütçeyi tüketmiyor."""
+    return await feed.fetch(40, 29, 100 + sira, 365, False, 0, tam_pay=tam_pay)
+
+
+def test_ziyaretci_payi_bitince_uye_hala_sorgulayabiliyor(monkeypatch):
+    feed = _besle(monkeypatch, toplam=4, ziyaretci=2)
+
+    async def senaryo():
+        try:
+            for sira in range(2):
+                await _sorgu(feed, sira, tam_pay=False)
+            with pytest.raises(HTTPException) as tutulan:
+                await _sorgu(feed, 2, tam_pay=False)
+            assert tutulan.value.status_code == 429
+            assert "Ziyaretçiler" in tutulan.value.detail
+            # Üyeye ayrılan pay duruyor.
+            assert await _sorgu(feed, 3, tam_pay=True) == {"items": [], "next_page": None}
+        finally:
+            await feed.close()
+
+    asyncio.run(senaryo())
+
+
+def test_toplam_butce_bitince_uye_de_duruyor(monkeypatch):
+    """Bölme sağlayıcının kotasını aşmak için bir kapı değil."""
+    feed = _besle(monkeypatch, toplam=2, ziyaretci=1)
+
+    async def senaryo():
+        try:
+            for sira in range(2):
+                await _sorgu(feed, sira, tam_pay=True)
+            with pytest.raises(HTTPException) as tutulan:
+                await _sorgu(feed, 2, tam_pay=True)
+            assert tutulan.value.status_code == 429
+            assert "Sunucunun" in tutulan.value.detail
+        finally:
+            await feed.close()
+
+    asyncio.run(senaryo())
+
+
+def test_pay_verilmezse_yarisi(monkeypatch):
+    monkeypatch.setenv("TAPUSOR_REQUESTS_PER_HOUR", "60")
+    monkeypatch.delenv("TAPUSOR_GUEST_REQUESTS_PER_HOUR", raising=False)
+    assert tapusor._budget() == (60, 30)
+
+
+def test_uyelik_kapaliyken_herkes_tam_pay(client, monkeypatch):
+    """Üyelik yokken ziyaretçi diye ikinci sınıf bir kullanıcı da yok."""
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    cagrilar = []
+
+    async def sahte(*_a, **k):
+        cagrilar.append(k)
+        return {"items": [], "next_page": None}
+
+    monkeypatch.setattr(tapusor.feed, "fetch", sahte)
+    client.get("/api/listings/nearby?lat=40&lng=29")
+    assert cagrilar == [{"tam_pay": True}]

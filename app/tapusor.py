@@ -63,11 +63,27 @@ def listings(body):
     return result
 
 
+# Saatlik bütçe ikiye bölünüyor. Tek havuzken sayfayı durmadan yenileyen bir
+# ziyaretçi saatin hakkını bitirebiliyordu; o anda giriş yapmış, sorgu hakkını
+# ödemiş bir üye de aynı duvara çarpıyordu. Üye tüm bütçeyi kullanabilir,
+# ziyaretçiler yalnızca kendilerine ayrılan payı — yani üyeye her zaman bir
+# artık kalıyor. Üyelik kapalıyken bölme yok: ikinci sınıf ziyaretçi olmaz.
+
+
+def _budget():
+    """(toplam, ziyaretçi payı). Pay verilmemişse toplamın yarısı."""
+    toplam = int(os.getenv("TAPUSOR_REQUESTS_PER_HOUR", "60"))
+    ham = os.getenv("TAPUSOR_GUEST_REQUESTS_PER_HOUR", "").strip()
+    pay = int(ham) if ham else max(1, toplam // 2)
+    return toplam, min(pay, toplam)
+
+
 class Feed:
     def __init__(self):
         self.lock = asyncio.Lock()
         self.cache = OrderedDict()
         self.calls = deque()
+        self.guest_calls = deque()
         self.token = ""
         self.expires = 0
         self.client = None
@@ -92,7 +108,7 @@ class Feed:
         self.expires = monotonic() + max(0, int(payload.get("expires_in", 900))-60)
         return token
 
-    async def fetch(self, lat, lng, radius, days, live, page):
+    async def fetch(self, lat, lng, radius, days, live, page, tam_pay=True):
         if not configured():
             raise HTTPException(503, "Tapusor ilan bağlantısı henüz etkinleştirilmedi.")
         key = (round(lat, 5), round(lng, 5), radius, days, live, page)
@@ -100,15 +116,22 @@ class Feed:
             now = monotonic()
             if key in self.cache and self.cache[key][0] > now:
                 return self.cache[key][1]
-            while self.calls and self.calls[0] <= now - 3600:
-                self.calls.popleft()
+            for kuyruk in (self.calls, self.guest_calls):
+                while kuyruk and kuyruk[0] <= now - 3600:
+                    kuyruk.popleft()
             try:
-                limit = int(os.getenv("TAPUSOR_REQUESTS_PER_HOUR", "60"))
+                limit, guest_limit = _budget()
             except ValueError:
                 raise HTTPException(503, "Sunucu ilan sorgu sınırı geçersiz.") from None
             if len(self.calls) >= limit:
                 raise HTTPException(429, "Sunucunun saatlik ilan sorgu sınırına ulaşıldı.")
+            if not tam_pay and len(self.guest_calls) >= guest_limit:
+                raise HTTPException(429, "Ziyaretçiler için saatlik ilan sorgu sınırına "
+                                         "ulaşıldı. Giriş yaparsanız üyelere ayrılan paydan "
+                                         "sorgulayabilirsiniz.")
             self.calls.append(now)
+            if not tam_pay:
+                self.guest_calls.append(now)
             if self.client is None:
                 self.client = httpx.AsyncClient(base_url=BASE + "/", timeout=15)
             params = dict(lat=key[0], lng=key[1], radius_m=radius, days=days, live=int(live),

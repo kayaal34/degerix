@@ -23,6 +23,11 @@ services:
       # Sunucunun sağlayıcıya saatte atacağı en fazla istek
       - key: TAPUSOR_REQUESTS_PER_HOUR
         value: "60"
+      # Bunun ziyaretçilere ayrılan kısmı; kalanı girişli kullanıcılara
+      # saklanır, böylece bir ziyaretçi üyenin hakkını tüketemez.
+      # Verilmezse toplamın yarısı. Üyelik kapalıyken bölme uygulanmaz.
+      - key: TAPUSOR_GUEST_REQUESTS_PER_HOUR
+        value: "30"
       # Üyelik ve sorgu hakkı. Üçü birlikte tanımlı değilse site misafir
       # modunda çalışır: oturum aranmaz, kota uygulanmaz, /api/account
       # {"uyelik": false} döner. Değerler Render panelinde girilir.
