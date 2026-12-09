@@ -430,7 +430,6 @@ sabit verilerle taklit edilir. Her push'ta GitHub Actions üzerinde de çalış�
 | GET | `/api/search?q=` | Yer arama |
 | GET | `/api/usages` | İmar durumları (`zoned`: emsal sorulur mu) |
 | GET | `/api/boundaries/{districts\|neighborhoods}/{ust_id}` | İlçe veya mahalle sınırları (GeoJSON) |
-| GET | `/api/listings/nearby?lat=&lng=` | Yakındaki satılık arsa ilanları (Tapusor; anahtar yoksa 503) |
 | GET | `/api/health` | Servis durumu (`stats`: bölge analizi açık mı, `listing_feed`: ilan bağlantısı açık mı) |
 
 `/api/estimate` gövdesi:
@@ -546,11 +545,24 @@ Arşivdeki ilk dokuz taşınmaz Bursa Orhaneli Belediyesinin 15 Eylül 2026 tari
 Bir sağlayıcıdan alınan tarihli ilan gözlemlerini eklemek için UTF-8 CSV sütunları `url,title,province,district,date,status,price` olmalıdır. Aynı ilan için sabit HTTPS adresini, YYYY-MM-DD tarihini ve tam TL tutarını kullanın. Durum `Aktif` veya `Kaldırıldı` olabilir. Kaldırılan ilanlarda bedel boş kalabilir. Bir kaydın sonraki dosyada görünmemesi durumunu değiştirmez.
 
 `python tools/import_listings.py gozlemler.csv` komutu kayıtları `static/listings.json` içinde birleştirir. Bu dosyayı siteyle yayımlayın. Aynı günün aynı gözlemi tekrar eklendiğinde çoğaltılmaz. Çelişen gözlemler dosya yazılmadan bildirilir.
-## Parsel çevresindeki ilanlar
+## Parsel çevresindeki kayıtlar
 
-Parsel kartında **Yakındaki satılık arsa ilanları** bölümünü açın. Durum, yarıçap ve son görülme dönemini seçip **Tapusor’da ara** düğmesine basın. Her sayfa 20 kayıt ister. Son görülme dönemi sağlayıcının tanımına göre bugünü dışarıda bırakır. İlk ve son fiyatlar istenen fiyatlardır. Kalkan bir ilan satış sonucunu kanıtlamaz. Koordinatı olan ilanlar haritada işaretlenir. Fiyatı ve alanı verilen bir ilanı kullanıcı kendi seçimiyle değerlemeye emsal ekleyebilir.
+Parsel kartında **Yakındaki satılık arsa ilanları** bölümünü açın. Durum,
+yarıçap ve son görülme dönemini seçtiğinizde, bu çalışma için toplanmış ilan
+arşivinden ve belediye ihale kayıtlarından parselin çevresine düşenler
+listelenir. Kaynak bu depodaki `static/listings.json` ve ihale arşividir; dış
+bir servise istek gitmez, ücret doğurmaz.
 
-Canlı sorgu için sunucunun ortamında veya yerel `.env` dosyasında `TAPUSOR_CLIENT_ID` ve `TAPUSOR_CLIENT_SECRET` tanımlayın ve uygulamayı yeniden başlatın. Tapusor hesabının v2 ilan duyuruları ürününe erişimi ve kredisi gerekir. Sunucu aynı sorgu sayfasını 15 dakika bellekte tutar. Sorgu kullanıcı düğmeye bastığında çalışır. Her yeni sorgu sayfası sağlayıcının tarifesine tabidir. Halka açık kurulumda bu API rotasını kendi kullanıcı erişiminize ve sağlayıcı kotanıza göre sınırlandırın. [Sağlayıcı dokümantasyonu](https://www.ai.tapusor.com/public/api/?v=2#listing-announcements)
+Fiyatlar satıcının istediği tutardır; kalkan bir ilan satış kanıtı değildir.
+Fiyatı ve alanı olan bir kaydı kullanıcı kendi seçimiyle değerlemeye emsal
+ekleyebilir. Arşivin nasıl büyütüleceği bir üstteki bölümde.
 
-CSV arşiv aktarımında isteğe bağlı `lat,lng,neighborhood_id` sütunları kullanılabilir. Koordinatlar ilanı keşif haritasına yerleştirir. TKGM mahalle kimliği verildiğinde mahalle filtresi de çalışır. Eski CSV biçimi desteklenir.
-Saatlik yeni sorgu sayısı her sunucu işlemi için `TAPUSOR_REQUESTS_PER_HOUR` ile ayarlanır (varsayılan 60). Önbellekten gösterilenler bu kotayı tüketmez. Bu bütçenin ziyaretçilere ayrılan kısmı `TAPUSOR_GUEST_REQUESTS_PER_HOUR`'dur (verilmezse toplamın yarısı); kalanı girişli kullanıcıya saklanır, böylece sayfayı yenileyip duran bir ziyaretçi üyenin hakkını tüketemez. Üyelik kapalıyken bölme uygulanmaz.
+**Bugünkü içerik dürüstçe söylenirse azdır:** yayımlanan arşivde 9 belediye
+ihale kaydı (Bursa/Orhaneli) var, `static/listings.json` ise boş. Kalibrasyonda
+kullanılan 104 ilan `data/private/` altında ve yayımlanmıyor. Yani bu bölüm
+Orhaneli çevresi dışında şimdilik "kayıt yok" diyecektir; büyütmesi, ücretsiz
+ve resmî kaynaklardan (belediye ve Milli Emlak ihale ilanları) kayıt toplamakla
+olur.
+
+Ücretli bir ilan sağlayıcısına (Tapusor) bağlanan canlı akış 9 Aralık 2026'da
+kaldırıldı: sağlayıcı kredi istiyordu, proje ücretsiz kaynaklarla çalışıyor.

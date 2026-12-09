@@ -87,7 +87,15 @@ Buna bağlı iki iş:
 - Hesabım'da abonelik iptali / yenileme kontrolü yok. Satış açılınca şart.
 - Ödeme akışında ayrı mesafeli satış onay kutusu yok.
 
-## 5. Tapusor bütçesi  ·  9 Aralık'ta kapatıldı
+## 5. Tapusor bütçesi  ·  9 Aralık'ta konusuz kaldı
+
+**Tapusor entegrasyonu aynı gün tamamen kaldırıldı** (sağlayıcı kredi
+istiyor; proje ücretsiz kaynaklarla çalışıyor): `app/tapusor.py`,
+`static/listings.js`, `tests/test_tapusor.py`, `/api/listings/nearby` ucu,
+`TAPUSOR_*` değişkenleri ve ilgili belgeler gitti. Aşağıdaki bütçe işi
+bugün için konusuzdur; ücretli bir sağlayıcıya dönülürse yeniden gerekir.
+
+<details><summary>Kaldırılan çözümün kaydı</summary>
 
 Saatlik bütçe ikiye bölündü: `TAPUSOR_GUEST_REQUESTS_PER_HOUR` (verilmezse
 toplamın yarısı) ziyaretçilerin tavanı, kalanı girişli kullanıcıya saklanıyor.
@@ -98,6 +106,8 @@ istek ziyaretçi sayılıyor, ilan akışı üyelik kesintisinde durmuyor.
 
 Kalan pürüz: ziyaretçi payını da tek bir ziyaretçi tüketebilir. Kişi başı
 tavan (IP) ayrı bir iş.
+
+</details>
 
 ## 6. Modelin görmediği dış test kümesi
 

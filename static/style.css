@@ -1010,12 +1010,12 @@ a:hover { color: var(--brand-hover); }
 .map-status, .map-hint { animation: notice-in var(--dur-2) var(--ease-out) backwards; }
 .map-status.is-leaving { animation: notice-out var(--dur-1) var(--ease-in) forwards; }
 .archive-item, .empty-card { animation: rise var(--dur-2) var(--ease-out) backwards; }
-#archiveList > :nth-child(1), #feedRows > :nth-child(1) { animation-delay: 0ms; }
-#archiveList > :nth-child(2), #feedRows > :nth-child(2) { animation-delay: 40ms; }
-#archiveList > :nth-child(3), #feedRows > :nth-child(3) { animation-delay: 80ms; }
-#archiveList > :nth-child(4), #feedRows > :nth-child(4) { animation-delay: 120ms; }
-#archiveList > :nth-child(5), #feedRows > :nth-child(5) { animation-delay: 160ms; }
-#archiveList > :nth-child(6), #feedRows > :nth-child(6) { animation-delay: 200ms; }
+#archiveList > :nth-child(1) { animation-delay: 0ms; }
+#archiveList > :nth-child(2) { animation-delay: 40ms; }
+#archiveList > :nth-child(3) { animation-delay: 80ms; }
+#archiveList > :nth-child(4) { animation-delay: 120ms; }
+#archiveList > :nth-child(5) { animation-delay: 160ms; }
+#archiveList > :nth-child(6) { animation-delay: 200ms; }
 details::details-content { animation: fade var(--dur-2) var(--ease-out); }
 
 /* ---------- Duyarlı ---------- */

@@ -19,7 +19,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
-from . import accounts, evds, market, nearby, nominatim, tapusor, tkgm, urbanity
+from . import accounts, evds, market, nearby, nominatim, tkgm, urbanity
 from .data import USAGE, CornerKey, DeedKey, IrrigationKey, RoadKey, UsageKey, UtilitiesKey, ViewKey
 from .errors import NotFound, UpstreamError
 from .geo import centroid_and_area
@@ -134,7 +134,6 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await tkgm.close()
     await nominatim.close()
     await evds.close()
-    await tapusor.feed.close()
 
 
 app = FastAPI(
@@ -164,7 +163,7 @@ async def health() -> dict[str, Any]:
     sağlık kontrolünün onu yeniden başlatmaya çalışması bir şeyi
     düzeltmez. Üyeliğin gerçekten çalıştığını `/api/health/uyelik` sınar."""
     return {"status": "ok", "version": app.version, "stats": evds.is_configured(),
-            "listing_feed": tapusor.configured(), "membership": accounts.configured()}
+            "membership": accounts.configured()}
 
 
 @app.get("/api/health/uyelik", tags=["sistem"])
@@ -180,31 +179,6 @@ async def health_membership(response: Response) -> dict[str, Any]:
     if not durum["hazir"]:
         response.status_code = 503
     return durum
-
-
-async def _tam_paya_hak(authorization: str | None) -> bool:
-    """İlan bütçesinin tamamını kullanabilir mi? Üyelik kapalıyken herkes
-    kullanabilir — ikinci sınıf ziyaretçi olmaz. Açıkken yalnız doğrulanmış
-    oturum. Doğrulama patlarsa ziyaretçi sayılır: üyelik servisinin kesintisi
-    haritadaki ilan akışını büsbütün durdurmasın."""
-    if not accounts.configured():
-        return True
-    jeton = accounts.bearer(authorization)
-    if not jeton:
-        return False
-    try:
-        return (await accounts.current_user(jeton)) is not None
-    except UpstreamError:
-        return False
-
-
-@app.get("/api/listings/nearby", tags=["emsaller"])
-async def nearby_listings(lat: float = Query(ge=LAT_MIN, le=LAT_MAX), lng: float = Query(ge=LNG_MIN, le=LNG_MAX),
-                          radius: int = Query(1000, ge=100, le=2000), days: int = Query(365, ge=1, le=365),
-                          live: bool = False, page: int = Query(0, ge=0, le=75),
-                          authorization: str | None = Header(default=None)):
-    return await tapusor.feed.fetch(lat, lng, radius, days, live, page,
-                                    tam_pay=await _tam_paya_hak(authorization))
 
 
 @app.get("/api/usages", response_model=list[UsageOption], tags=["değerleme"])

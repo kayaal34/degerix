@@ -66,7 +66,7 @@ function el(tag, className, text) {
   return node;
 }
 
-// İhale, ilan ve Tapusor kartlarının ortak iskeleti. Boş kalan parça hiç üretilmez.
+// İhale ve ilan kartlarının ortak iskeleti. Boş kalan parça hiç üretilmez.
 // Çağıran taraf bağlantı ve düğmeleri card.querySelector(".archive-actions") içine ekler.
 function recordCard({ status, badge, title, place, amount, unit, delta, trend, meta } = {}) {
   const card = el("article", "archive-item");

@@ -25,10 +25,9 @@
     if (!window.L) {
       unavailable();
       await load("app.js?v=2");
-      await load("listings.js");
       return;
     }
-    await Promise.all(["app.js?v=2", "explore.js", "listings.js"].map(load));
+    await Promise.all(["app.js?v=2", "explore.js"].map(load));
   }
 
   start().catch(() => {
