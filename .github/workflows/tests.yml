@@ -23,16 +23,21 @@ jobs:
             echo "node --check $f"
             node --check "$f"
           done
-      - name: Arayüz yarış testi (arama)
-        run: node tests/js/search_race.test.js
-      - name: Emsal oturumu ve depolama izni
-        run: node tests/js/comparable_storage.test.js
-      - name: Oturum yenileme ve çıkış yarışı
-        run: node tests/js/account_refresh.test.js
-      - name: Açık değerleme isteği ve eski sonuçlar
-        run: node tests/js/estimate_intent.test.js
-      - name: Bölge analizi bağlantısı ve istek sırası
-        run: node tests/js/analysis_retry.test.js
+      # Dosyalar tek tek sayılmıyor: eklenen bir test CI'a yazılmayı
+      # beklemeden koşsun. Hiç test bulunmazsa iş başarısız olur, yoksa
+      # boş bir klasör "hepsi geçti" gibi görünürdü.
+      - name: Arayüz testleri
+        run: |
+          sayi=0
+          for f in tests/js/*.test.js; do
+            echo "node --test $f"
+            node --test "$f"
+            sayi=$((sayi + 1))
+          done
+          if [ "$sayi" -eq 0 ]; then
+            echo "tests/js içinde hiç test bulunamadı"
+            exit 1
+          fi
       - run: pytest
       - name: 81 ilde model taraması
         run: python tools/province_sweep.py

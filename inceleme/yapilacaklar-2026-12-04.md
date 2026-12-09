@@ -118,8 +118,12 @@ kullanılmamalı.
 Yerel Chromium'da 320–1440 px arası yatay taşma yok, kontrast her iki temada
 eşiğin üstünde. Kalanlar:
 - Safari ve iOS VoiceOver ile mobil hesap tablosu ve formu.
-- `prefers-reduced-motion: reduce` canlı emülasyonla hiç denenmedi; kodda
-  doğru görünüyor ama doğrulanmadı.
+- [x] `prefers-reduced-motion: reduce` **9 Aralık'ta canlı denendi**
+  (Playwright emülasyonu): ana sayfada tercih kapalıyken 2 öğe
+  animasyonlu, açıkken 0. Haritada kalan tek animasyon `.spinner`,
+  o da bilerek 2 saniyeye yavaşlatılmış (`style.css:1062`). Geriye kalan
+  tek geçiş `summary` üzerindeki 0,18 sn **kenar rengi** geçişi —
+  hareket değil, renk.
 
 ## 9. Tasarımda kalan pürüzler  ·  4 Aralık'ta kapatıldı
 
@@ -185,10 +189,13 @@ kararı.
   değer var. 
 - 3 Aralık denetiminden kalan içerik sadeleştirme ve haritada mobil
   Yardım menüsü.
-- `sss.html`'deki iki iddia ("hiçbir ilan sitesinden veri kopyalanmaz",
-  ölçülen sapmanın yayımlanması) depodaki gerçekle karşılaştırılmadı.
-- CI'da JS testleri tek tek dosya adıyla sayılıyor
-  (`.github/workflows/tests.yml:27-35`); yeni test eklenince sessizce
-  koşmaz.
+- [x] `sss.html` iddiaları **9 Aralık'ta karşılaştırıldı, sorun yok**:
+  "hiçbir ilan sitesinden veri kopyalanmaz" cümlesi sayfada artık yok;
+  74. satır sahibinden ilanlarının kalibrasyonda kullanıldığını açıkça
+  söylüyor, 95. satır %70 kapsamayı "keşif ölçümü" diye niteleyip
+  bağımsız satış doğrulamasının gerektiğini yazıyor. Madde bayatmış.
+- [x] CI'da JS testleri **artık tek tek sayılmıyor** (9 Aralık):
+  `tests/js/*.test.js` taranıyor ve hiç test bulunmazsa iş
+  başarısız oluyor; yeni test yazıldığı an koşuyor.
 - Şema testleri yerelde atlanıyor: `DEGERIX_TEST_PG_DSN` tanımsız, 6 test
   yalnız CI'da koşuyor.

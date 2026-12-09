@@ -5,7 +5,10 @@
 Haritada bir arsaya tıklayın ya da ada/parsel numarasını girin. Değerix parseli
 **TKGM kaydından** bulur, sınırını haritada çizer ve değerini **resmî verilerle**
 hesaplar: Merkez Bankası'nın güncel konut fiyatları, Bakanlığın inşaat maliyetleri
-ve uydu nüfus verisinden çıkarılan yerleşim sınıfı. Sonuç tek bir rakam değil;
+ve uydu nüfus verisinden çıkarılan yerleşim sınıfı. Girdiler resmî; modelin
+bir bölüm katsayısı ise ilan verisiyle ölçülüp ayarlandı — hangisi ölçüldü,
+hangisi varsayım, [Bilinen sınırlamalar](#bilinen-sınırlamalar) bölümünde
+tek tek yazıyor. Sonuç tek bir rakam değil;
 **acil satış, piyasa değeri ve tok satıcı** fiyatları, değer aralığı ve hesabın
 adım adım dökümüdür.
 
@@ -331,6 +334,33 @@ Depoda hazır bir [`render.yaml`](render.yaml) bulunur.
 
 Ücretsiz planda servis 15 dakika istek almazsa uyur; sonraki ilk açılış yaklaşık bir dakika sürer.
 
+## Üyelik ve sorgu hakkı
+
+Üyelik **isteğe bağlıdır ve varsayılan olarak kapalıdır**. Üç ortam değişkeni
+birlikte tanımlı değilse site *misafir modunda* çalışır: oturum aranmaz, kota
+uygulanmaz, `/api/account` `{"uyelik": false}` döner. Değerleme yine çalışır.
+
+| Değişken | Ne taşır |
+| --- | --- |
+| `SUPABASE_URL` | Proje adresi (tarayıcıya da gider) |
+| `SUPABASE_ANON_KEY` | Açık anahtar (tarayıcıya da gider) |
+| `SUPABASE_QUOTA_DSN` | Kısıtlı `degerix_quota` rolünün bağlantısı — **yalnız sunucuda** |
+
+Açıkken giriş parolasız: e-postaya gelen sekiz haneli tek kullanımlık kod.
+Oturumu Supabase doğrular, sunucu jetonu yerel çözmez. İlk üç değerleme
+ücretsizdir; hak, veritabanında `degerix_sorgu_ac` ile atomik olarak tüketilir,
+değerleme patlarsa iade edilir. Kota yazımı `service_role` ile değil, yalnızca
+bu üç fonksiyonu çağırabilen kısıtlı rolle yapılır.
+
+Son iki değişken aynı Supabase projesini göstermek zorundadır; göstermezlerse
+üyelik hiç açılmaz (kullanıcıyı bir veritabanında doğrulayıp hakkını başka
+birinde açmak kotayı sessizce işlevsiz bırakırdı).
+
+Kurulum adımları [`supabase/KURULUM.md`](supabase/KURULUM.md) ve
+[`supabase/SON-ADIMLAR.md`](supabase/SON-ADIMLAR.md) içinde. Kurulumun tuttuğunu
+tek komutla görmek için: `GET /api/health/uyelik` — hazırsa 200, değilse 503 ve
+hangi bacağın neden hazır olmadığı.
+
 ## Kalibrasyon
 
 Model katsayıları (`app/model_params.py`) başlangıç varsayımıdır. Gerçek kayıtlarla
@@ -523,4 +553,4 @@ Parsel kartında **Yakındaki satılık arsa ilanları** bölümünü açın. Du
 Canlı sorgu için sunucunun ortamında veya yerel `.env` dosyasında `TAPUSOR_CLIENT_ID` ve `TAPUSOR_CLIENT_SECRET` tanımlayın ve uygulamayı yeniden başlatın. Tapusor hesabının v2 ilan duyuruları ürününe erişimi ve kredisi gerekir. Sunucu aynı sorgu sayfasını 15 dakika bellekte tutar. Sorgu kullanıcı düğmeye bastığında çalışır. Her yeni sorgu sayfası sağlayıcının tarifesine tabidir. Halka açık kurulumda bu API rotasını kendi kullanıcı erişiminize ve sağlayıcı kotanıza göre sınırlandırın. [Sağlayıcı dokümantasyonu](https://www.ai.tapusor.com/public/api/?v=2#listing-announcements)
 
 CSV arşiv aktarımında isteğe bağlı `lat,lng,neighborhood_id` sütunları kullanılabilir. Koordinatlar ilanı keşif haritasına yerleştirir. TKGM mahalle kimliği verildiğinde mahalle filtresi de çalışır. Eski CSV biçimi desteklenir.
-Saatlik yeni sorgu sayısı her sunucu işlemi için `TAPUSOR_REQUESTS_PER_HOUR` ile ayarlanır (varsayılan 60). Önbellekten gösterilenler bu kotayı tüketmez.
+Saatlik yeni sorgu sayısı her sunucu işlemi için `TAPUSOR_REQUESTS_PER_HOUR` ile ayarlanır (varsayılan 60). Önbellekten gösterilenler bu kotayı tüketmez. Bu bütçenin ziyaretçilere ayrılan kısmı `TAPUSOR_GUEST_REQUESTS_PER_HOUR`'dur (verilmezse toplamın yarısı); kalanı girişli kullanıcıya saklanır, böylece sayfayı yenileyip duran bir ziyaretçi üyenin hakkını tüketemez. Üyelik kapalıyken bölme uygulanmaz.
