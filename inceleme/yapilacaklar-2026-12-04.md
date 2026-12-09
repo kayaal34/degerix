@@ -21,7 +21,7 @@ Site şu anda üyeliksiz ve kotasız çalışıyor. Ücretli hiçbir şey satıl
 4 Aralık'ta panel denetlendi (ayrı **Değerix** organizasyonu, Free plan).
 Üretim projesi `degerix-eu` / `aajtahccfkvtjnyisrcb`, bölge **Central EU
 (Frankfurt)** — doğrulandı. 5 Aralık'ta karar: **tek veritabanı.** Sydney'deki
-`degerix` şema denemesi silinecek; kod artık adres ile DSN'in aynı projeyi
+`degerix` şema denemesi 9 Aralık'ta silindi; kod artık adres ile DSN'in aynı projeyi
 gösterdiğini denetliyor (`accounts.single_project`), göstermiyorlarsa üyeliği
 hiç açmıyor.
 
@@ -39,9 +39,9 @@ hiç açmıyor.
   `SUPABASE_ANON_KEY`, `SUPABASE_QUOTA_DSN`. Sonuncusu bir veritabanı
   parolası taşır — anon anahtardan daha güçlü bir sır, yalnızca sunucuda
   dursun.
-- [ ] Kullanılmayan `degerix` (Sydney) projesini sil — tek veritabanı kalsın.
-      Silmek geri alınamaz, o yüzden önce tablolarının ve kullanıcılarının
-      boş olduğunu gör.
+- [x] Kullanılmayan `degerix` (Sydney) projesi **9 Aralık'ta silindi**;
+      önce boş olduğu doğrulandı (0 kullanıcı, üç tabloda 0 satır). Değerix
+      organizasyonunda tek proje kaldı: `degerix-eu`.
 - Kalan altı elle adım, hazır değerlerle: `supabase/SON-ADIMLAR.md`.
 
 **Doğrulama:** gerçek yeni kayıt → e-posta kodunun gelmesi → tekrar giriş →

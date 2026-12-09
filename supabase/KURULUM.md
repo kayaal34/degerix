@@ -29,9 +29,10 @@ Proje, ana Supabase hesabından ayrı bir **Değerix** organizasyonunda
 | `degerix-eu` | `aajtahccfkvtjnyisrcb` | Central EU (Frankfurt), `eu-central-1` | **tek üretim veritabanı** |
 
 Aynı organizasyonda `degerix` (`pdupwhyffwflrxoabwpu`, Sydney) adında bir
-şema denemesi daha duruyordu. Kullanılmıyor ve silinmesi gerekiyor:
-[`SON-ADIMLAR.md`](SON-ADIMLAR.md) 1. adım. İki proje açık kaldıkça yanlış
-DSN'i girmek mümkün ve bunun hatası sessiz olurdu; `app/accounts.py` artık
+şema denemesi daha duruyordu; **9 Aralık 2026'da silindi** (boş olduğu
+önce doğrulandı: kullanıcı yok, üç tablo da boştu). İki proje açık
+kaldıkça yanlış DSN'i girmek mümkündü ve bunun hatası sessiz olurdu;
+`app/accounts.py` artık
 `SUPABASE_URL` ile `SUPABASE_QUOTA_DSN`'in aynı projeyi gösterdiğini
 denetliyor, göstermiyorlarsa üyeliği hiç açmıyor.
 

@@ -1,8 +1,9 @@
 # Son adımlar — elle yapılması gerekenler
 
 Üyeliği açmak için kalan her şey burada. Panel ayarları ve sırlar dışında
-depoda yapılabilecek hazırlık bitti; aşağıdaki altı adım parola, hesap açma
-ve silme onayı gerektirdiği için sende kalıyor. Arka plan ve gerekçeler
+depoda yapılabilecek hazırlık bitti; aşağıdaki adımlar parola ve hesap açma
+gerektirdiği için sende kalıyor (1. adım 9 Aralık'ta yapıldı, numaralar
+bozulmasın diye yerinde duruyor). Arka plan ve gerekçeler
 [`KURULUM.md`](KURULUM.md) içinde.
 
 **Tek veritabanı:** üretim projesi **degerix-eu** · ref
@@ -13,18 +14,11 @@ kurulu, e-posta sağlayıcısı açık, telefon kapalı, Site URL
 
 ---
 
-## 1. İkinci projeyi sil
+## 1. İkinci projeyi sil ✅ (9 Aralık 2026)
 
-Aynı organizasyonda `degerix` (ref `pdupwhyffwflrxoabwpu`, Sydney) adında
-kullanılmayan bir şema denemesi var. Durdukça yanlış DSN'i girme ihtimali
-sürüyor. Panelde o projeye gir, **Project Settings → General → Delete
-project**, proje adını yazarak onayla.
-
-Silme geri alınamaz, o yüzden önce bir bakış: **Table Editor** ve
-**Authentication → Users** boş olmalı. İçinde gerçek bir kayıt varsa silme,
-bana söyle.
-
-Bundan sonra hesapta Değerix adına tek veritabanı kalır: `degerix-eu`.
+Kullanılmayan `degerix` (`pdupwhyffwflrxoabwpu`, Sydney) projesi silindi.
+Silmeden önce boş olduğu doğrulandı: `auth.users` 0 satır, üç tablonun
+üçü de 0 satır. Değerix organizasyonunda artık tek proje var: `degerix-eu`.
 
 ## 2. Kota rolüne parola ver ve girişi aç
 
